@@ -40,10 +40,12 @@ class Config(BaseModel):
     model_config = ConfigDict(extra="allow")
     output_folder_id: str
     facts_path: str = "docs/facts.json"
-    second_reviewer: str = "auto"
+    second_reviewer: str = "auto"  # auto | claude | codex | antigravity | custom | none (v2 V7)
     max_ai_retries: int = 2
     limits: Limits = Limits()
+    # used by second_reviewer: custom, and by auto when set explicitly (earlier configs); presets otherwise
     reviewer_command: list[str] = ["codex", "exec", "--skip-git-repo-check", "-s", "read-only", "-"]
+    reviewer_model: str | None = None  # preset reviewer model; default: opus for claude, the tool's own otherwise
     reviewer_timeout_s: int = 100
     review_fix_rounds: int = 1
     doc_comments: bool = True

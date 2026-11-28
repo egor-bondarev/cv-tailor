@@ -101,7 +101,25 @@ The parser expects a Google Doc with this structure (other layouts will fail lou
 
 ## Usage
 
-**With Claude Code (recommended).** Open Claude Code in the repository root and paste a vacancy: "tailor my resume to this vacancy at Acme: …". The project skill [`.claude/skills/cv-tailor/SKILL.md`](.claude/skills/cv-tailor/SKILL.md) starts `cvtailor run`, which calls the model for every AI step itself (`claude -p`, a fresh small context per step); the chat only relays the resume question and shows the link to the copy. Review the suggestions (each has a comment with its reason and facts) in Google Docs, then say "done" and it runs the final check. Other agents can follow the same file as instructions.
+**With Claude Code (recommended).** Open Claude Code in the repository root and paste a vacancy: "tailor my resume to this vacancy at Acme: …". The project skill [`.claude/skills/cv-tailor/SKILL.md`](.claude/skills/cv-tailor/SKILL.md) starts `cvtailor run`, which calls the model for every AI step itself (`claude -p`, a fresh small context per step); the chat only relays the resume question and shows the link to the copy. Review the suggestions (each has a comment with its reason and facts) in Google Docs, then say "done" and it runs the final check.
+
+**With Codex or Antigravity.** [`AGENTS.md`](AGENTS.md), which both Codex and the Antigravity CLI (`agy`) read, points the agent to the same `SKILL.md` and adds what differs: network access for `cvtailor`, long command timeouts. Which tool runs the AI steps is a separate setting:
+
+| Setting in `config.yaml` | Values | Default |
+|---|---|---|
+| `ai.executor` | `claude`, `codex`, `antigravity`, `custom` (your own `ai.command`) | `claude` |
+| `ai.models` | model per step | claude: sonnet, opus for `tailor` and `letter`; codex, antigravity: the tool's own default (`agy models` lists Antigravity's) |
+| `second_reviewer` | `auto` (codex if installed), `claude`, `codex`, `antigravity`, `custom` (`reviewer_command`), `none` | `auto` |
+
+The presets run each tool in an empty temp dir. The vacancy text is untrusted input, so a step must not be able to read files: a prompt injection in a job page could otherwise pull `token.json` or `facts.json` into the answer.
+
+| Preset | What it can do while running a step |
+|---|---|
+| `claude` | Tools off. Your MCP servers and global settings are not loaded. |
+| `codex` | Shell, apps and plugins off; your `config.toml` is ignored. |
+| `antigravity` | Can read files and loads your global `~/.gemini/GEMINI.md` and skills: `agy` has no documented switch for either. It runs with `--sandbox`, which restricts the terminal. The run summary warns about this. It does not read stdin, so the message is passed as an argument. |
+
+The Claude and Codex rows were checked live with a file outside the temp dir. Gemini CLI is not supported: Google replaced it with the Antigravity CLI. When one model family both writes and reviews, the summary warns that the review is weaker; nothing stops the run.
 
 **From a terminal.**
 
@@ -129,7 +147,7 @@ The cover letter goes into a Google Doc in the company folder, named `<Name>. Co
 ## Privacy
 
 - Your resumes, facts, configs, runs, and Google tokens are git-ignored. Check with `git status --ignored` before pushing a fork.
-- The job posting, resume blocks, and verified facts are sent to the AI agent you use, and to Codex if review is enabled. Keep `facts.json` free of personal data. The prompt tells the model to leave it out.
+- The job posting, resume blocks, and verified facts are sent to the AI agent you use, to the tool set in `ai.executor` (Anthropic, OpenAI or Google), and to the reviewer in `second_reviewer`. Keep `facts.json` free of personal data. The prompt tells the model to leave it out.
 - From `profile.yaml`, only the motivation items and the relocation base are sent to the model. Contacts are written into the letter document by Python.
 - `credentials.json` and `token.json` give access to your whole Drive. Keep them local. You can revoke access at <https://myaccount.google.com/permissions>.
 
@@ -148,6 +166,7 @@ Later: a fully scripted `cvtailor run` (AI steps via a headless agent CLI), page
 ## Repository layout
 
 ```text
+AGENTS.md              instructions for Codex and Antigravity (points to the skill)
 DESIGN.md              design document (Russian)
 docs/google-setup.md   Google Cloud + OAuth setup
 prompts/               prompts for AI steps (extract … tailor, review, cover_letter, review_letter, build_facts)

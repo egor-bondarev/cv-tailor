@@ -7,15 +7,18 @@ output_folder_id: "<drive-folder-id>"
 # Verified fact base built with prompts/build_facts.md
 facts_path: docs/facts.json
 
-# Second-model review of each edit: auto (use codex if installed) | codex | none
+# Second-model review of each edit and of the cover letter:
+#   auto (codex if installed) | claude | codex | antigravity | custom (reviewer_command below) | none
+# If the same family writes (ai.executor) and reviews, the summary warns: a model notices its own mistakes less.
 second_reviewer: auto
+# reviewer_model: opus   # preset reviewer model; default opus for claude, the tool's own default otherwise
 
 # How many times the AI may fix a plan rejected by validators
 max_ai_retries: 2
 
-# Second reviewer command (prompt on stdin, runs in an empty temp dir) and timeout.
-# Keep the timeout below your agent's shell command timeout (often 120 s).
-reviewer_command: [codex, exec, --skip-git-repo-check, -s, read-only, "-"]
+# Reviewer timeout; keep it below your agent's shell command timeout (often 120 s).
+# With second_reviewer: custom, reviewer_command is any command that reads the prompt on stdin, runs in an
+# empty temp dir and prints the answer, e.g. [my-llm, --review].
 reviewer_timeout_s: 100
 
 # Rounds in which reviewer findings (partial / unsupported) go back to the AI for a fix; 0 = only report them
@@ -24,15 +27,24 @@ review_fix_rounds: 1
 # Post one Google Docs comment per applied edit: reason, facts, reviewer verdict
 doc_comments: true
 
-# Scripted AI steps (`cvtailor run`): command template ({model} is replaced), model per step,
-# timeout per call, and the time after which `run` stops with `continue` (keep it well below
-# your agent's shell timeout minus ai.timeout_s). Defaults shown.
+# Scripted AI steps (`cvtailor run`).
+#   executor: claude | codex | antigravity | custom. Presets run the tool isolated from your own setup
+#             (no MCP servers, plugins or global instructions) in an empty temp dir:
+#     claude  claude -p --model <model> --output-format json --tools "" --strict-mcp-config ...
+#     codex   codex exec --ephemeral -s read-only --ignore-user-config --disable plugins --disable shell_tool
+#             --disable unified_exec --disable apps --json [-m <model>] -
+#     antigravity  agy --output-format json --disable-slash-commands --sandbox [--model <model>] -p <message>
+#             (agy does not read stdin; `agy models` lists the models). It can read files on this computer and
+#             loads your global GEMINI.md: no switch turns that off, so the run summary warns
+#     custom  `command` below: prompt on stdin, answer printed as text ({model} / {model_args} are filled in)
+#   models:   model per step; default for claude: sonnet, opus for tailor and letter; for codex and antigravity
+#             none, so the tool's own default model is used; name models the way the tool does
+#   timeout_s per call, and max_run_seconds after which `run` stops with `continue` (keep it well below
+#   your agent's shell timeout minus ai.timeout_s).
 ai:
-  command: [claude, -p, --model, "{model}", --output-format, json, --tools, "", --no-session-persistence, --strict-mcp-config,
-            --setting-sources, project,
-            --system-prompt, "You are one step of a scripted pipeline. Follow the step instructions in the user message. You cannot read or write files: answer with exactly one JSON object and nothing else."]
-  models: {extract: sonnet, route: sonnet, analyze: sonnet, tailor: opus, letter: opus}
-  default_model: sonnet
+  executor: claude
+  # models: {extract: sonnet, route: sonnet, analyze: sonnet, tailor: opus, letter: opus}
+  # command: [my-llm, --model, "{model}"]
   timeout_s: 240
   max_run_seconds: 240
 

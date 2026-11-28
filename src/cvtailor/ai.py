@@ -1,36 +1,66 @@
 """Scripted AI steps: call a model as an isolated subprocess (v2 V1).
 
 Each call gets only the step prompt and the step input (plus the previous answer on a retry), runs in an
-empty temp dir with tools disabled, and writes the model's answer to the step's output file. Python then
+empty temp dir (with no file access where the tool allows it, see executors.py), and writes the model's answer to the step's output file. Python then
 validates it exactly as it validates an answer written by a chat agent.
 """
 
 from __future__ import annotations
 
-import json
 import re
 import subprocess
 import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 
-SYSTEM_PROMPT = ("You are one step of a scripted pipeline. Follow the step instructions in the user message. "
-                 "You cannot read or write files: answer with exactly one JSON object and nothing else.")
+from cvtailor.executors import (
+    MODEL_FLAGS, PRESETS, SYSTEM_PROMPT, Output, build_command, error_tail, invocation, parse_output,
+)
+
+__all__ = ["SYSTEM_PROMPT", "AiSettings", "CallRecord", "call_model"]
 
 
 class AiSettings(BaseModel):
-    command: list[str] = ["claude", "-p", "--model", "{model}", "--output-format", "json", "--tools", "",
-                          "--no-session-persistence", "--strict-mcp-config", "--setting-sources", "project",
-                          "--system-prompt", SYSTEM_PROMPT]
-    models: dict[str, str] = {"extract": "sonnet", "route": "sonnet", "analyze": "sonnet", "tailor": "opus",
-                              "letter": "opus"}
-    default_model: str = "sonnet"
+    """Which command-line tool runs the AI steps (v2 V7). Presets: claude, codex, antigravity; custom needs
+    `command`."""
+
+    executor: Literal["claude", "codex", "antigravity", "custom"] = "claude"
+    command: list[str] | None = None  # overrides the preset; `{model}` / `{model_args}` are filled per step
+    output: Output | None = None  # how to read the answer; default: the preset's, `text` for custom
+    models: dict[str, str] | None = None  # model per step; default: the preset's (none: the tool's own default)
+    default_model: str | None = None
     timeout_s: int = 240
     max_run_seconds: int = 240
+
+    @model_validator(mode="after")
+    def _custom_needs_command(self):
+        if self.executor == "custom" and not self.command:
+            raise ValueError("ai.executor custom needs ai.command")
+        return self
+
+    def model_for(self, step: str) -> str | None:
+        preset = PRESETS.get(self.executor)
+        models = self.models if self.models is not None else (preset.models if preset else {})
+        return models.get(step) or self.default_model or models.get("*")
+
+    def command_for(self, step: str) -> list[str]:
+        template = self.command or PRESETS[self.executor].command
+        return build_command(template, self.model_for(step), MODEL_FLAGS.get(self.executor, "--model"))
+
+    def output_kind(self) -> Output:
+        if self.output:
+            return self.output
+        preset = PRESETS.get(self.executor)
+        return preset.output if preset else "text"
+
+    def passes_system_prompt(self) -> bool:
+        """The command sets the system prompt itself; otherwise it opens the message."""
+        template = self.command or (PRESETS[self.executor].command if self.executor in PRESETS else [])
+        return any(p in ("--system-prompt", "--append-system-prompt") for p in template)
 
 
 class CallRecord(BaseModel):
@@ -60,8 +90,8 @@ def latest_attempt(output: Path) -> Path | None:
     return max(found)[1] if found else None
 
 
-def build_message(prompt: str, pack: str, previous: str | None) -> str:
-    parts = [prompt.strip(), "---\n\n# Input\n\n" + pack.strip()]
+def build_message(prompt: str, pack: str, previous: str | None, system: str | None = None) -> str:
+    parts = ([system] if system else []) + [prompt.strip(), "---\n\n# Input\n\n" + pack.strip()]
     if previous is not None:
         parts.append("---\n\n# Your previous answer (rejected; fix the errors listed at the top of the input)\n\n"
                      + previous.strip())
@@ -69,36 +99,25 @@ def build_message(prompt: str, pack: str, previous: str | None) -> str:
     return "\n\n".join(parts) + "\n"
 
 
-def _unwrap(stdout: str) -> tuple[str, dict, float | None, str]:
-    """`claude -p --output-format json` wraps the answer; other commands print it as is."""
-    try:
-        obj = json.loads(stdout)
-    except ValueError:
-        return stdout, {}, None, ""
-    if isinstance(obj, dict) and obj.get("type") == "result":
-        if obj.get("is_error"):
-            return "", {}, None, str(obj.get("result") or obj.get("subtype") or "error")
-        return str(obj.get("result") or ""), obj.get("usage") or {}, obj.get("total_cost_usd"), ""
-    return stdout, {}, None, ""
-
-
 def call_model(step: str, prompt_path: Path, input_path: Path, output_path: Path, errors: bool,
                settings: AiSettings, run: Callable = subprocess.run,
                clock: Callable[[], float] = time.monotonic) -> CallRecord:
     """Never raises. Writes the answer to `output_path` only when the model returned one."""
-    model = settings.models.get(step, settings.default_model)
+    model = settings.model_for(step)
     previous = None
     if errors:
         prev = latest_attempt(output_path)
         previous = prev.read_text() if prev else None
-    message = build_message(prompt_path.read_text(), input_path.read_text(), previous)
-    command = [part.replace("{model}", model) for part in settings.command]
-    rec = CallRecord(step=step, model=model, ok=False, retry=errors, input_chars=len(message),
+    system = None if settings.passes_system_prompt() else SYSTEM_PROMPT
+    message = build_message(prompt_path.read_text(), input_path.read_text(), previous, system)
+    command, stdin = invocation(settings.command_for(step), message)
+    rec = CallRecord(step=step, model=model or f"{settings.executor} default", ok=False, retry=errors,
+                     input_chars=len(message),
                      at=datetime.now(timezone.utc).isoformat(timespec="seconds"))
     started = clock()
     try:
         with tempfile.TemporaryDirectory(prefix="cvtailor-ai-") as cwd:
-            proc = run(command, input=message, capture_output=True, text=True, timeout=settings.timeout_s, cwd=cwd)
+            proc = run(command, input=stdin, capture_output=True, text=True, timeout=settings.timeout_s, cwd=cwd)
     except subprocess.TimeoutExpired:
         rec.error = f"timeout after {settings.timeout_s}s"
         return rec
@@ -108,20 +127,16 @@ def call_model(step: str, prompt_path: Path, input_path: Path, output_path: Path
     finally:
         rec.seconds = round(clock() - started, 1)
     if proc.returncode != 0:
-        tail = (proc.stderr or proc.stdout or "").strip().splitlines()[-1:] or [""]
-        rec.error = f"{command[0]} exit {proc.returncode}: {tail[0][:200]}"
+        rec.error = f"{command[0]} exit {proc.returncode}: {error_tail(proc.stdout, proc.stderr)[:200]}"
         return rec
-    text, usage, cost, error = _unwrap(proc.stdout or "")
-    if error:
-        rec.error = f"{command[0]}: {error[:200]}"
+    out = parse_output(settings.output_kind(), proc.stdout or "")
+    if out.error:
+        rec.error = f"{command[0]}: {out.error[:200]}"
         return rec
-    output_path.write_text(text)
+    output_path.write_text(out.text)
     rec.ok = True
-    rec.output_chars = len(text)
-    rec.cost_usd = cost
-    if usage:
-        rec.input_tokens = usage.get("input_tokens")
-        rec.cache_read_tokens = usage.get("cache_read_input_tokens")
-        rec.cache_creation_tokens = usage.get("cache_creation_input_tokens")
-        rec.output_tokens = usage.get("output_tokens")
+    rec.output_chars = len(out.text)
+    rec.cost_usd = out.cost_usd
+    rec.input_tokens, rec.cache_read_tokens = out.input_tokens, out.cache_read_tokens
+    rec.cache_creation_tokens, rec.output_tokens = out.cache_creation_tokens, out.output_tokens
     return rec
