@@ -435,3 +435,20 @@ def test_final_holds_the_pdfs_while_a_role_is_split(env, monkeypatch, capsys):
     assert "PDF not exported: a role is split" in capsys.readouterr().out and not exported
     assert cli.main(["final", "--run", state.run_dir, "--keep-layout"]) == 0
     assert "PDF in the company folder" in capsys.readouterr().out and exported == [1]
+
+
+def test_letter_rewrite_alone_still_warns_about_the_reviewer(env, monkeypatch, capsys):
+    import cvtailor.cli as cli
+    from test_autorun import ANSWERS, FakeModel
+    LetterDocs(env.client)
+    deps = env.make(cfg=Config(output_folder_id="out", limits=LOOSE, cover_letter=CoverLetterSettings(),
+                               second_reviewer="claude"), profile=PROFILE)
+    deps.which = lambda n: f"/bin/{n}"
+    state, a = run_to_letter(env, deps)
+    write(a, letter_dict())
+    step(state, deps)
+    monkeypatch.setattr(cli, "_deps", lambda repo: deps)
+    monkeypatch.setattr("cvtailor.autorun.call_model", FakeModel({"letter": [letter_dict()]}))
+    assert cli.main(["letter", "--feedback", "shorter", "--run", state.run_dir]) == 0
+    out = capsys.readouterr().out
+    assert "Cover letter: https://" in out and "Note: reviewer: the same model family (claude)" in out

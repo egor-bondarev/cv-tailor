@@ -80,6 +80,7 @@ def run_until_stop(
 ) -> Action:
     """Returns the first action that needs a person: a question (unless `ask` or `auto_answer` handles it),
     a message, sign-in, the end of the run, or `continue` when the time budget is spent."""
+    deps.scripted = True
     drafts: list[threading.Thread] = []
     try:
         with run_lock(run_dir):

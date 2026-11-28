@@ -13,7 +13,8 @@ def cfg(**kw):
 
 def test_resolve_auto_without_binary():
     assert resolve_reviewer(cfg(), which=lambda name: None) is None
-    assert resolve_reviewer(cfg(), which=lambda name: "/bin/codex") == ["codex", "exec", "--skip-git-repo-check", "-s", "read-only", "-"]
+    spec = resolve_reviewer(cfg(), which=lambda name: "/bin/codex")
+    assert spec.name == "codex" and spec.output == "codex-jsonl" and "--ignore-user-config" in spec.command
 
 
 def test_resolve_none():

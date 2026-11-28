@@ -1,42 +1,83 @@
-"""Second-model review of planned edits, run as an isolated subprocess (DESIGN.md §8)."""
+"""Second-model review of planned edits and of the cover letter, run as an isolated subprocess (DESIGN.md §8).
+
+`second_reviewer` picks the tool (v2 V7): `auto` (Codex if installed), `claude`, `codex`, `antigravity`, `custom`
+(the `reviewer_command` as written, answer read as plain text) or `none`. An explicit `reviewer_command` with
+`auto` keeps the behaviour of earlier configs.
+"""
 
 from __future__ import annotations
 
 import shutil
 import subprocess
 import tempfile
+from dataclasses import dataclass
 from typing import Callable
 
 from cvtailor.checks import parse_json_text
 from cvtailor.config import Config
+from cvtailor.executors import MODEL_FLAGS, PRESETS, Output, build_command, error_tail, invocation, parse_output
 from cvtailor.schemas import Review
 
+REVIEWERS = ("auto", "claude", "codex", "antigravity", "custom", "none")
 
-def resolve_reviewer(cfg: Config, which: Callable[[str], str | None] = shutil.which) -> list[str] | None:
-    if cfg.second_reviewer == "none" or not cfg.reviewer_command:
+
+@dataclass(frozen=True)
+class ReviewerSpec:
+    name: str  # executor family, for the same-model warning
+    command: list[str]
+    output: Output = "text"
+
+
+def _preset(name: str, model: str | None) -> ReviewerSpec:
+    p = PRESETS[name]
+    return ReviewerSpec(name, build_command(p.command, model or p.review_model, MODEL_FLAGS[name]), p.output)
+
+
+def resolve_reviewer(cfg: Config, which: Callable[[str], str | None] = shutil.which) -> ReviewerSpec | None:
+    choice = cfg.second_reviewer
+    if choice not in REVIEWERS:
+        raise ValueError(f"second_reviewer must be one of {REVIEWERS}, not {choice!r}")
+    if choice == "none":
         return None
-    return cfg.reviewer_command if which(cfg.reviewer_command[0]) else None
+    if choice == "custom" or (choice == "auto" and "reviewer_command" in cfg.model_fields_set):
+        if not cfg.reviewer_command:
+            return None
+        spec = ReviewerSpec(cfg.reviewer_command[0], list(cfg.reviewer_command), "text")
+    else:
+        spec = _preset("codex" if choice == "auto" else choice, cfg.reviewer_model)
+    return spec if which(spec.command[0]) else None
+
+
+def same_family(cfg: Config, spec: ReviewerSpec | None) -> bool:
+    """The reviewer is the model family that wrote the text (scripted runs): it notices its own mistakes less."""
+    return spec is not None and cfg.ai.executor != "custom" and spec.name == cfg.ai.executor
 
 
 def run_review(
-    command: list[str] | None, prompt: str, pack: str, op_ids: list[int], timeout_s: int,
+    spec: ReviewerSpec | list[str] | None, prompt: str, pack: str, op_ids: list[int], timeout_s: int,
     run: Callable = subprocess.run,
 ) -> tuple[Review | None, str]:
     """Never raises. Runs in an empty temp dir so the reviewer cannot read repository files."""
-    if not command:
+    if not spec:
         return None, "none: not configured"
+    if isinstance(spec, list):
+        spec = ReviewerSpec(spec[0], spec)
+    command, stdin = invocation(spec.command, prompt + "\n\n" + pack)
     try:
         with tempfile.TemporaryDirectory(prefix="cvtailor-review-") as cwd:
-            proc = run(command, input=prompt + "\n\n" + pack, capture_output=True, text=True,
-                       timeout=timeout_s, cwd=cwd)
+            proc = run(command, input=stdin, capture_output=True, text=True, timeout=timeout_s, cwd=cwd)
     except subprocess.TimeoutExpired:
         return None, f"none: timeout after {timeout_s}s"
     except OSError as exc:
         return None, f"none: cannot start {command[0]} ({exc})"
     if proc.returncode != 0:
-        return None, f"none: {command[0]} exit {proc.returncode}"
-    review, errors = parse_json_text(proc.stdout or "", Review)
+        reason = error_tail(proc.stdout or "", proc.stderr or "")
+        return None, f"none: {command[0]} exit {proc.returncode}" + (f" ({reason[:120]})" if reason else "")
+    out = parse_output(spec.output, proc.stdout or "")
+    if out.error:
+        return None, f"none: {command[0]}: {out.error[:120]}"
+    review, errors = parse_json_text(out.text, Review)
     if review is None:
         return None, f"none: unreadable answer ({errors[0].detail})"
     wanted = set(op_ids)
-    return review.model_copy(update={"verdicts": [v for v in review.verdicts if v.op in wanted]}), command[0]
+    return review.model_copy(update={"verdicts": [v for v in review.verdicts if v.op in wanted]}), spec.name

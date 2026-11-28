@@ -37,7 +37,7 @@ Add `--resume <id>` only if the user named the base resume. Use a scratch direct
 |---|---|
 | `continue` | The time budget of one call was spent; run `"$CVT" run --json` again right away. |
 | `ask_user` | Show `question` and the numbered `options` to the user and stop. When they answer, run `"$CVT" run --json --answer "<their answer or option number>"`. |
-| `say` | Show `text` to the user verbatim. If it is the run summary (starts with `Resume copy:`), go to step 3. If it says an AI call failed because the model command is missing or not signed in, tell the user and offer manual mode (section 4). Otherwise explain the problem in one or two sentences and stop. |
+| `say` | Show `text` to the user verbatim. If it is the run summary (starts with `Resume copy:`), go to step 3. If it says an AI call failed because the model command is missing or not signed in, tell the user. Offer two ways out: they can set `ai.executor` in `config.yaml` to a tool they have (`claude`, `codex`, `antigravity`), or you can switch to manual mode (section 4). Otherwise explain the problem in one or two sentences and stop. |
 | `auth` | Tell the user to run `cvtailor login` (it opens a browser for Google sign-in) and to tell you when done; then run `"$CVT" run --json`. |
 | `done` | Tell the user the run is finished and give the document link. |
 | `ai` | Only in manual mode (section 4). |

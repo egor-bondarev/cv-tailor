@@ -224,9 +224,12 @@ def cmd_letter(repo: Path, run: str | None, feedback: str | None, mode: str | No
         # a rewrite only changes the letter: show its part of the summary, not the resume's again
         import json
         from cvtailor.report import letter_lines
+        from cvtailor.state import tool_notes
         r = json.loads(result.read_text())
+        notes = [f"Note: {n}" for n in tool_notes(RunState.load(run_dir).notes)]
         tail = ['Read the letter; say what to change, or "ok" to run the final check and export both to PDF.']
-        act = act.model_copy(update={"text": "\n".join(letter_lines(r) + (tail if r.get("ok") else [])) + "\n"})
+        act = act.model_copy(update={"text": "\n".join(letter_lines(r) + notes + (tail if r.get("ok") else []))
+                                     + "\n"})
     if as_json:
         return _print_action(act)
     _print_human(act)

@@ -33,7 +33,8 @@ from cvtailor.packs import analyze_pack, extract_pack, review_pack, route_pack, 
 from cvtailor.parse import parse_resume
 from cvtailor.report import ReportData, op_comment, review_md, summary_txt
 from cvtailor.requests import build_requests
-from cvtailor.reviewer import resolve_reviewer, run_review
+from cvtailor.executors import PRESETS
+from cvtailor.reviewer import resolve_reviewer, run_review, same_family
 from cvtailor.schemas import AiPlan, Analysis, LetterAi, Review, Route, Vacancy
 from cvtailor.validate import PlanContext, make_context, split_valid, validate_ops
 from cvtailor.verify import verify_applied
@@ -124,6 +125,7 @@ class Deps:
     which: Callable[[str], str | None] = shutil.which
     today: date = field(default_factory=date.today)
     profile: Profile | None = None
+    scripted: bool = False  # `cvtailor run` calls the model itself (ai.executor wrote the text)
 
 
 def init_run(repo: Path, company: str, vacancy_text: str, forced_resume: str | None,
@@ -151,6 +153,17 @@ def init_run(repo: Path, company: str, vacancy_text: str, forced_resume: str | N
 
 PREFETCH_ANSWER = "letter_ai.prefetch.json"
 PREFETCH_META = "letter_prefetch.json"
+
+
+TOOLS_NOTE = ("{name}: this tool can read files on this computer while it works on a step; the vacancy text is "
+              "untrusted, so use it only for vacancies you trust (claude and codex run with file access off)")
+def tool_notes(notes: list[str]) -> list[str]:
+    """The notes about the tools (file access, same-family review), for output that shows only the letter."""
+    return [n for n in notes if "this tool can read files" in n or "the same model family" in n]
+
+
+SAME_FAMILY_NOTE = ("reviewer: the same model family ({name}) wrote and reviewed the text; a model notices its "
+                    "own mistakes less, so read the flagged parts and the rest with extra care")
 
 
 def run_letter_review(letter: LetterAi, lctx, deps: "Deps"):
@@ -431,12 +444,14 @@ class Runner:
     def step_review(self, answer):
         ops = self.ops()
         if not ops:
+            self.note_tools(resolve_reviewer(self.d.cfg, self.d.which))  # the letter is still reviewed
             from cvtailor.models import VerifyReport
             self.write("review.json", {"status": "none: no edits", "review": None})
             self.write("verify.json", VerifyReport(ok=True, problems=[]).model_dump())
             self.advance("letter")
             return None
         command = resolve_reviewer(self.d.cfg, self.d.which)
+        self.note_tools(command)
         prompt = (self.d.repo / "prompts" / "review.md").read_text()
         review, status = run_review(command, prompt, review_pack(ops, self.ctx()), [o.id for o in ops],
                                     self.d.cfg.reviewer_timeout_s, run=self.d.reviewer_run)
@@ -448,6 +463,20 @@ class Runner:
             return self.hand_back_to_tailor(flagged)
         self.advance("apply")
         return None
+
+    def note_tools(self, reviewer) -> None:
+        """Summary notes about the tools themselves: a step tool that can read files, a reviewer that is the
+        same model family as the author (scripted runs only: in manual mode the chat agent writes)."""
+        notes = []
+        ai = self.d.cfg.ai
+        if self.d.scripted and ai.executor in PRESETS and not PRESETS[ai.executor].tools_off:
+            notes.append(TOOLS_NOTE.format(name=ai.executor))
+        if reviewer and reviewer.name in PRESETS and not PRESETS[reviewer.name].tools_off:
+            note = TOOLS_NOTE.format(name=reviewer.name)
+            notes += [] if note in notes else [note]
+        if self.d.scripted and same_family(self.d.cfg, reviewer):
+            notes.append(SAME_FAMILY_NOTE.format(name=reviewer.name))
+        self.s.notes += [n for n in notes if n not in self.s.notes]
 
     def hand_back_to_tailor(self, flagged) -> None:
         """Reviewer findings go back to tailor as errors; the fixed plan is validated and reviewed again."""
@@ -602,6 +631,7 @@ class Runner:
         if self.s.letter_stage == "review":
             letter = LetterAi.model_validate(self.read("letter.json"))
             cfg = self.d.cfg
+            self.note_tools(resolve_reviewer(cfg, self.d.which))
             meta_path = self.run / PREFETCH_META
             meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
             meta_path.unlink(missing_ok=True)
