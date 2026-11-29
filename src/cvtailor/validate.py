@@ -26,6 +26,14 @@ class PlanContext(BaseModel):
     roles: dict[tuple[str, str], str]
     covered: dict[str, list[str]]
     protected: list[str]
+    # editable text of the copy before any edit round: the total budget stays tied to it across `revise` rounds
+    baseline_total: int | None = None
+
+    def editable_total(self) -> int:
+        return sum(len(b.text) for b in self.resume.blocks if b.editable)
+
+    def budget_base(self) -> int:
+        return self.baseline_total or self.editable_total()
 
     @property
     def verified(self) -> dict[str, Fact]:
@@ -239,13 +247,14 @@ def _plan_level(ops: list[Op], ctx: PlanContext) -> list[CheckError]:
         if n > max(lim.max_bullets_per_role, roles.get(key, 0)):
             errs.append(CheckError(rule="structure", detail=f"{key[0]}/{key[1]} would have {n} bullets"))
     editable = [b for b in resume.blocks if b.editable]
-    orig_total = sum(len(b.text) for b in editable)
+    orig_total = ctx.budget_base()
     new_total = sum(_new_len(b, by_target[b.id]) if b.id in by_target else len(b.text) for b in editable)
     new_total += sum(len(op.new_text) for op in ops if op.op == "insert_after")
     budget = int(lim.total_editable_max_ratio * orig_total)
     if orig_total and new_total > budget:
+        since = " of the resume before the first edit round" if ctx.baseline_total else ""
         errs.append(CheckError(rule="structure", detail=(
-            f"editable text would be {new_total} chars, budget {budget} ({new_total - budget} chars over); "
+            f"editable text would be {new_total} chars, budget {budget}{since} ({new_total - budget} chars over); "
             "shorten texts or drop an edit")))
     return errs
 

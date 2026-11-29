@@ -158,8 +158,9 @@ def tailor_pack(vacancy: Vacancy, analysis: Analysis, ctx: PlanContext, errors: 
 
 
 def _budget(ctx: PlanContext) -> dict:
-    total = sum(len(b.text) for b in ctx.resume.blocks if b.editable)
-    return {"editable_total_chars": total, "editable_total_max": int(ctx.limits.total_editable_max_ratio * total),
+    total = ctx.editable_total()
+    return {"editable_total_chars": total,
+            "editable_total_max": int(ctx.limits.total_editable_max_ratio * ctx.budget_base()),
             "summary_min_chars": int(ctx.limits.summary_min_ratio * next((len(b.text) for b in ctx.resume.blocks if b.kind == "summary"), 0))}
 
 

@@ -218,3 +218,57 @@ def test_fact_stated_by_an_earlier_round_counts_as_covered(env):
     a = step(state, deps)
     assert a.action == "ai" and a.step == "tailor"
     assert any(e.rule == "duplicate_fact" and B1 in e.detail for e in a.errors)
+
+
+def test_budget_stays_tied_to_the_copy_before_the_first_round():
+    from conftest import resume_elements
+    from cvtailor.config import Limits
+    from cvtailor.models import Op
+    from cvtailor.parse import parse_resume
+    from cvtailor.validate import make_context, validate_ops
+    from docbuilder import doc
+    from test_state import facts_obj
+    lim = Limits(bullet_replace_max_ratio=10, intro_max_ratio=10, skills_line_max_ratio=10)  # total ratio 1.05
+    ctx = make_context(parse_resume(doc(*resume_elements()), ["acme"]), facts_obj(), "cv", lim, {})
+    now = ctx.editable_total()
+    text = "Built CI."
+    op = Op(id=1, op="insert_after", after=B2, new_text=text, evidence=["f-002"])
+    assert len(text) <= 0.05 * now  # fits the budget of the current text alone
+    assert not [e for e in validate_ops([op], ctx) if e.rule == "structure"]
+    ctx.baseline_total = now - 20  # earlier rounds already grew the resume by 20 characters
+    errs = [e for e in validate_ops([op], ctx) if e.rule == "structure"]
+    assert errs and "before the first edit round" in errs[0].detail
+
+
+def test_edit_round_takes_the_budget_from_round_zero(env):
+    from cvtailor.state import Runner
+    deps = env.make()
+    state = finished_run(env, deps)
+    accept_all(env, state)
+    ask_revise(state, "drop plugin two")
+    write(step(state, deps, from_step="revise"), round1_analysis())
+    run = Path(state.run_dir)
+    r = Runner(RunState.load(run), deps)
+    assert r.ctx().baseline_total == r.baseline_total() and r.baseline_total() > r.ctx().editable_total()
+    import re
+    pack = Path(step(state, deps).input).read_text()
+    assert int(re.search(r'"editable_total_max":\s*(\d+)', pack).group(1)) == int(10 * r.baseline_total())  # LOOSE
+
+
+def test_hand_touched_edit_of_an_earlier_round_still_counts_as_covered(env):
+    from cvtailor.state import same_statement
+    deps = env.make()
+    state = finished_run(env, deps)
+    accept_all(env, state)
+    copy_id = RunState.load(Path(state.run_dir)).copy_id
+    blob = json.dumps(env.client.docs[copy_id]).replace("Built plugin one, now shared.", "Built plugin one; now shared.")
+    env.client.docs[copy_id] = json.loads(blob)  # same length: the indices stay valid
+    ask_revise(state, "more about plugin one")
+    write(step(state, deps, from_step="revise"), round1_analysis())
+    a = step(state, deps)
+    write(a, {"ops": [{"id": 1, "op": "insert_after", "after": B2, "new_text": "Built plugin one again.",
+                       "evidence": ["f-001"], "reason": "asked"}]})
+    a = step(state, deps)
+    assert any(e.rule == "duplicate_fact" for e in a.errors)
+    assert same_statement("Built plugin one; now shared.", "Built plugin one, now shared.")
+    assert not same_statement("Migrated tests.", "Built plugin one, now shared.")
