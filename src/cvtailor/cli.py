@@ -155,7 +155,8 @@ def _print_human(act) -> None:
 
 
 def cmd_run(repo: Path, company: str | None, resume: str | None, run: str | None, answer: str | None,
-            from_step: str | None, non_interactive: bool, as_json: bool, url: str | None = None) -> int:
+            from_step: str | None, non_interactive: bool, as_json: bool, url: str | None = None,
+            why: str | None = None) -> int:
     from datetime import date
     from cvtailor.autorun import run_until_stop
     from cvtailor.state import Action, init_run
@@ -163,8 +164,12 @@ def cmd_run(repo: Path, company: str | None, resume: str | None, run: str | None
         deps = _deps(repo)
         if company or url:
             paste = not as_json and not non_interactive and sys.stdin.isatty()
-            run_dir = Path(init_run(repo, forced_resume=resume, resumes=deps.resumes, today=date.today(),
-                                    **_vacancy(company, url, paste)).run_dir)
+            state = init_run(repo, forced_resume=resume, resumes=deps.resumes, today=date.today(),
+                             **_vacancy(company, url, paste))
+            if why:
+                state.letter_why = why.strip()
+                state.save()
+            run_dir = Path(state.run_dir)
         else:
             run_dir = _run_dir(repo, run)
     except (ConfigError, FactsError, FileNotFoundError) as exc:
@@ -182,7 +187,7 @@ def cmd_run(repo: Path, company: str | None, resume: str | None, run: str | None
 
 
 def cmd_letter(repo: Path, run: str | None, feedback: str | None, mode: str | None, max_chars: int | None,
-               no_run: bool, as_json: bool) -> int:
+               no_run: bool, as_json: bool, why: str | None = None) -> int:
     """Write the cover letter again for a run: with the candidate's requests, a shorter mode or a character limit."""
     from cvtailor.autorun import run_until_stop
     from cvtailor.state import LOCKED_TEXT, Action, RunLocked, RunState, run_lock
@@ -204,6 +209,8 @@ def cmd_letter(repo: Path, run: str | None, feedback: str | None, mode: str | No
             state = RunState.load(run_dir)
             if feedback:
                 state.letter_feedback.append(feedback.strip())
+            if why:
+                state.letter_why = why.strip()
             if max_chars:
                 state.letter_max_chars = max_chars
             elif mode:
@@ -354,6 +361,7 @@ def main(argv: list[str] | None = None) -> int:
     rn.add_argument("--answer", help="answer to the pending question")
     rn.add_argument("--from", dest="from_step")
     rn.add_argument("--non-interactive", action="store_true", help="never ask: take the top-ranked option")
+    rn.add_argument("--why", help="with --company/--url: why this company, in the candidate's words (for the letter)")
     rn.add_argument("--json", dest="as_json", action="store_true", help="print the stopping action as one JSON line")
     rn.add_argument("--repo", default=".")
     fin = sub.add_parser("final", help="check the copy after you resolved all suggestions in Google Docs")
@@ -382,11 +390,13 @@ def main(argv: list[str] | None = None) -> int:
             "  --max-chars N   at most N, for a site with a field limit\n\n"
             "examples:\n"
             "  cvtailor letter --feedback \"mention the metrics dashboards, drop the relocation sentence\"\n"
+            "  cvtailor letter --why \"I use their database every day and want to work on it from the inside\"\n"
             "  cvtailor letter --short\n"
             "  cvtailor letter --max-chars 900 --json\n\n"
             "output: the run summary as text, or with --json one action line as for `cvtailor run`.\n"
             "exit code: 0 when the command ran (check the action), 1 on a configuration error."))
     let.add_argument("--feedback", help="what to change, in the candidate's words")
+    let.add_argument("--why", help="why this company, in the candidate's words: the letter's motivation for this run")
     size = let.add_mutually_exclusive_group()
     size.add_argument("--short", dest="mode", action="store_const", const="short", help="short letter (650-900)")
     size.add_argument("--full", dest="mode", action="store_const", const="full", help="full letter (1300-1800)")
@@ -410,14 +420,14 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_next(Path(args.repo), args.run, args.answer, args.from_step)
     if args.group == "run":
         return cmd_run(Path(args.repo), args.company, args.resume, args.run, args.answer, args.from_step,
-                       args.non_interactive, args.as_json, args.url)
+                       args.non_interactive, args.as_json, args.url, args.why)
     if args.group == "final":
         return cmd_final(Path(args.repo), args.run, args.fix_layout, not args.no_export, args.keep_layout)
     if args.group == "letter":
         if args.max_chars is not None and args.max_chars < 300:
             parser.error("--max-chars must be at least 300")
         return cmd_letter(Path(args.repo), args.run, args.feedback, args.mode, args.max_chars, args.no_run,
-                          args.as_json)
+                          args.as_json, args.why)
     if args.group == "login":
         login(Path(args.repo))
         print("signed in")

@@ -24,12 +24,18 @@ from cvtailor.executors import (
 __all__ = ["SYSTEM_PROMPT", "AiSettings", "CallRecord", "call_model"]
 
 
-class AiSettings(BaseModel):
-    """Which command-line tool runs the AI steps (v2 V7). Presets: claude, codex, antigravity; custom needs
-    `command`."""
+AI_STEPS = ("extract", "route", "analyze", "tailor", "letter")
+WRITING_STEPS = ("tailor", "letter")  # the steps whose text the second model reviews
+Executor = Literal["claude", "codex", "antigravity", "custom"]
 
-    executor: Literal["claude", "codex", "antigravity", "custom"] = "claude"
-    command: list[str] | None = None  # overrides the preset; `{model}` / `{model_args}` are filled per step
+
+class AiSettings(BaseModel):
+    """Which command-line tool runs the AI steps (v2 V1, V7). Presets: claude, codex, antigravity; custom needs
+    `command`. `executors` runs single steps with another preset, e.g. {extract: codex}."""
+
+    executor: Executor = "claude"
+    executors: dict[str, Literal["claude", "codex", "antigravity"]] = {}  # per step, overrides `executor`
+    command: list[str] | None = None  # for `executor`; `{model}` / `{model_args}` are filled per step
     output: Output | None = None  # how to read the answer; default: the preset's, `text` for custom
     models: dict[str, str] | None = None  # model per step; default: the preset's (none: the tool's own default)
     default_model: str | None = None
@@ -37,34 +43,53 @@ class AiSettings(BaseModel):
     max_run_seconds: int = 240
 
     @model_validator(mode="after")
-    def _custom_needs_command(self):
+    def _check(self):
         if self.executor == "custom" and not self.command:
             raise ValueError("ai.executor custom needs ai.command")
+        unknown = set(self.executors) - set(AI_STEPS)
+        if unknown:
+            raise ValueError(f"ai.executors: unknown steps {sorted(unknown)}; steps: {list(AI_STEPS)}")
         return self
 
+    def executor_for(self, step: str) -> str:
+        return self.executors.get(step, self.executor)
+
+    def families(self, steps=AI_STEPS) -> set[str]:
+        return {self.executor_for(s) for s in steps}
+
+    def _own(self, step: str) -> bool:
+        """The step runs with `executor`, so `command` and `output` apply to it."""
+        return step not in self.executors or self.executors[step] == self.executor
+
     def model_for(self, step: str) -> str | None:
-        preset = PRESETS.get(self.executor)
+        preset = PRESETS.get(self.executor_for(step))
         models = self.models if self.models is not None else (preset.models if preset else {})
         return models.get(step) or self.default_model or models.get("*")
 
-    def command_for(self, step: str) -> list[str]:
-        template = self.command or PRESETS[self.executor].command
-        return build_command(template, self.model_for(step), MODEL_FLAGS.get(self.executor, "--model"))
+    def _template(self, step: str) -> list[str]:
+        name = self.executor_for(step)
+        if self._own(step) and self.command:
+            return self.command
+        return PRESETS[name].command if name in PRESETS else []
 
-    def output_kind(self) -> Output:
-        if self.output:
+    def command_for(self, step: str) -> list[str]:
+        name = self.executor_for(step)
+        return build_command(self._template(step), self.model_for(step), MODEL_FLAGS.get(name, "--model"))
+
+    def output_kind(self, step: str = "extract") -> Output:
+        if self._own(step) and self.output:
             return self.output
-        preset = PRESETS.get(self.executor)
+        preset = PRESETS.get(self.executor_for(step))
         return preset.output if preset else "text"
 
-    def passes_system_prompt(self) -> bool:
+    def passes_system_prompt(self, step: str = "extract") -> bool:
         """The command sets the system prompt itself; otherwise it opens the message."""
-        template = self.command or (PRESETS[self.executor].command if self.executor in PRESETS else [])
-        return any(p in ("--system-prompt", "--append-system-prompt") for p in template)
+        return any(p in ("--system-prompt", "--append-system-prompt") for p in self._template(step))
 
 
 class CallRecord(BaseModel):
     step: str
+    executor: str = ""
     at: str = ""
     model: str
     ok: bool
@@ -108,10 +133,10 @@ def call_model(step: str, prompt_path: Path, input_path: Path, output_path: Path
     if errors:
         prev = latest_attempt(output_path)
         previous = prev.read_text() if prev else None
-    system = None if settings.passes_system_prompt() else SYSTEM_PROMPT
+    system = None if settings.passes_system_prompt(step) else SYSTEM_PROMPT
     message = build_message(prompt_path.read_text(), input_path.read_text(), previous, system)
     command, stdin = invocation(settings.command_for(step), message)
-    rec = CallRecord(step=step, model=model or f"{settings.executor} default", ok=False, retry=errors,
+    rec = CallRecord(step=step, executor=settings.executor_for(step), model=model or "default", ok=False, retry=errors,
                      input_chars=len(message),
                      at=datetime.now(timezone.utc).isoformat(timespec="seconds"))
     started = clock()
@@ -129,7 +154,7 @@ def call_model(step: str, prompt_path: Path, input_path: Path, output_path: Path
     if proc.returncode != 0:
         rec.error = f"{command[0]} exit {proc.returncode}: {error_tail(proc.stdout, proc.stderr)[:200]}"
         return rec
-    out = parse_output(settings.output_kind(), proc.stdout or "")
+    out = parse_output(settings.output_kind(step), proc.stdout or "")
     if out.error:
         rec.error = f"{command[0]}: {out.error[:200]}"
         return rec

@@ -108,6 +108,7 @@ The parser expects a Google Doc with this structure (other layouts will fail lou
 | Setting in `config.yaml` | Values | Default |
 |---|---|---|
 | `ai.executor` | `claude`, `codex`, `antigravity`, `custom` (your own `ai.command`) | `claude` |
+| `ai.executors` | a different preset for single steps, e.g. `{extract: codex, route: codex}` | none |
 | `ai.models` | model per step | claude: sonnet, opus for `tailor` and `letter`; codex, antigravity: the tool's own default (`agy models` lists Antigravity's) |
 | `second_reviewer` | `auto` (codex if installed), `claude`, `codex`, `antigravity`, `custom` (`reviewer_command`), `none` | `auto` |
 
@@ -130,6 +131,7 @@ cvtailor run --answer 1                         # if it stopped with a question
 cvtailor final                                  # after you accepted/rejected suggestions in Docs
 cvtailor final --fix-layout                     # if final says a role is split across two pages
 cvtailor letter --feedback "drop the second achievement"  # rewrite the cover letter of the current run
+cvtailor letter --why "I use their product every day"  # your reason for this company, for the letter
 cvtailor letter --short                         # 650-900 characters (default full: 1300-1800)
 cvtailor letter --max-chars 900                 # a site with a field limit
 ```

@@ -24,7 +24,7 @@ Exactly one JSON object:
   "greeting": "Dear Acme team,",
   "hook": {"quote": "We want every developer to ship without fear of breaking production.", "type": "mission", "strength": "strong", "bridge": "platform-for-engineers"},
   "paragraphs": [
-    {"part": "intro", "text": "I am applying for the Senior SDET role. ...", "facts": [], "motivation": ["platform-for-engineers"]},
+    {"part": "intro", "text": "I am applying for the Senior SDET role. ...", "facts": [], "motivation": ["platform-for-engineers"], "company": ["We want every developer to ship without fear of breaking production."]},
     {"part": "value", "text": "...", "facts": ["f-001", "f-004"], "motivation": []},
     {"part": "motivation", "text": "...", "facts": [], "motivation": ["product-vision"]},
     {"part": "closing", "text": "Thank you for your time. I would be glad to discuss ...", "facts": [], "motivation": []}
@@ -38,6 +38,8 @@ Exactly one JSON object:
 - `language`: the vacancy language (ISO code). Every text field is written in it.
 - Paragraphs go in this order: `intro`, then one or two `value`, then an optional `motivation`, then `closing`.
 - `facts` and `motivation`: the ids each paragraph rests on.
+- `company`: verbatim quotes from the vacancy text (a sentence or a clause) behind everything the paragraph says about the company, the team or the role. The tool checks that each quote is in the vacancy text; a paragraph that says nothing about them has `[]`.
+- `motivation` may cite `why-this-company` when the input lists it: the candidate's own answer for this company. Use it in the motivation paragraph, in your words.
 - Do not write the candidate's name, contacts or links. The tool adds the header and the signature name.
 
 ## Preparation (not written in the letter)

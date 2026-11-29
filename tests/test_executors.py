@@ -78,7 +78,7 @@ def test_codex_call_puts_the_system_prompt_in_the_message(tmp_path):
         return subprocess.CompletedProcess(cmd, 0, stdout=CODEX_OUT, stderr="")
 
     rec = call_model("tailor", p, i, o, False, AiSettings(executor="codex"), run=run)
-    assert rec.ok and o.read_text() == '{"a": 1}' and rec.model == "codex default" and rec.input_tokens == 100
+    assert rec.ok and o.read_text() == '{"a": 1}' and rec.model == "default" and rec.executor == "codex" and rec.input_tokens == 100
     assert seen["cmd"][:2] == ["codex", "exec"] and seen["input"].startswith(SYSTEM_PROMPT)
 
 
@@ -195,3 +195,24 @@ def test_same_family_note_without_resume_edits(env):
     state = start(env, deps)
     act = run_until_stop(Path(state.run_dir), deps, call=FakeModel({**ANSWERS, "tailor": [{"ops": []}]}))
     assert "0 edits applied" in act.text and "same model family (claude)" in act.text
+
+
+def test_executor_per_step():
+    ai = AiSettings(executors={"extract": "codex", "route": "codex"})
+    assert ai.command_for("extract")[:2] == ["codex", "exec"] and "-m" not in ai.command_for("extract")
+    assert ai.output_kind("extract") == "codex-jsonl" and not ai.passes_system_prompt("extract")
+    assert ai.command_for("tailor")[:4] == ["claude", "-p", "--model", "opus"] and ai.output_kind("tailor") == "claude-json"
+    assert ai.families() == {"claude", "codex"} and ai.families(("tailor", "letter")) == {"claude"}
+    custom = AiSettings(executor="custom", command=["my-llm"], output="text", executors={"letter": "claude"})
+    assert custom.command_for("tailor") == ["my-llm"] and custom.command_for("letter")[0] == "claude"
+    assert custom.output_kind("letter") == "claude-json"
+    with pytest.raises(ValidationError, match="unknown steps"):
+        AiSettings(executors={"review": "codex"})
+
+
+def test_same_family_looks_at_the_writing_steps():
+    found = lambda name: f"/bin/{name}"  # noqa: E731
+    c = cfg(second_reviewer="codex", ai={"executors": {"extract": "codex"}})  # codex only reads the vacancy
+    assert not same_family(c, resolve_reviewer(c, found))
+    c = cfg(second_reviewer="codex", ai={"executors": {"letter": "codex"}})
+    assert same_family(c, resolve_reviewer(c, found))

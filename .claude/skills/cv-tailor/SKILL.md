@@ -25,7 +25,7 @@ EOF
 "$CVT" run --json --company "<Company>" < /tmp/cvtailor-vacancy.txt
 ```
 
-Add `--resume <id>` only if the user named the base resume. Use a scratch directory instead of `/tmp` if your environment provides one. Progress lines go to stderr; the last stdout line is one JSON action.
+Add `--resume <id>` only if the user named the base resume. If the user said why they want this company, add `--why "<their words>"`: it becomes the letter's motivation for this run. Use a scratch directory instead of `/tmp` if your environment provides one. Progress lines go to stderr; the last stdout line is one JSON action.
 
 **If the user gave a link instead of the text**, let the CLI download it: `"$CVT" run --json --url "<link>" < /dev/null` (add `--company "<Company>"` if the user named it). The company is taken from the page when the page states it.
 - `say` with "company name not found on the page": take the company from the user's message or the link's site if it is unambiguous, otherwise ask; then run the same command with `--company`.
@@ -51,6 +51,8 @@ Tell the user, in their language and briefly:
 - the edits flagged by the reviewer (`partial` / `unsupported`) and the must-have gaps from the summary;
 - that each edit has a comment in the document with its reason, the facts behind it and the reviewer's verdict (the same is in `review.md` in the run folder); the comments can be resolved or deleted after review;
 - the cover letter link, its length, the hook (strong, weak or not found) and whether relocation is mentioned; paragraphs the reviewer flagged; any `Letter note` (for example, no name in `profile.yaml`). If the summary says the letter was not written, say why and offer `"$CVT" letter`.
+
+If the letter summary does not list `why-this-company` among the motivation used, ask once, in one short sentence, why the user wants this particular company. Say it is optional and makes the letter more personal. If they answer, run `"$CVT" letter --json --why "<their words>"` and show the new letter part. If they do not answer, do not ask again.
 
 Then wait. The user reviews the suggestions and reads the letter.
 

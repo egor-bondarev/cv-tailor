@@ -14,6 +14,7 @@ from cvtailor.profile import Profile
 from cvtailor.schemas import Analysis, LetterAi, Vacancy
 
 PART_ORDER = ["intro", "value", "motivation", "closing"]
+WHY_ID = "why-this-company"  # the candidate's own answer for this run, next to the profile motivation
 CYRILLIC_LANGS = {"ru", "uk", "be", "bg", "sr", "mk", "kk", "ky", "tg", "mn"}
 VACANCY_TEXT_MAX = 8000
 MAX_LETTER_FACTS = 5
@@ -130,13 +131,21 @@ class LetterContext:
     limits: Limits
     allowed_numbers: set[str]  # numbers the candidate's own resume already states (summary, intro)
     protected: list[str]
+    why: str | None = None  # "why this company", answered by the candidate for this run
+
+    def motivation(self) -> dict[str, str]:
+        """Motivation the letter may rest on: profile items plus this run's answer."""
+        items = {m.id: m.text for m in self.profile.motivation} if self.profile else {}
+        if self.why:
+            items[WHY_ID] = self.why
+        return items
 
 
 def make_letter_context(vacancy: Vacancy, vacancy_text: str, facts: FactsFile, profile: Profile | None,
-                        lim: Limits, resume_texts: list[str]) -> LetterContext:
+                        lim: Limits, resume_texts: list[str], why: str | None = None) -> LetterContext:
     protected = protected_names([s.name for s in facts.skills], [vacancy_text, *resume_texts])
     allowed = {t for text in resume_texts for t in number_tokens(text, protected)}
-    return LetterContext(vacancy, vacancy_text, facts, profile, lim, allowed, protected)
+    return LetterContext(vacancy, vacancy_text, facts, profile, lim, allowed, protected, (why or "").strip() or None)
 
 
 def check_letter(letter: LetterAi, ctx: LetterContext) -> tuple[list[CheckError], list[str]]:
@@ -148,7 +157,7 @@ def check_letter(letter: LetterAi, ctx: LetterContext) -> tuple[list[CheckError]
         errs.append(CheckError(rule=rule, detail=detail, op=para))
 
     verified = verified_facts(ctx.facts)
-    motivation = ctx.profile.motivation_ids if ctx.profile else set()
+    motivation = set(ctx.motivation())
 
     if letter.language != ctx.vacancy.language.lower():
         err("language", f"the letter must be in the vacancy language {ctx.vacancy.language!r}, "
@@ -191,10 +200,14 @@ def check_letter(letter: LetterAi, ctx: LetterContext) -> tuple[list[CheckError]
         for fid in p.facts:
             if fid not in verified:
                 err("facts", f"paragraph {i}: {fid!r} is not a verified fact", i)
+        for quote in p.company:
+            if not quote_in_text(quote, ctx.vacancy_text):
+                err("company", f"paragraph {i}: company quote «{quote[:80]}» is not in the vacancy text; "
+                               "copy it verbatim", i)
         for mid in p.motivation:
             if mid not in motivation:
-                err("motivation", f"paragraph {i}: {mid!r} is not a motivation id in profile.yaml"
-                                  + ("" if motivation else " (the profile has no motivation: cite none)"), i)
+                err("motivation", f"paragraph {i}: {mid!r} is not one of the motivation ids"
+                                  + (f" {sorted(motivation)}" if motivation else " (there is no motivation: cite none)"), i)
         cited = [verified[fid] for fid in p.facts if fid in verified]
         allowed = set(ctx.allowed_numbers) | metric_tokens([m.value for f in cited for m in f.metrics])
         allowed |= {t for f in cited for t in number_tokens(f.claim, ctx.protected)}
@@ -288,9 +301,13 @@ def letter_pack(ctx: LetterContext, analysis: Analysis, fact_ids: list[str], err
     lines += ["", "# Numbers the resume already states (may be repeated)", "",
               ", ".join(sorted(ctx.allowed_numbers)) or "(none)", ""]
     p = ctx.profile
-    lines += ["# Candidate motivation (profile.yaml; cite ids, never invent motivation)", ""]
-    lines += [f"- {m.id}: {m.text}" for m in p.motivation] if p and p.motivation else ["(none: build the "
-              "motivation paragraph on the match between the vacancy and the experience, or leave it out)"]
+    lines += ["# Candidate motivation (cite ids, never invent motivation)", ""]
+    items = ctx.motivation()
+    lines += [f"- {mid}: {text}" + (" (the candidate's own answer to \"why this company\": use it in the "
+              "motivation paragraph, in your words)" if mid == WHY_ID else "") for mid, text in items.items()]
+    if not items:
+        lines += ["(none: build the motivation paragraph on the match between the vacancy and the experience, "
+                  "or leave it out)"]
     lines += ["", "# Relocation", ""]
     if p and p.relocation:
         lines += [f"Candidate is based in {p.relocation.base}; phrase if needed: \"{p.relocation.text}\". "
@@ -312,7 +329,7 @@ def digest(obj) -> str:
 def review_letter_pack(letter: LetterAi, ctx: LetterContext) -> str:
     verified = verified_facts(ctx.facts)
     roles = {r.id: r for r in ctx.facts.roles}
-    motivation = {m.id: m.text for m in ctx.profile.motivation} if ctx.profile else {}
+    motivation = ctx.motivation()
 
     def role(fid: str) -> str:
         r = roles.get(verified[fid].role_id)
@@ -328,6 +345,7 @@ def review_letter_pack(letter: LetterAi, ctx: LetterContext) -> str:
                        "metrics": [m.value for m in verified[f].metrics], "notes": verified[f].notes}
                       for f in p.facts if f in verified],
             "motivation": [{"id": m, "text": motivation[m]} for m in p.motivation if m in motivation],
+            "company_quotes": p.company,
         })
     v = ctx.vacancy
     head = {"company_quote": letter.hook.quote if letter.hook else None, "vacancy_summary": v.summary,
