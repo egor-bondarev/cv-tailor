@@ -1,4 +1,4 @@
-"""cvtailor command line: facts check, init, next, run, letter, final, login."""
+"""cvtailor command line: facts check, init, next, run, letter, revise, final, login."""
 
 from __future__ import annotations
 
@@ -243,6 +243,43 @@ def cmd_letter(repo: Path, run: str | None, feedback: str | None, mode: str | No
     return 0
 
 
+def cmd_revise(repo: Path, run: str | None, feedback: str, no_run: bool, as_json: bool) -> int:
+    """Plan and apply a new round of suggestions on the same resume copy, from the candidate's requests."""
+    from cvtailor.autorun import run_until_stop
+    from cvtailor.state import LOCKED_TEXT, Action, RunLocked, RunState, run_lock
+    try:
+        deps = _deps(repo)
+        run_dir = _run_dir(repo, run)
+        state = RunState.load(run_dir)
+    except (ConfigError, FactsError, FileNotFoundError) as exc:
+        act = Action(action="say", step="revise", text=f"ERROR: {exc}")
+        _print_action(act) if as_json else print(act.text)
+        return 1
+    if state.step not in ("done", "revise") or not state.copy_id:
+        act = Action(action="say", step=state.step, text="revise: finish this run first with `cvtailor run`; "
+                     "the resume is re-edited after the run summary")
+        _print_action(act) if as_json else print(act.text)
+        return 1
+    try:
+        with run_lock(run_dir):
+            state = RunState.load(run_dir)
+            state.revise_request = feedback.strip()
+            state.save()
+    except RunLocked:
+        act = Action(action="say", step=state.step, text=LOCKED_TEXT)
+        _print_action(act) if as_json else print(act.text)
+        return 1
+    if no_run:
+        print("Saved. Run `cvtailor next --from revise` (manual mode) or `cvtailor run --from revise`.")
+        return 0
+    act = run_until_stop(run_dir, deps, from_step="revise",
+                         log=lambda m: print(f"[cvtailor] {m}", file=sys.stderr, flush=True))
+    if as_json:
+        return _print_action(act)
+    _print_human(act)
+    return 0
+
+
 def export_pdfs(client, state, deps) -> str:
     """Export the resume copy and the cover letter to PDF in the company folder; re-export replaces the files."""
     import json
@@ -265,8 +302,7 @@ def cmd_final(repo: Path, run: str | None, fix_layout: bool = False, export: boo
     import json
     from cvtailor.docmodel import has_suggestions
     from cvtailor.layout import check_layout
-    from cvtailor.models import Op
-    from cvtailor.report import acceptance
+    from cvtailor.report import round_snapshots, rounds_acceptance
     from cvtailor.state import Action, RunState
     from cvtailor.verify import final_check
     try:
@@ -275,8 +311,10 @@ def cmd_final(repo: Path, run: str | None, fix_layout: bool = False, export: boo
     except (ConfigError, FactsError, FileNotFoundError) as exc:
         _print_action(Action(action="say", step="final", text=f"ERROR: {exc}"))
         return 1
-    if not state.copy_id or not state.applied:
-        _print_action(Action(action="say", step="final", text="no copy with applied edits in this run yet"))
+    if not state.copy_id or not (state.applied or (state.edit_round and state.step == "done")):
+        text = ("an edit round is in progress: run `cvtailor run` (or `cvtailor next`) to finish it first"
+                if state.edit_round else "no copy with applied edits in this run yet")
+        _print_action(Action(action="say", step="final", text=text))
         return 1
     rc = next(r for r in deps.resumes if r.id == state.resume_id)
     try:
@@ -286,13 +324,13 @@ def cmd_final(repo: Path, run: str | None, fix_layout: bool = False, export: boo
         _print_action(Action(action="auth", step="final", text="run `cvtailor login`, then `cvtailor final`"))
         return 1
     run_dir = state.path
-    before = json.loads((run_dir / "copy.json").read_text())
+    snapshots = round_snapshots(run_dir)
+    before = snapshots[0][0]  # read-only parts are checked against the copy before any edit round
     resume = parse_resume(before, rc.editable_companies)
-    ops = [Op(**o) for o in json.loads((run_dir / "plan.json").read_text())["ops"]]
     report = final_check(before, final_doc, resume, rc.editable_companies)
     outcomes = []
     try:
-        outcomes = acceptance(resume, parse_resume(final_doc, rc.editable_companies), ops)
+        outcomes = rounds_acceptance(snapshots, final_doc, rc.editable_companies)
     except ParseError:
         pass
     counts = {k: sum(o.outcome == k for o in outcomes) for k in ("accepted", "edited", "rejected")}
@@ -406,6 +444,30 @@ def main(argv: list[str] | None = None) -> int:
                      help="only save the request; then `cvtailor next --from letter` for manual mode")
     let.add_argument("--json", dest="as_json", action="store_true", help="print the stopping action as one JSON line")
     let.add_argument("--repo", default=".")
+    rev = sub.add_parser(
+        "revise", help="re-edit the tailored resume copy of a run from the candidate's requests",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        description=(
+            "Plan and apply a new round of suggestions on the same resume copy (default: the current run).\n"
+            "Accept or reject every suggestion in Google Docs first: the round starts from the copy's current\n"
+            "text, hand edits included. Runs analyze, tailor, the validators, the second-model review, apply,\n"
+            "verify and the comments again. The cover letter is kept: change it with `cvtailor letter`.\n"
+            "Requests accumulate across rounds. Calls the model like `cvtailor run`.\n\n"
+            "Reads: the run folder, facts.json, the resume copy. Writes: runs/<run>/rounds/<n>/ (the previous\n"
+            "round), new copy.json, analysis.json, plan.json, review.json, verify.json, summary.txt; suggestions\n"
+            "and comments in the copy. Network: Google Drive and Docs, the model, the reviewer."),
+        epilog=(
+            "examples:\n"
+            "  cvtailor revise --feedback \"drop the Kubernetes bullet, stress load testing more\"\n"
+            "  cvtailor revise --feedback \"shorten the summary\" --json\n\n"
+            "output: the run summary as text, or with --json one action line as for `cvtailor run`.\n"
+            "exit code: 0 when the command ran (check the action), 1 on a configuration error."))
+    rev.add_argument("--feedback", required=True, help="what to change in the resume, in the candidate's words")
+    rev.add_argument("--run", help="run folder (default: the current run)")
+    rev.add_argument("--no-run", action="store_true",
+                     help="only save the request; then `cvtailor next --from revise` for manual mode")
+    rev.add_argument("--json", dest="as_json", action="store_true", help="print the stopping action as one JSON line")
+    rev.add_argument("--repo", default=".")
     lgn = sub.add_parser("login", help="sign in to Google (opens a browser)")
     lgn.add_argument("--repo", default=".")
 
@@ -428,6 +490,10 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("--max-chars must be at least 300")
         return cmd_letter(Path(args.repo), args.run, args.feedback, args.mode, args.max_chars, args.no_run,
                           args.as_json, args.why)
+    if args.group == "revise":
+        if not args.feedback.strip():
+            parser.error("--feedback must say what to change")
+        return cmd_revise(Path(args.repo), args.run, args.feedback, args.no_run, args.as_json)
     if args.group == "login":
         login(Path(args.repo))
         print("signed in")

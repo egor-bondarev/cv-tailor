@@ -19,7 +19,7 @@ from cvtailor.checks import (
 )
 from cvtailor.config import Config, ConfigError, ResumeConfig
 from cvtailor.docmodel import has_suggestions, load_doc
-from cvtailor.facts import FactsFile, RoleMapError, check_facts
+from cvtailor.facts import COVERABLE_KINDS, FactsFile, RoleMapError, check_facts
 from cvtailor.google_api import AuthRequired, GoogleClient
 from cvtailor.letter import (
     char_count, check_letter, clean_letter, full_text, letter_doc_name, letter_fact_ids, letter_pack,
@@ -48,6 +48,13 @@ AI_FILES = {
     "letter": ("cover_letter.md", "letter.pack.md", "letter_ai.json"),
 }
 MAX_REISSUES = 3
+# files of one edit round; `revise` moves them to rounds/<n>/ (copied when the letter may still read them)
+ROUND_MOVE = ["copy.json", "blocks.json", "plan.json", "dropped.json", "review.json", "verify.json", "after.json",
+              "ops_last.json", "analyze.pack.md", "tailor.pack.md", "plan_ai.json"]
+ROUND_GLOBS = ["plan.round*.json", "review.round*.json", "plan_ai.json.*", "analysis.json.*", "ops_last.json.*"]
+ROUND_COPY = ["analysis.json", "review.md", "summary.txt"]
+REVISE_PENDING = ("revise: the copy still has suggestions. Accept or reject every suggestion in Google Docs "
+                  "(edit by hand if you like), then run `cvtailor revise` again.")
 AUTH_TEXT = "Google sign-in is required: run `cvtailor login` (it opens a browser), then run `cvtailor next` again."
 
 
@@ -87,6 +94,10 @@ class RunState(BaseModel):
     comments: dict[str, str] = {}
     apply_started: bool = False
     applied: bool = False
+    # re-edits of the tailored copy (`cvtailor revise`)
+    edit_round: int = 0
+    resume_feedback: list[str] = []
+    revise_request: str | None = None
     # cover letter (v2 V6)
     letter_stage: Literal["write", "review", "doc", "done"] = "write"
     letter_round: int = 0
@@ -233,7 +244,28 @@ class Runner:
         if self._ctx is None:
             rc = self.resume_cfg()
             self._ctx = make_context(self.copy_resume(), self.d.facts, rc.id, self.d.cfg.limits, rc.role_map)
+            if self.s.edit_round:
+                self.add_round_coverage(self._ctx)
         return self._ctx
+
+    def add_round_coverage(self, ctx: PlanContext) -> None:
+        """In an edit round the facts' quotes may be gone from the copy: a block that still holds the text of an
+        earlier round's edit states that edit's evidence facts (for the duplicate-fact rule and `covered_by`)."""
+        by_text: dict[str, list[str]] = {}
+        for d in sorted((self.run / "rounds").glob("*/plan.json")):
+            for o in json.loads(d.read_text())["ops"]:
+                if o.get("new_text") and o.get("evidence"):
+                    by_text.setdefault(o["new_text"], []).extend(o["evidence"])
+        verified = ctx.verified
+        for b in ctx.resume.blocks:
+            if b.kind not in COVERABLE_KINDS:
+                continue
+            for fid in by_text.get(b.text, []):
+                hits = ctx.covered.setdefault(fid, [])
+                if fid in verified and b.id not in hits:
+                    hits.append(b.id)
+        for fid in [f for f, hits in ctx.covered.items() if not hits]:
+            del ctx.covered[fid]
 
     def vacancy(self) -> Vacancy:
         return Vacancy.model_validate(self.read("vacancy.json"))
@@ -406,7 +438,8 @@ class Runner:
             raise _Blocked(f"copy: cannot parse the resume copy: {exc}")
         self.write("blocks.json", resume.model_dump())
         self.s.copy_revision = doc.get("revisionId")
-        report = check_facts(self.d.facts, {rc.id: resume}, partial=True)
+        # an edit round reads a copy whose quotes were edited away: the quotes were checked on the first read
+        report = check_facts(self.d.facts, None if self.s.edit_round else {rc.id: resume}, partial=True)
         if report.problems:
             raise _Blocked("copy: facts.json problems for this resume (run `cvtailor facts check`):\n- "
                            + "\n- ".join(report.problems[:10]))
@@ -439,7 +472,8 @@ class Runner:
                 self.advance("review")
             return None, errs
 
-        return self.ai("tailor", lambda: tailor_pack(self.vacancy(), analysis, self.ctx(), self.s.errors),
+        return self.ai("tailor", lambda: tailor_pack(self.vacancy(), analysis, self.ctx(), self.s.errors,
+                                                     self.s.resume_feedback),
                        AiPlan, judge)
 
     def step_review(self, answer):
@@ -728,6 +762,38 @@ class Runner:
             letter_text=(self.run / "letter.txt").read_text() if (self.run / "letter.txt").exists() else "",
         )
 
+    def step_revise(self, answer):
+        """Start an edit round on the same copy: archive the last round, then plan again on the current text."""
+        doc = self.client().get_doc(self.s.copy_id)
+        if has_suggestions(doc):
+            self.advance("done")
+            return Action(action="say", step="revise", text=REVISE_PENDING)
+        n = self.s.edit_round
+        dest = self.run / "rounds" / str(n)
+        dest.mkdir(parents=True, exist_ok=True)
+        for name in ROUND_COPY:
+            if (self.run / name).exists():
+                shutil.copyfile(self.run / name, dest / name)
+        for path in [self.run / name for name in ROUND_MOVE] + [p for g in ROUND_GLOBS for p in self.run.glob(g)]:
+            if path.exists():
+                path.rename(dest / path.name)
+        (dest / "comments.json").write_text(json.dumps(self.s.comments, indent=2))
+        self.s.edit_round = n + 1
+        if self.s.revise_request:
+            self.s.resume_feedback.append(self.s.revise_request)
+        self.s.revise_request = None
+        self.s.comments = {}
+        self.s.apply_started = self.s.applied = False
+        self.s.review_round = 0
+        for st in ("copy", "analyze", "tailor", "review", "apply", "comment"):
+            self.s.attempts.pop(st, None)
+        self.s.notes = [x for x in self.s.notes if not x.startswith("edit round")]
+        self.s.notes.append(f"edit round {self.s.edit_round}: {self.s.resume_feedback[-1]}"
+                            if self.s.resume_feedback else f"edit round {self.s.edit_round}")
+        self._ctx = None
+        self.advance("copy")  # copy_id is set: the step only reads the copy again
+        return None
+
     def step_report(self, answer):
         data = self.report_data()
         (self.run / "review.md").write_text(review_md(data))
@@ -741,12 +807,30 @@ class Runner:
 
     # --- entry ----------------------------------------------------------------------
     def reset(self, from_step: str) -> Action | None:
+        if from_step == "revise":
+            if self.s.step not in ("done", "revise") or not self.s.copy_id:
+                return Action(action="say", step=self.s.step,
+                              text="revise: finish this run first (`cvtailor next` / `cvtailor run`); "
+                                   "the resume is re-edited after the report")
+            if not self.s.revise_request:
+                return Action(action="say", step=self.s.step,
+                              text='revise: say what to change: `cvtailor revise --feedback "..."`')
+            self.s.blocked = None
+            self.advance("revise")
+            return None
+        if self.s.step == "revise":
+            return Action(action="say", step="revise", text="an edit round is starting: run `cvtailor next`")
         if from_step not in STEPS:
-            return Action(action="say", step=self.s.step, text=f"unknown step {from_step!r}; steps: {STEPS}")
+            return Action(action="say", step=self.s.step,
+                          text=f"unknown step {from_step!r}; steps: {STEPS + ['revise']}")
         target = "copy" if from_step == "analyze" else from_step
         if STEPS.index(target) > STEPS.index(self.s.step):
             return Action(action="say", step=self.s.step,
                           text=f"step {from_step!r} is ahead of the current step {self.s.step!r}; run `cvtailor next`")
+        if self.s.edit_round and STEPS.index(target) < STEPS.index("copy"):
+            return Action(action="say", step=self.s.step,
+                          text="this run is an edit round of an existing copy; use `--from copy` or later, "
+                               "or start a new run with `cvtailor init`")
         if self.s.apply_started and STEPS.index(target) <= STEPS.index("apply"):
             return Action(action="say", step=self.s.step,
                           text="edits were already applied to this copy; start a new run with `cvtailor init`")

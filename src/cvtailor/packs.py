@@ -117,7 +117,8 @@ def analyze_pack(vacancy: Vacancy, ctx: PlanContext) -> str:
     )
 
 
-def tailor_pack(vacancy: Vacancy, analysis: Analysis, ctx: PlanContext, errors: list[CheckError]) -> str:
+def tailor_pack(vacancy: Vacancy, analysis: Analysis, ctx: PlanContext, errors: list[CheckError],
+                requests: list[str] | None = None) -> str:
     verified = ctx.verified
     cands = [fid for fid in analysis.candidate_facts if fid in verified]
     cset = set(cands)
@@ -132,6 +133,13 @@ def tailor_pack(vacancy: Vacancy, analysis: Analysis, ctx: PlanContext, errors: 
         parts.append("# Errors from previous attempt\n\nFix every error below; keep the operations that were fine. "
                      "The rest of this input is unchanged from the previous attempt.\n\n"
                      + _json([e.model_dump() for e in errors]))
+    if requests:
+        earlier = "".join(f"- {r}\n" for r in requests[:-1])
+        parts.append("# Candidate requests (edit round)\n\nThe resume copy already went through earlier edits; the "
+                     "blocks below are its current text. Change it as the candidate asks in the latest request, "
+                     "keep earlier requests satisfied, and leave everything else as it is.\n\n"
+                     f"Latest request: {requests[-1]}\n"
+                     + (f"\nEarlier requests:\n{earlier}" if earlier else ""))
     parts += [
         f"# Vacancy\n\n{_json(vacancy.model_dump())}",
         f"# Analysis\n\n{_json(slim)}",
