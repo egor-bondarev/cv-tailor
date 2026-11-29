@@ -185,6 +185,18 @@ def run_letter_review(letter: LetterAi, lctx, deps: "Deps"):
                       list(range(1, len(letter.paragraphs) + 1)), cfg.reviewer_timeout_s, run=deps.reviewer_run)
 
 
+SAME_STATEMENT_RATIO = 0.75
+
+
+def same_statement(a: str, b: str) -> bool:
+    """`a` is `b` or a hand-edited version of it: most of the words in the same order."""
+    import difflib
+    wa, wb = a.casefold().split(), b.casefold().split()
+    if not wa or not wb:
+        return False
+    return wa == wb or difflib.SequenceMatcher(None, wa, wb, autojunk=False).ratio() >= SAME_STATEMENT_RATIO
+
+
 class RunLocked(Exception):
     pass
 
@@ -246,21 +258,35 @@ class Runner:
             self._ctx = make_context(self.copy_resume(), self.d.facts, rc.id, self.d.cfg.limits, rc.role_map)
             if self.s.edit_round:
                 self.add_round_coverage(self._ctx)
+                self._ctx.baseline_total = self.baseline_total()
         return self._ctx
+
+    def baseline_total(self) -> int | None:
+        """Editable text of the copy as the first round read it, with the same editable blocks as a normal run."""
+        first = self.run / "rounds" / "0" / "copy.json"
+        if not first.exists():
+            return None
+        rc = self.resume_cfg()
+        try:
+            resume = parse_resume(json.loads(first.read_text()), rc.editable_companies)
+            return make_context(resume, self.d.facts, rc.id, self.d.cfg.limits, rc.role_map).editable_total()
+        except (ParseError, RoleMapError):
+            return None
 
     def add_round_coverage(self, ctx: PlanContext) -> None:
         """In an edit round the facts' quotes may be gone from the copy: a block that still holds the text of an
         earlier round's edit states that edit's evidence facts (for the duplicate-fact rule and `covered_by`)."""
-        by_text: dict[str, list[str]] = {}
+        earlier: list[tuple[str, list[str]]] = []
         for d in sorted((self.run / "rounds").glob("*/plan.json")):
             for o in json.loads(d.read_text())["ops"]:
                 if o.get("new_text") and o.get("evidence"):
-                    by_text.setdefault(o["new_text"], []).extend(o["evidence"])
+                    earlier.append((o["new_text"], o["evidence"]))
         verified = ctx.verified
         for b in ctx.resume.blocks:
             if b.kind not in COVERABLE_KINDS:
                 continue
-            for fid in by_text.get(b.text, []):
+            # an accepted edit the candidate then touched up by hand still states the same facts
+            for fid in [f for text, ev in earlier if same_statement(b.text, text) for f in ev]:
                 hits = ctx.covered.setdefault(fid, [])
                 if fid in verified and b.id not in hits:
                     hits.append(b.id)
