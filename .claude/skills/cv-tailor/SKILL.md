@@ -1,6 +1,6 @@
 ---
 name: cv-tailor
-description: Tailor one of the user's base resumes in Google Docs to a job posting and write a cover letter for it, using only verified facts, by driving the `cvtailor` CLI step by step. Use when the user pastes a vacancy / job description or a link to one and asks to adapt, tailor or prepare a resume or a cover letter for it (in any language), asks to change, shorten or fit a cover letter to a character limit, or asks to continue or finish a cv-tailor run ("проверь", "готово", "ок", "final").
+description: Tailor one of the user's base resumes in Google Docs to a job posting and write a cover letter for it, using only verified facts, by driving the `cvtailor` CLI step by step. Use when the user pastes a vacancy / job description or a link to one and asks to adapt, tailor or prepare a resume or a cover letter for it (in any language), asks to change, shorten or fit a cover letter to a character limit, asks to change the tailored resume after reviewing it, or asks to continue or finish a cv-tailor run ("проверь", "готово", "ок", "final").
 ---
 
 # cv-tailor: run the pipeline
@@ -57,6 +57,7 @@ If the letter summary does not list `why-this-company` among the motivation used
 Then wait. The user reviews the suggestions and reads the letter.
 
 - **Changes to the letter** ("убери второе достижение", "короче", "the form allows 900 characters"): run `"$CVT" letter --json --feedback "<their request, in their words>"`, add `--short` for a short letter or `--max-chars N` for a field limit. Show the new letter part of the text; repeat as often as needed. The letter document is rewritten in place. If the user edited it by hand, the tool keeps that document and writes a new one; tell them.
+- **Changes to the resume** ("убери буллет про Kubernetes", "сильнее про нагрузочное тестирование", "короче summary"): first make sure every suggestion in the copy is accepted or rejected (hand edits are fine); if not, ask the user to resolve them. Then run `"$CVT" revise --json --feedback "<their request, in their words>"`. It plans and applies a new round of suggestions on the same copy and stops with a new run summary: report it as above (new edits, reviewer flags, comments). If it says suggestions are still pending, tell the user to resolve them and run it again. The letter is not rewritten; use `letter` for that. Repeat as often as needed.
 - **"ок" / "готово" / "done" / "проверь":** run `"$CVT" final` and report its text:
   - whether the check passed;
   - how many edits were accepted, edited or rejected;
@@ -74,6 +75,7 @@ Use only when `cvtailor run` cannot call the model (for example, the `claude` co
 
 - `ai`: read the whole file at `prompt`, then the file at `input`, each with your file-reading tool (not `cat`: the input is often 25–30 KB and shell output gets cut). Write **only** the JSON object the prompt specifies to the path in `output` (no prose, no code fences). Then call `next`.
 - Other actions: as in the table above, with `next` in place of `run --json`.
+- Resume changes after the summary: `"$CVT" revise --feedback "<request>" --no-run`, then `"$CVT" next --from revise`.
 - Every claim must come from the facts in the input; respect each fact's `note`; keep the fact's own verb and numbers. In `tailor`, check each `new_text` against its block's `max_chars` and the total against `editable_total_max`.
 - If the action has non-empty `errors`, this is a retry. Read the `Errors from previous attempt` section at the top of the input and your previous answer (the newest `<output>.attemptN` file next to `output`); fix exactly those errors and keep the parts that were fine.
 - On a retry the file at `output` **no longer exists**: the CLI renamed your previous answer to `<output>.attemptN`. Write a new `output` file, check that it was written, and only then call `next`. Do not chain `next` after a command that may fail.

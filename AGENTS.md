@@ -7,6 +7,7 @@ This repository tailors a user's base resume in Google Docs to a job posting and
 Use it when the user:
 - pastes a vacancy or a link to one and asks to tailor a resume or write a cover letter;
 - asks to change, shorten or fit the letter to a character limit;
+- asks to change the tailored resume after reviewing its suggestions;
 - asks to continue or finish a run ("проверь", "готово", "ок", "final").
 
 ## Notes for every agent

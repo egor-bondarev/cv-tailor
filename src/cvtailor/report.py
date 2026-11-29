@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import difflib
+import json
+from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -189,6 +191,7 @@ def op_comment(op: Op, d: ReportData, index: int) -> tuple[str, str]:
 class OpOutcome(BaseModel):
     op: int
     outcome: Literal["accepted", "edited", "rejected"]
+    round: int = 0
 
 
 def acceptance(before: ParsedResume, final: ParsedResume, applied: list[Op]) -> list[OpOutcome]:
@@ -234,3 +237,27 @@ def acceptance(before: ParsedResume, final: ParsedResume, applied: list[Op]) -> 
         else:
             out[op.id] = "rejected"
     return [OpOutcome(op=i, outcome=o) for i, o in sorted(out.items())]
+
+
+def round_snapshots(run_dir: Path) -> list[tuple[dict, list[Op]]]:
+    """(copy as the round read it, the round's plan) for every edit round of a run, oldest first."""
+    out = []
+    archived = sorted((p for p in (run_dir / "rounds").glob("*") if p.is_dir()), key=lambda p: int(p.name))
+    for d in archived + [run_dir]:
+        if not (d / "copy.json").exists():
+            continue
+        plan = json.loads((d / "plan.json").read_text())["ops"] if (d / "plan.json").exists() else []
+        out.append((json.loads((d / "copy.json").read_text()), [Op(**o) for o in plan]))
+    return out
+
+
+def rounds_acceptance(snapshots: list[tuple[dict, list[Op]]], final_doc: dict,
+                      editable_companies: list[str]) -> list[OpOutcome]:
+    """Outcome of every edit of every round: a round's result is the copy the next round read, or the final doc."""
+    from cvtailor.parse import parse_resume
+    outcomes: list[OpOutcome] = []
+    for n, (before, ops) in enumerate(snapshots):
+        after = snapshots[n + 1][0] if n + 1 < len(snapshots) else final_doc
+        res = acceptance(parse_resume(before, editable_companies), parse_resume(after, editable_companies), ops)
+        outcomes += [o.model_copy(update={"round": n}) for o in res]
+    return outcomes
