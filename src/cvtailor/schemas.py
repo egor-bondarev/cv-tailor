@@ -109,6 +109,7 @@ class LetterParagraph(_Strict):
     text: str
     facts: list[str] = []
     motivation: list[str] = []
+    company: list[str] = []  # verbatim vacancy quotes behind what the paragraph says about the company or role
 
 
 class LetterRelocation(_Strict):

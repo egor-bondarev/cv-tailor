@@ -93,6 +93,7 @@ class RunState(BaseModel):
     letter_mode: Literal["full", "short"] | None = None
     letter_max_chars: int | None = None
     letter_feedback: list[str] = []
+    letter_why: str | None = None  # the candidate's answer to "why this company" for this run
     letter_revise: bool = False
     letter_warnings: list[str] = []
     letter_id: str | None = None
@@ -469,8 +470,9 @@ class Runner:
         same model family as the author (scripted runs only: in manual mode the chat agent writes)."""
         notes = []
         ai = self.d.cfg.ai
-        if self.d.scripted and ai.executor in PRESETS and not PRESETS[ai.executor].tools_off:
-            notes.append(TOOLS_NOTE.format(name=ai.executor))
+        if self.d.scripted:
+            notes += [TOOLS_NOTE.format(name=n) for n in sorted(ai.families())
+                      if n in PRESETS and not PRESETS[n].tools_off]
         if reviewer and reviewer.name in PRESETS and not PRESETS[reviewer.name].tools_off:
             note = TOOLS_NOTE.format(name=reviewer.name)
             notes += [] if note in notes else [note]
@@ -565,7 +567,7 @@ class Runner:
         lim = letter_limits(self.s.letter_mode or cl.mode, self.s.letter_max_chars)
         texts = [b.text for b in self.ctx().resume.blocks if b.kind in ("title", "summary")]
         return make_letter_context(self.vacancy(), (self.run / "vacancy.txt").read_text(), self.d.facts,
-                                   self.d.profile, lim, texts)
+                                   self.d.profile, lim, texts, self.s.letter_why)
 
     def step_letter(self, answer):
         """Write the letter, review it, put it in a Google Doc. A failure is reported, never blocks the resume."""
@@ -700,6 +702,7 @@ class Runner:
             "hook": letter.hook.model_dump() if letter.hook else None,
             "motivation": sorted({m for p in letter.paragraphs for m in p.motivation}),
             "has_motivation": bool(self.d.profile and self.d.profile.motivation),
+            "why": bool(self.s.letter_why),
             "relocation": letter.relocation.model_dump(), "reviewer": review_raw.get("status", "none"),
             "flagged": [v for v in verdicts if v.get("verdict") != "supported"],
             "warnings": warnings, "kept_old_doc": kept_old, "model_notes": letter.notes,

@@ -43,6 +43,7 @@ doc_comments: true
 #   your agent's shell timeout minus ai.timeout_s).
 ai:
   executor: claude
+  # executors: {extract: codex, route: codex}   # a different preset for single steps
   # models: {extract: sonnet, route: sonnet, analyze: sonnet, tailor: opus, letter: opus}
   # command: [my-llm, --model, "{model}"]
   timeout_s: 240

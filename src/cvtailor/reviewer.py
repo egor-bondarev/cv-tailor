@@ -49,8 +49,10 @@ def resolve_reviewer(cfg: Config, which: Callable[[str], str | None] = shutil.wh
 
 
 def same_family(cfg: Config, spec: ReviewerSpec | None) -> bool:
-    """The reviewer is the model family that wrote the text (scripted runs): it notices its own mistakes less."""
-    return spec is not None and cfg.ai.executor != "custom" and spec.name == cfg.ai.executor
+    """The reviewer is the model family that wrote the reviewed text (`tailor`, `letter` in scripted runs):
+    a model notices its own mistakes less."""
+    from cvtailor.ai import WRITING_STEPS
+    return spec is not None and spec.name in cfg.ai.families(WRITING_STEPS) - {"custom"}
 
 
 def run_review(

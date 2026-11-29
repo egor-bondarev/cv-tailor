@@ -49,7 +49,7 @@ def letter_lines(r: dict | None) -> list[str]:
         lines.append("Hook: not found (no sentence about the company passed the rules); the intro rests on the role.")
     if r.get("motivation"):
         lines.append("Motivation used: " + ", ".join(r["motivation"]) + ".")
-    elif not r.get("has_motivation"):
+    elif not r.get("has_motivation") and not r.get("why"):
         lines.append("Motivation: profile.yaml has none, so the letter rests on the match between vacancy and experience.")
     else:
         lines.append("Motivation: none of the profile items is used in this version.")

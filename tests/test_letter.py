@@ -149,7 +149,7 @@ def test_relocation_needs_profile_entry():
 
 def test_no_motivation_in_profile_means_none_may_be_cited():
     rules, errs = errors(letter_dict(hook=None), profile=None)
-    assert rules == {"motivation"} and "has no motivation" in errs[0].detail
+    assert rules == {"motivation"} and "there is no motivation" in errs[0].detail
 
 
 def test_full_text_signature_and_optional_header():
@@ -452,3 +452,39 @@ def test_letter_rewrite_alone_still_warns_about_the_reviewer(env, monkeypatch, c
     assert cli.main(["letter", "--feedback", "shorter", "--run", state.run_dir]) == 0
     out = capsys.readouterr().out
     assert "Cover letter: https://" in out and "Note: reviewer: the same model family (claude)" in out
+
+
+def test_why_this_company_is_a_motivation_item_for_this_run():
+    c = make_letter_context(VAC, VACANCY_TEXT, facts(), PROFILE, limits(), [], why="  I use their product daily ")
+    assert c.motivation()["why-this-company"] == "I use their product daily"
+    d = letter_dict()
+    d["paragraphs"][2]["motivation"] = ["why-this-company"]
+    errs, _ = check_letter(clean_letter(LetterAi.model_validate(d)), c)
+    assert errs == []
+    pack = letter_pack(c, Analysis.model_validate(analysis()), ["f-001"], [])
+    assert "- why-this-company: I use their product daily (the candidate's own answer" in pack
+    assert "why-this-company" not in ctx().motivation()
+
+
+def test_company_quotes_must_be_verbatim():
+    d = letter_dict()
+    d["paragraphs"][0]["company"] = ["We want every developer to ship without fear of breaking production."]
+    assert errors(d)[0] == set()
+    d["paragraphs"][0]["company"] = ["We are the leading platform for developers."]
+    rules, errs = errors(d)
+    assert rules == {"company"} and "not in the vacancy text" in errs[0].detail
+    from cvtailor.letter import review_letter_pack
+    letter = clean_letter(LetterAi.model_validate(d))
+    assert "We are the leading platform" in review_letter_pack(letter, ctx())
+
+
+def test_run_and_letter_take_why(env, monkeypatch, capsys):
+    import cvtailor.cli as cli
+    LetterDocs(env.client)
+    deps = letter_deps(env)
+    state, a = run_to_letter(env, deps)
+    write(a, letter_dict())
+    step(state, deps)
+    monkeypatch.setattr(cli, "_deps", lambda repo: deps)
+    assert cli.main(["letter", "--why", "I use their product daily", "--no-run", "--run", state.run_dir]) == 0
+    assert RunState.load(Path(state.run_dir)).letter_why == "I use their product daily"
