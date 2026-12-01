@@ -138,7 +138,7 @@ class Deps:
     today: date = field(default_factory=date.today)
     profile: Profile | None = None
     scripted: bool = False  # `cvtailor run` calls the model itself (ai.executor wrote the text)
-    stop_at: str | None = None  # eval: stop before this step instead of running it (v2 V8)
+    stop_at: frozenset[str] = frozenset()  # eval: stop before any of these steps instead of running it (v2 V8)
 
 
 def init_run(repo: Path, company: str, vacancy_text: str, forced_resume: str | None,
@@ -890,7 +890,7 @@ class Runner:
             return Action(action="say", step=self.s.step, text=self.s.blocked)
         try:
             for _ in range(len(STEPS) * 2):
-                if self.d.stop_at and self.s.step == self.d.stop_at:
+                if self.s.step in self.d.stop_at:
                     self.s.save()
                     return Action(action="done", step=self.s.step, text=f"stopped before {self.s.step} (eval)")
                 act = getattr(self, f"step_{self.s.step}")(answer)

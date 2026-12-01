@@ -33,7 +33,9 @@ EVAL_STEPS = ("extract", "route", "analyze", "tailor", "letter")
 CLASSES = ("core", "adjacent", "far", "TODO")
 FROZEN = ("vacancy.txt", "copy.json", "route_resumes.json", "vacancy.json", "analysis.json")
 # where the step under test starts, and the step the run reaches when it is done
-STOP_AFTER = {"extract": "route", "route": "copy", "analyze": "tailor", "tailor": "apply", "letter": "report"}
+_AFTER_REVIEW = frozenset({"apply", "comment", "letter", "report", "done"})  # a plan with no ops skips to letter
+STOP_AFTER = {"extract": frozenset({"route"}), "route": frozenset({"copy"}), "analyze": frozenset({"tailor"}),
+              "tailor": _AFTER_REVIEW, "letter": frozenset({"report", "done"})}
 COPY_ID, FOLDER_ID = "eval-copy", "eval-folder"
 
 
@@ -253,8 +255,11 @@ def prepare(case: Case, step: str, run_dir: Path) -> RunState:
     return state
 
 
+CALL_RETRIES = (30, 90)  # pauses before calling again after a failed model call (rate limits are transient)
+
+
 def run_step(case: Case, step: str, settings: AiSettings, base: Deps, run_dir: Path,
-             call: Callable[..., CallRecord] = call_model) -> dict:
+             call: Callable[..., CallRecord] = call_model, sleep: Callable[[float], None] = time.sleep) -> dict:
     """Run one step of one case to its end; returns the result row (metrics included)."""
     state = prepare(case, step, run_dir)
     copy_doc = json.loads((case.path / "copy.json").read_text())
@@ -268,14 +273,19 @@ def run_step(case: Case, step: str, settings: AiSettings, base: Deps, run_dir: P
     stop, last = STOP_AFTER[step], None
     for _ in range(30):
         st = RunState.load(run_dir)
-        if st.step == stop or st.blocked:
+        if st.step in stop or st.blocked:
             break
         last = next_action(st, deps)
         if last.action == "ai":
-            rec = call(last.step, Path(last.prompt), Path(last.input), Path(last.output), bool(last.errors), settings)
+            for pause in (*CALL_RETRIES, None):
+                rec = call(last.step, Path(last.prompt), Path(last.input), Path(last.output), bool(last.errors),
+                           settings)
+                with (run_dir / "ai_calls.jsonl").open("a") as f:
+                    f.write(rec.model_dump_json() + "\n")
+                if rec.ok or pause is None:
+                    break
+                sleep(pause)
             records.append(rec)
-            with (run_dir / "ai_calls.jsonl").open("a") as f:
-                f.write(rec.model_dump_json() + "\n")
             if not rec.ok:
                 break
             continue
@@ -290,9 +300,9 @@ def run_step(case: Case, step: str, settings: AiSettings, base: Deps, run_dir: P
            "output_tokens": sum(r.output_tokens or 0 for r in records),
            "retries": st.attempts.get(step, 0),
            # routing that asks the user is finished too: its ranking is the answer
-           "done": (st.step == stop or (step == "route" and bool(st.options))) and not st.blocked,
+           "done": (st.step in stop or (step == "route" and bool(st.options))) and not st.blocked,
            "error": (st.blocked or next((r.error for r in records if not r.ok), "")
-                     or (last.text if last is not None and last.action == "say" and st.step != stop else "")) or ""}
+                     or (last.text if last is not None and last.action == "say" and st.step not in stop else "")) or ""}
     row.update(METRICS[step](case, run_dir, st))
     # answers the validators sent back: every call but the first and the reviewer fix rounds (the state's
     # attempt counter restarts when reviewer findings go back to the model)
