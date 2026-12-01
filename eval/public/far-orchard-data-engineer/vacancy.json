@@ -1,0 +1,63 @@
+{
+  "title": "Data Engineer",
+  "company": "Orchard Analytics",
+  "seniority": null,
+  "language": "en",
+  "summary": "Orchard helps retailers forecast demand, processing 5 TB of sales data a day. The data engineer builds and maintains batch and streaming pipelines, models data for analysts and data scientists, and owns data quality and monitoring.",
+  "must_have": [
+    "4+ years as a data engineer",
+    "Spark (PySpark or Scala) in production",
+    "Airflow or Dagster",
+    "dbt",
+    "Cloud warehouse (Snowflake, BigQuery or Redshift)",
+    "Strong SQL",
+    "Data modelling (Kimball, Data Vault)",
+    "Python"
+  ],
+  "nice_to_have": [
+    "Kafka and streaming",
+    "Great Expectations or similar data quality tools"
+  ],
+  "responsibilities": [
+    "Build and maintain batch and streaming data pipelines with Spark and Airflow",
+    "Model data in dbt and Snowflake for analysts and data scientists",
+    "Own data quality checks and pipeline monitoring",
+    "Optimise query cost and performance"
+  ],
+  "skills": [
+    "Spark",
+    "Airflow",
+    "dbt",
+    "Snowflake",
+    "PySpark",
+    "Scala",
+    "Dagster",
+    "BigQuery",
+    "Redshift",
+    "SQL",
+    "Kimball",
+    "Data Vault",
+    "Python",
+    "Kafka",
+    "Great Expectations",
+    "data modelling",
+    "streaming",
+    "batch pipelines"
+  ],
+  "domain": "retail demand forecasting",
+  "location": null,
+  "hooks": [
+    {
+      "quote": "Orchard helps retailers forecast demand.",
+      "type": "product",
+      "strength": "weak",
+      "why": "names the product problem (demand forecasting for retailers), though similar to other retail analytics vendors"
+    },
+    {
+      "quote": "We process 5 TB of sales data a day.",
+      "type": "scale",
+      "strength": "weak",
+      "why": "gives a concrete data volume the company names itself"
+    }
+  ]
+}

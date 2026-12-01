@@ -1,0 +1,175 @@
+{
+  "requirements": [
+    {
+      "text": "5+ years of product management",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "2+ years in payments or fintech",
+      "kind": "must",
+      "status": "partial",
+      "fact_ids": [
+        "f-001",
+        "f-014",
+        "f-025",
+        "f-024"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.senior-sdet-test-platform.intro",
+        "summary"
+      ]
+    },
+    {
+      "text": "Proven record of shipping products that moved revenue or conversion",
+      "kind": "must",
+      "status": "partial",
+      "fact_ids": [
+        "f-008",
+        "f-015"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.senior-sdet-test-platform.b06"
+      ]
+    },
+    {
+      "text": "Analytical skills (SQL, experimentation, funnel analysis)",
+      "kind": "must",
+      "status": "partial",
+      "fact_ids": [
+        "f-023"
+      ],
+      "block_ids": [
+        "skills.development",
+        "exp.fernhill-payments.sdet.b04"
+      ]
+    },
+    {
+      "text": "Experience managing external partners",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Commercial negotiations experience",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Excellent communication with executives",
+      "kind": "must",
+      "status": "partial",
+      "fact_ids": [
+        "f-009",
+        "f-012"
+      ],
+      "block_ids": []
+    }
+  ],
+  "relevance": [
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.intro",
+      "score": 2,
+      "reason": "payments platform ownership, related to the payments domain but not product management"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b01",
+      "score": 1,
+      "reason": "CI speed, weakly related to the vacancy"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b02",
+      "score": 1,
+      "reason": "test reliability metrics, weakly related"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b03",
+      "score": 0,
+      "reason": "internal test tooling, unrelated to the PM role"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b04",
+      "score": 1,
+      "reason": "contract tests between payments services, weakly related"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b05",
+      "score": 2,
+      "reason": "card payment providers (PSP-like integrations), related to the partner domain"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b06",
+      "score": 2,
+      "reason": "checkout throughput before a sales event, closest to the conversion and revenue requirement"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b01",
+      "score": 1,
+      "reason": "API test framework for payments, weakly related"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b02",
+      "score": 1,
+      "reason": "coverage metric, weakly related"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b03",
+      "score": 2,
+      "reason": "found a double-charge bug in refunds, relevant to payments and disputes"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b04",
+      "score": 2,
+      "reason": "ledger verification with SQL checks, payments domain and data skills"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b01",
+      "score": 0,
+      "reason": "UI test framework for a document SaaS, unrelated"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b02",
+      "score": 0,
+      "reason": "regression speed-up, unrelated"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b03",
+      "score": 0,
+      "reason": "API tests for document sharing, unrelated"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b04",
+      "score": 0,
+      "reason": "manual regression automation, unrelated"
+    },
+    {
+      "block_id": "exp.orbita-apps.qa-engineer.b01",
+      "score": 1,
+      "reason": "retail shopping apps, weak e-commerce link"
+    },
+    {
+      "block_id": "exp.orbita-apps.qa-engineer.b02",
+      "score": 2,
+      "reason": "checkout flows in shopping apps, related to the checkout domain"
+    }
+  ],
+  "candidate_facts": [
+    "f-014",
+    "f-025",
+    "f-024",
+    "f-008",
+    "f-015",
+    "f-006",
+    "f-001",
+    "f-023",
+    "f-009",
+    "f-012",
+    "f-051"
+  ],
+  "notes": "The resume is for an SDET and the vacancy is for a Senior Product Manager, so this is a major role mismatch. Gaps: 5+ years of product management, managing external partners, commercial negotiations. Payments domain experience is only as a tester (about 4.7 years at Fernhill since Mar 2022), not as a PM, so it is partial. The SQL part of the analytics requirement is backed (skills, PostgreSQL checks), but A/B experimentation and funnel analysis are not. Executive communication has only adjacent evidence: monthly test design reviews with product teams (f-009) and release sign-off (f-012). No PRD, merchant-interview, roadmap, PSP-management or card-scheme facts exist. Do not invent any of these."
+}

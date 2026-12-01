@@ -7,11 +7,15 @@ client serves the frozen copy, and `apply` is never run.
 
     eval/<set>/<case>/  vacancy.txt  copy.json  route_resumes.json  vacancy.json  analysis.json
                         case.json (source run, resume)  labels.yaml (class, expected resume, expected gaps)
+    eval/<set>/candidate/  facts.json  profile.yaml  resumes.yaml  resumes/<id>.txt   (optional: a fictional
+                        candidate; its facts and profile replace the configured ones, its resumes are rendered
+                        with `docbuilder.from_text` instead of read from Google)
     eval/results/<stamp>/  results.jsonl  summary.md  runs/<step>/<executor>-<model>/<case>/r<k>/
 """
 
 from __future__ import annotations
 
+import dataclasses
 import difflib
 import json
 import shutil
@@ -27,6 +31,10 @@ import yaml
 
 from cvtailor.ai import AI_STEPS, AiSettings, CallRecord, call_model
 from cvtailor.config import ConfigError, ResumeConfig
+from cvtailor.docbuilder import from_text
+from cvtailor.facts import load_facts
+from cvtailor.parse import parse_resume
+from cvtailor.profile import load_profile
 from cvtailor.state import Deps, RunState, next_action
 
 EVAL_STEPS = ("extract", "route", "analyze", "tailor", "letter")
@@ -108,14 +116,74 @@ def add_case(run: Path, set_dir: Path, name: str | None = None, resumes: list[Re
     return load_case(dest)
 
 
+CANDIDATE = "candidate"
+
+
+def candidate_resumes(set_dir: Path) -> list[tuple[ResumeConfig, dict]]:
+    """The set's own fictional resumes as documents, or [] when the set has no candidate."""
+    path = set_dir / CANDIDATE / "resumes.yaml"
+    if not path.exists():
+        return []
+    try:
+        cfgs = [ResumeConfig.model_validate(r) for r in yaml.safe_load(path.read_text()) or []]
+    except ValueError as exc:
+        raise EvalError(f"{path}: {exc}") from None
+    out = []
+    for c in cfgs:
+        src = set_dir / CANDIDATE / "resumes" / f"{c.id}.txt"
+        if not src.exists():
+            raise EvalError(f"no resume text for {c.id!r}: {src}")
+        out.append((c, from_text(src.read_text(), doc_id=c.doc_id)))
+    return out
+
+
+def with_candidate(set_dir: Path, base: Deps) -> Deps:
+    """`base` with the facts and profile of the set's candidate, when it has them."""
+    folder = set_dir / CANDIDATE
+    changes: dict = {}
+    if (folder / "facts.json").exists():
+        changes["facts"] = load_facts(folder / "facts.json")
+    if (folder / "profile.yaml").exists():
+        changes["profile"] = load_profile(folder / "profile.yaml")
+    return dataclasses.replace(base, **changes) if changes else base
+
+
+def _candidate_snapshot(set_dir: Path, dest: Path, resume_id: str | None) -> dict | None:
+    """Write the copy and routing summaries of a candidate resume to `dest`; returns its config."""
+    resumes = candidate_resumes(set_dir)
+    if not resumes:
+        return None
+    by_id = {c.id: (c, d) for c, d in resumes}
+    if resume_id is None:
+        resume_id = resumes[0][0].id
+    if resume_id not in by_id:
+        raise EvalError(f"unknown resume {resume_id!r}; the candidate has {sorted(by_id)}")
+    items = []
+    for c, d in resumes:
+        summary = next(b.text for b in parse_resume(d, c.editable_companies).blocks if b.kind == "summary")
+        items.append({"cfg": c.model_dump(), "summary": summary})
+    dest.mkdir(parents=True)
+    (dest / "copy.json").write_text(json.dumps(by_id[resume_id][1], indent=1))
+    (dest / "route_resumes.json").write_text(json.dumps(items, indent=1))
+    return by_id[resume_id][0].model_dump()
+
+
 def add_vacancy_case(text: str, company: str, set_dir: Path, name: str, cls: str = "TODO",
                      resume_id: str | None = None) -> Case:
-    """A case from a vacancy text alone (no run): the resume snapshot comes from a case of the same resume in the
-    set. Its reference `extract` and `analyze` outputs are built by `build_reference`."""
+    """A case from a vacancy text alone (no run): the resume snapshot is rendered from the set's candidate, or
+    else taken from a case of the same resume in the set. Its reference `extract` and `analyze` outputs are built
+    by `build_reference`."""
     if not text.strip():
         raise EvalError("the vacancy text is empty")
     if cls not in CLASSES:
         raise EvalError(f"class must be one of {CLASSES[:3]}")
+    dest = set_dir / name
+    if dest.exists():
+        raise EvalError(f"case {name} already exists in {set_dir}")
+    cfg = _candidate_snapshot(set_dir, dest, resume_id)
+    if cfg is not None:
+        return _write_vacancy_case(dest, text, company, cls, cfg["id"],
+                                   {"source_run": None, "resume_from": CANDIDATE, "resume_cfg": cfg})
     donors = [c for c in load_cases(set_dir) if c.has("copy.json")]
     if resume_id is None:
         counts: dict[str, int] = {}
@@ -125,17 +193,19 @@ def add_vacancy_case(text: str, company: str, set_dir: Path, name: str, cls: str
     donor = next((c for c in donors if c.resume_id == resume_id), None)
     if donor is None:
         raise EvalError(f"no case of resume {resume_id!r} in {set_dir} to take the resume snapshot from")
-    dest = set_dir / name
-    if dest.exists():
-        raise EvalError(f"case {name} already exists in {set_dir}")
     dest.mkdir(parents=True)
-    (dest / "vacancy.txt").write_text(text)
     for f in ("copy.json", "route_resumes.json"):
         if donor.has(f):
             shutil.copyfile(donor.path / f, dest / f)
-    meta = {"source_run": None, "resume_from": donor.name, "resume_id": resume_id, "company": company}
+    meta = {"source_run": None, "resume_from": donor.name}
     if donor.resume_cfg:
         meta["resume_cfg"] = donor.resume_cfg
+    return _write_vacancy_case(dest, text, company, cls, resume_id, meta)
+
+
+def _write_vacancy_case(dest: Path, text: str, company: str, cls: str, resume_id: str, meta: dict) -> Case:
+    (dest / "vacancy.txt").write_text(text)
+    meta = {**meta, "resume_id": resume_id, "company": company}
     (dest / "case.json").write_text(json.dumps(meta, indent=2))
     labels = {"draft": True, "class": cls,
               # far: no base resume is right, so routing is not scored; list ids if one would be

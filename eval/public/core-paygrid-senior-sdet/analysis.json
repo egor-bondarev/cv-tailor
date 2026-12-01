@@ -1,0 +1,236 @@
+{
+  "requirements": [
+    {
+      "text": "5+ years in test automation",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-051"
+      ],
+      "block_ids": [
+        "summary"
+      ]
+    },
+    {
+      "text": "Strong Python",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-020",
+        "f-004"
+      ],
+      "block_ids": [
+        "skills.development",
+        "exp.fernhill-payments.sdet.b01",
+        "exp.fernhill-payments.senior-sdet-test-platform.b03"
+      ]
+    },
+    {
+      "text": "Testing REST APIs and distributed systems",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-020",
+        "f-022"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.sdet.b01",
+        "exp.fernhill-payments.sdet.b03",
+        "exp.fernhill-payments.sdet.b02"
+      ]
+    },
+    {
+      "text": "pytest",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-020",
+        "f-004"
+      ],
+      "block_ids": [
+        "skills.testing",
+        "exp.fernhill-payments.sdet.b01",
+        "exp.fernhill-payments.senior-sdet-test-platform.b03"
+      ]
+    },
+    {
+      "text": "CI/CD pipelines (GitLab CI, GitHub Actions or similar)",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-002",
+        "f-013"
+      ],
+      "block_ids": [
+        "skills.delivery-and-tooling",
+        "exp.fernhill-payments.senior-sdet-test-platform.b01"
+      ]
+    },
+    {
+      "text": "SQL (checking data in PostgreSQL)",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-023"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.sdet.b04",
+        "skills.delivery-and-tooling"
+      ]
+    },
+    {
+      "text": "Message queues (Kafka or RabbitMQ)",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Fluent English",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Payments or fintech background",
+      "kind": "nice",
+      "status": "covered",
+      "fact_ids": [
+        "f-001",
+        "f-014"
+      ],
+      "block_ids": [
+        "summary",
+        "exp.fernhill-payments.senior-sdet-test-platform.intro"
+      ]
+    },
+    {
+      "text": "Contract testing (Pact)",
+      "kind": "nice",
+      "status": "covered",
+      "fact_ids": [
+        "f-005"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.senior-sdet-test-platform.b04",
+        "skills.testing"
+      ]
+    },
+    {
+      "text": "Load testing (k6, Locust)",
+      "kind": "nice",
+      "status": "covered",
+      "fact_ids": [
+        "f-008"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.senior-sdet-test-platform.b06",
+        "skills.testing"
+      ]
+    }
+  ],
+  "relevance": [
+    {
+      "block_id": "summary",
+      "score": 3,
+      "reason": "Summarizes Python, API, contract testing, CI and payments background matching the vacancy"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.intro",
+      "score": 3,
+      "reason": "Payments test platform ownership with CI templates, matching the role's scope"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b01",
+      "score": 3,
+      "reason": "Faster CI pipeline on GitLab CI, a direct must_have and responsibility"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b02",
+      "score": 3,
+      "reason": "Reduced flakiness, a stated responsibility, in CI"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b03",
+      "score": 3,
+      "reason": "pytest framework improvement and reporting, matching responsibilities"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b04",
+      "score": 3,
+      "reason": "Pact contract testing between services, a nice_to_have and a responsibility"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b05",
+      "score": 2,
+      "reason": "Mock services for payment providers support test automation for payouts-like flows"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b06",
+      "score": 2,
+      "reason": "k6 load testing is a nice_to_have"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b01",
+      "score": 3,
+      "reason": "pytest and Python API test framework, a direct must_have"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b02",
+      "score": 2,
+      "reason": "API test coverage growth, closely related work"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b03",
+      "score": 3,
+      "reason": "Async concurrent API tests that found a distributed-systems race condition"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b04",
+      "score": 3,
+      "reason": "PostgreSQL data checks within API tests, a must_have"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b01",
+      "score": 1,
+      "reason": "Java UI framework, weakly related"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b02",
+      "score": 1,
+      "reason": "Test parallelization is related to faster CI but uses Selenium Grid"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b03",
+      "score": 2,
+      "reason": "REST API testing, though in Java"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b04",
+      "score": 1,
+      "reason": "Regression automation, weakly related"
+    },
+    {
+      "block_id": "exp.orbita-apps.qa-engineer.b01",
+      "score": 0,
+      "reason": "Mobile app testing is unrelated to payout APIs"
+    },
+    {
+      "block_id": "exp.orbita-apps.qa-engineer.b02",
+      "score": 1,
+      "reason": "Python test automation but for mobile UI"
+    }
+  ],
+  "candidate_facts": [
+    "f-013",
+    "f-007",
+    "f-015",
+    "f-009",
+    "f-012",
+    "f-014",
+    "f-024",
+    "f-051"
+  ],
+  "notes": "Gaps: Kafka/RabbitMQ message queues have no support in facts. Fluent English is not stated in the editable blocks or facts; the LANGUAGES section is read-only context with no text, so it cannot be verified. GitHub Actions is not in the facts, but GitLab CI is the same family, so CI/CD is covered. Locust is not present but k6 is a close equivalent. '5+ years' is backed by f-051 (11 years in testing since 2015) and the roles' automation work. Distributed-systems testing is supported mainly by the asyncio race-condition test and the multi-service contract tests; no explicit mention of queues or async workflows."
+}

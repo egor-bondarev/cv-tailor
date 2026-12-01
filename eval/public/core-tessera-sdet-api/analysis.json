@@ -1,0 +1,225 @@
+{
+  "requirements": [
+    {
+      "text": "5+ years of software testing",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-051"
+      ],
+      "block_ids": [
+        "summary"
+      ]
+    },
+    {
+      "text": "3+ years of test automation with Python",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-020"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.sdet.b01",
+        "skills.development"
+      ]
+    },
+    {
+      "text": "Strong experience testing REST APIs",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-020",
+        "f-021",
+        "f-022"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.sdet.b01",
+        "exp.fernhill-payments.sdet.b02",
+        "exp.fernhill-payments.sdet.b03"
+      ]
+    },
+    {
+      "text": "Auth testing (OAuth 2.0)",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Webhook testing",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Playwright or Selenium experience",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-011",
+        "f-030"
+      ],
+      "block_ids": [
+        "skills.testing",
+        "exp.quillstack.qa-automation-engineer.b01"
+      ]
+    },
+    {
+      "text": "CI experience (GitHub Actions)",
+      "kind": "must",
+      "status": "partial",
+      "fact_ids": [
+        "f-002",
+        "f-013"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.senior-sdet-test-platform.b01"
+      ]
+    },
+    {
+      "text": "Clear written English (test plans, bug reports)",
+      "kind": "must",
+      "status": "in_facts",
+      "fact_ids": [
+        "f-042",
+        "f-036"
+      ],
+      "block_ids": []
+    },
+    {
+      "text": "Experience with document or SaaS products",
+      "kind": "nice",
+      "status": "covered",
+      "fact_ids": [
+        "f-032"
+      ],
+      "block_ids": [
+        "summary",
+        "exp.quillstack.qa-automation-engineer.b03"
+      ]
+    },
+    {
+      "text": "Contract testing or OpenAPI-based test generation",
+      "kind": "nice",
+      "status": "covered",
+      "fact_ids": [
+        "f-005",
+        "f-010"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.senior-sdet-test-platform.b04",
+        "skills.testing"
+      ]
+    },
+    {
+      "text": "Security testing basics (OWASP API Top 10)",
+      "kind": "nice",
+      "status": "partial",
+      "fact_ids": [
+        "f-024"
+      ],
+      "block_ids": []
+    }
+  ],
+  "relevance": [
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.intro",
+      "score": 2,
+      "reason": "shared API test platform, closely related work"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b01",
+      "score": 2,
+      "reason": "CI pipeline work on GitLab CI, adjacent to the GitHub Actions must_have"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b02",
+      "score": 2,
+      "reason": "CI reliability, closely related"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b03",
+      "score": 2,
+      "reason": "pytest tooling for teams, matches the pairing and reviews responsibility"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b04",
+      "score": 2,
+      "reason": "contract testing nice_to_have"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b05",
+      "score": 2,
+      "reason": "API mocking for end-to-end tests, related to API testing"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b06",
+      "score": 2,
+      "reason": "k6 performance tests for critical endpoints, matches a responsibility"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b01",
+      "score": 3,
+      "reason": "Python pytest/httpx API automation, directly matches must_haves"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b02",
+      "score": 3,
+      "reason": "REST API test coverage growth, matches the REST API must_have"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b03",
+      "score": 3,
+      "reason": "API concurrency testing in Python, matches the REST API must_have"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b04",
+      "score": 2,
+      "reason": "API test depth with database verification"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b01",
+      "score": 3,
+      "reason": "Selenium experience, matches the must_have"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b02",
+      "score": 2,
+      "reason": "Selenium parallelization on a document SaaS"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b03",
+      "score": 3,
+      "reason": "REST API testing on a document SaaS"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b04",
+      "score": 1,
+      "reason": "general automation, weakly related"
+    },
+    {
+      "block_id": "exp.orbita-apps.qa-engineer.b01",
+      "score": 1,
+      "reason": "mobile testing, weakly related"
+    },
+    {
+      "block_id": "exp.orbita-apps.qa-engineer.b02",
+      "score": 1,
+      "reason": "Python automation but for mobile, weakly related"
+    }
+  ],
+  "candidate_facts": [
+    "f-011",
+    "f-013",
+    "f-042",
+    "f-036",
+    "f-024",
+    "f-010",
+    "f-015",
+    "f-051",
+    "f-009",
+    "f-007"
+  ],
+  "notes": "Gaps: OAuth 2.0 auth testing and webhook testing (including retries, idempotency, rate limits) have no supporting facts. GitHub Actions is partial: only GitLab CI (and Jenkins) is backed. Playwright is in skills, but f-011 (Selenium to Playwright migration) is not yet in a bullet. OWASP API Top 10 is partial: only PCI DSS/tokenization security testing (f-024) exists. Written English is supported only indirectly via f-042 (test plans and bug reports in Jira and TestRail) and f-036 (test design guide)."
+}

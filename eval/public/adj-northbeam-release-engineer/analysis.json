@@ -1,0 +1,193 @@
+{
+  "requirements": [
+    {
+      "text": "4+ years in DevOps, release engineering or test infrastructure",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-001",
+        "f-051"
+      ],
+      "block_ids": [
+        "summary",
+        "exp.fernhill-payments.senior-sdet-test-platform.intro"
+      ]
+    },
+    {
+      "text": "Kubernetes",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Helm",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Terraform",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "AWS (EKS, IAM, RDS)",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "CI/CD pipelines at scale",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-013",
+        "f-002",
+        "f-003"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.senior-sdet-test-platform.b01",
+        "exp.fernhill-payments.senior-sdet-test-platform.b02",
+        "exp.fernhill-payments.senior-sdet-test-platform.b03"
+      ]
+    },
+    {
+      "text": "Scripting in Python or Go",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-004",
+        "f-007"
+      ],
+      "block_ids": [
+        "skills.development",
+        "exp.fernhill-payments.senior-sdet-test-platform.b05"
+      ]
+    },
+    {
+      "text": "Linux and networking fundamentals",
+      "kind": "must",
+      "status": "partial",
+      "fact_ids": [
+        "f-050"
+      ],
+      "block_ids": []
+    },
+    {
+      "text": "Background in QA or test automation",
+      "kind": "nice",
+      "status": "covered",
+      "fact_ids": [
+        "f-051",
+        "f-020"
+      ],
+      "block_ids": [
+        "summary",
+        "exp.fernhill-payments.sdet.b01"
+      ]
+    },
+    {
+      "text": "Argo CD or Flux",
+      "kind": "nice",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Prometheus and Grafana",
+      "kind": "nice",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    }
+  ],
+  "relevance": [
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.intro",
+      "score": 3,
+      "reason": "test infrastructure and CI templates at scale match the must-have on test infrastructure and CI/CD"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b01",
+      "score": 3,
+      "reason": "shared CI templates reused by 15 repositories show CI/CD at scale"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b02",
+      "score": 3,
+      "reason": "a faster CI suite matches the responsibility to keep the CI test suite fast"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b03",
+      "score": 3,
+      "reason": "pipeline reliability matches the responsibility to keep the CI suite reliable"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b04",
+      "score": 1,
+      "reason": "Python tooling, only weakly related"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b05",
+      "score": 2,
+      "reason": "Python tooling that supports CI feedback"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b06",
+      "score": 1,
+      "reason": "internal test tooling, weakly related"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b07",
+      "score": 2,
+      "reason": "test automation with a faster CI suite"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b01",
+      "score": 1,
+      "reason": "Python test automation framework, relevant to the QA background nice-to-have"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b02",
+      "score": 1,
+      "reason": "test coverage, weakly related"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b01",
+      "score": 2,
+      "reason": "parallel test runs in Docker, related to CI speed"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b02",
+      "score": 2,
+      "reason": "CI pipelines with smoke tests on every PR, related to the smoke check responsibility"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b03",
+      "score": 1,
+      "reason": "UI test framework, weakly related"
+    },
+    {
+      "block_id": "exp.orbita-apps.qa-engineer.b01",
+      "score": 0,
+      "reason": "mobile app testing, unrelated to the vacancy"
+    }
+  ],
+  "candidate_facts": [
+    "f-012",
+    "f-015",
+    "f-035",
+    "f-050",
+    "f-013",
+    "f-002",
+    "f-051",
+    "f-008",
+    "f-006"
+  ],
+  "notes": "Gaps: Kubernetes, Helm, Terraform, AWS (EKS, IAM, RDS), Argo CD/Flux, Prometheus/Grafana have no support in the facts. Linux and networking is only partial, from Harborlight (DNS, SSL, Bash); no Linux administration is shown. CI/CD is GitLab CI and Jenkins, not GitHub Actions. Release-related facts f-012 (release checklist and sign-off), f-015 (production synthetic checks with on-call alerts) and f-035 (smoke tests on every PR) support the smoke/post-deploy check and release responsibilities. No fact shows canary releases, rollbacks or runbooks. Do not claim cloud or Kubernetes experience."
+}

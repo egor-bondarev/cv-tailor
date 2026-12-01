@@ -1,0 +1,71 @@
+{
+  "title": "Senior SDET (Python)",
+  "company": "Paygrid",
+  "seniority": "senior",
+  "language": "en",
+  "summary": "Paygrid powers payouts for marketplaces and gig platforms in 30 countries. The Senior SDET owns test automation for the payout APIs in the Payouts team so the team can ship several times a day without fear.",
+  "must_have": [
+    "5+ years in test automation",
+    "Strong Python",
+    "Testing REST APIs and distributed systems",
+    "pytest",
+    "CI/CD pipelines (GitLab CI, GitHub Actions or similar)",
+    "SQL (checking data in PostgreSQL)",
+    "Message queues (Kafka or RabbitMQ)",
+    "Fluent English"
+  ],
+  "nice_to_have": [
+    "Payments or fintech background",
+    "Contract testing (Pact)",
+    "Load testing (k6, Locust)"
+  ],
+  "responsibilities": [
+    "Design and build automated tests for REST APIs and asynchronous payout workflows in Python",
+    "Improve the pytest-based framework (fixtures, test data, reporting)",
+    "Introduce contract testing between payout services and their consumers",
+    "Make the CI pipeline faster and the test suite less flaky",
+    "Investigate failures across services, databases and queues",
+    "Pair with developers on test design and review their tests"
+  ],
+  "skills": [
+    "Python",
+    "pytest",
+    "REST APIs",
+    "distributed systems",
+    "CI/CD",
+    "GitLab CI/CD",
+    "GitHub Actions",
+    "SQL",
+    "PostgreSQL",
+    "Kafka",
+    "RabbitMQ",
+    "contract testing",
+    "Pact",
+    "load testing",
+    "k6",
+    "Locust",
+    "test automation"
+  ],
+  "domain": "fintech (payouts)",
+  "location": "Remote within the EU, CET ± 2 hours",
+  "hooks": [
+    {
+      "quote": "Every day, sellers and couriers rely on us to get paid on time, and a missed payout is a missed rent payment for someone.",
+      "type": "product",
+      "strength": "strong",
+      "why": "names who depends on the payouts and the real-world cost of a failure"
+    },
+    {
+      "quote": "We believe getting paid should be as boring and reliable as turning on the lights.",
+      "type": "mission",
+      "strength": "strong",
+      "why": "states the company's own goal of making payouts reliable and unremarkable"
+    },
+    {
+      "quote": "Paygrid powers payouts for marketplaces and gig platforms in 30 countries.",
+      "type": "scale",
+      "strength": "weak",
+      "why": "concrete product and country count, but common to payment platforms"
+    }
+  ]
+}

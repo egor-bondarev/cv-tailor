@@ -1,0 +1,20 @@
+Mobile SDET at Cartwheel (Madrid or remote, Spain)
+
+Cartwheel is a grocery delivery app with 3 million monthly users on iOS and Android. We release both apps every week.
+
+The job
+Join our Mobile Platform team as the SDET who makes weekly releases safe.
+
+- Build and maintain UI test automation for our native apps with XCUITest (Swift) and Espresso (Kotlin).
+- Own the mobile test pipeline on Bitrise and our device cloud.
+- Write API tests for the mobile backend.
+- Track crash-free rate and catch regressions before the release train leaves.
+- Coach mobile developers on testable code.
+
+Requirements
+- 4+ years of mobile test automation.
+- Hands-on XCUITest and Espresso; Swift or Kotlin at a level where you can read and change app code.
+- Experience with mobile CI (Bitrise, Fastlane or similar).
+- Knowledge of device fragmentation, app store releases and feature flags.
+- Experience with Appium is a plus, but our focus is native frameworks.
+- English required, Spanish a plus.

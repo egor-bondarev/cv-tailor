@@ -1,0 +1,13 @@
+# Labeled by hand from candidate/facts.json.
+draft: false
+class: far
+expected_resume: []
+expected_gaps:
+- 3+ years of Salesforce development
+- Apex
+- SOQL
+- Lightning Web Components
+- Salesforce Platform Developer I certification
+- Experience with Service Cloud
+notes: 'Not a gap: English (C1) and Portuguese (native) are in the resume''s LANGUAGES
+  section.'

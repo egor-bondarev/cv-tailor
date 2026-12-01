@@ -1,0 +1,65 @@
+{
+  "title": "Senior Software Engineer in Test, API Platform",
+  "company": "Tessera",
+  "seniority": "senior",
+  "language": "en",
+  "summary": "Tessera provides an e-signature and document workflow API used by 4,000 companies. The role is the quality engineer for the public REST API and webhooks within the API Platform team.",
+  "must_have": [
+    "5+ years of software testing",
+    "3+ years of test automation with Python",
+    "Strong experience testing REST APIs",
+    "Auth testing (OAuth 2.0)",
+    "Webhook testing",
+    "Playwright or Selenium experience",
+    "CI experience (GitHub Actions)",
+    "Clear written English (test plans, bug reports)"
+  ],
+  "nice_to_have": [
+    "Experience with document or SaaS products",
+    "Contract testing or OpenAPI-based test generation",
+    "Security testing basics (OWASP API Top 10)"
+  ],
+  "responsibilities": [
+    "Build and extend the API test suite in Python (pytest, httpx)",
+    "Test webhooks, retries, idempotency and rate limits",
+    "Write end-to-end tests for the developer dashboard with Playwright",
+    "Add performance tests for critical endpoints with k6",
+    "Validate the OpenAPI specification against the real API and keep SDK tests green",
+    "Help developers write better tests through reviews and pairing"
+  ],
+  "skills": [
+    "Python",
+    "pytest",
+    "httpx",
+    "REST API",
+    "webhooks",
+    "OAuth 2.0",
+    "Playwright",
+    "Selenium",
+    "k6",
+    "OpenAPI",
+    "SDK testing",
+    "GitHub Actions",
+    "CI",
+    "idempotency",
+    "rate limits",
+    "contract testing",
+    "OWASP API Top 10"
+  ],
+  "domain": "e-signature / document workflow SaaS",
+  "location": "Remote, Europe",
+  "hooks": [
+    {
+      "quote": "Our public API is our product, so its quality is our reputation.",
+      "type": "product",
+      "strength": "strong",
+      "why": "states that the public API itself is the company's product, which makes API quality central to its reputation"
+    },
+    {
+      "quote": "Tessera provides an e-signature and document workflow API used by 4,000 companies.",
+      "type": "scale",
+      "strength": "strong",
+      "why": "names the company's own product and a concrete customer count"
+    }
+  ]
+}

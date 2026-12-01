@@ -1,0 +1,17 @@
+Senior Product Manager, Payments — Lumen Commerce
+
+Lumen is an e-commerce platform for 15,000 online shops. We are looking for a Senior PM to own checkout and payment methods.
+
+You will
+- Own the payments roadmap: new payment methods, checkout conversion, fraud and disputes.
+- Talk to merchants every week and turn their problems into product bets.
+- Define metrics and run A/B tests on checkout.
+- Work with engineering, design, legal and partners (PSPs, card schemes).
+- Write PRDs and present the strategy to leadership.
+
+Requirements
+- 5+ years of product management, at least 2 in payments or fintech.
+- Proven record of shipping products that moved revenue or conversion.
+- Strong analytical skills: SQL, experimentation, funnel analysis.
+- Experience managing external partners and commercial negotiations.
+- Excellent communication with executives.

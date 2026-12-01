@@ -396,7 +396,7 @@ def cmd_eval_add(repo: Path, runs: list[str], set_dir: str, name: str | None) ->
 
 def cmd_eval_add_vacancy(repo: Path, vacancy: str, company: str, name: str, cls: str, resume: str | None,
                          set_dir: str, build: bool) -> int:
-    from cvtailor.evaluation import EvalError, add_vacancy_case, build_reference
+    from cvtailor.evaluation import EvalError, add_vacancy_case, build_reference, with_candidate
     set_path = Path(set_dir) if Path(set_dir).is_absolute() else repo / set_dir
     try:
         text = sys.stdin.read() if vacancy == "-" else Path(vacancy).read_text()
@@ -409,7 +409,7 @@ def cmd_eval_add_vacancy(repo: Path, vacancy: str, company: str, name: str, cls:
         print("reference not built: run `cvtailor eval add --vacancy` again without --no-build, or delete the case")
         return 0
     try:
-        base = _deps(repo)
+        base = with_candidate(set_path, _deps(repo))
         rows = build_reference(case, base, base.cfg.ai, repo / "eval" / "results" / "_reference" / case.name)
     except (ConfigError, FactsError, EvalError) as exc:
         print(f"ERROR: {exc}")
@@ -421,10 +421,11 @@ def cmd_eval_add_vacancy(repo: Path, vacancy: str, company: str, name: str, cls:
 
 def cmd_eval_run(repo: Path, set_dir: str, steps: list[str], models: list[str], executor: str | None, repeat: int,
                  jobs: int, cases: list[str] | None, baseline: str | None, out: str | None) -> int:
-    from cvtailor.evaluation import EvalError, load_cases, load_rows, results_dir, run_matrix, summary_md, variants
+    from cvtailor.evaluation import (EvalError, load_cases, load_rows, results_dir, run_matrix, summary_md, variants,
+                                     with_candidate)
     try:
-        base = _deps(repo)
         set_path = Path(set_dir) if Path(set_dir).is_absolute() else repo / set_dir
+        base = with_candidate(set_path, _deps(repo))
         chosen = load_cases(set_path, cases)
         plan = variants(steps, models, executor, base.cfg.ai)
         base_rows = load_rows(Path(baseline)) if baseline else None

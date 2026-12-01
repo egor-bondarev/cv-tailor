@@ -1,0 +1,17 @@
+Salesforce Developer — Meridian Insurance (Porto, hybrid)
+
+Meridian is a mid-size insurer moving its customer service to Salesforce Service Cloud.
+
+Responsibilities
+- Develop custom features in Apex and Lightning Web Components.
+- Build integrations with policy and claims systems via REST and MuleSoft.
+- Configure flows, permission sets and record types.
+- Write Apex tests and keep code coverage above the 75% Salesforce requires.
+- Take part in release management with Salesforce DX and Copado.
+
+Requirements
+- 3+ years of Salesforce development.
+- Apex, SOQL, Lightning Web Components.
+- Salesforce Platform Developer I certification (II is a plus).
+- Experience with Service Cloud.
+- Portuguese and English.

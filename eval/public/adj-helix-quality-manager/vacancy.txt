@@ -1,0 +1,24 @@
+Engineering Manager, Quality — Helix Health
+
+Helix Health builds software for clinics: scheduling, records and billing for 9,000 doctors. Our software runs in regulated environments, so quality is part of patient safety.
+
+We are looking for an Engineering Manager to lead our Quality Engineering group: 9 QA engineers and SDETs across three squads.
+
+What you'll do
+- Manage and grow 9 engineers: hiring, performance reviews, career development.
+- Own the quality strategy and the budget for test tools and environments.
+- Build a hiring plan for 4 more SDETs this year.
+- Work with product and engineering directors on release quality goals.
+- Lead audits for ISO 13485 and IEC 62304 from the testing side.
+- Stay hands-on enough to review test architecture.
+
+You bring
+- 3+ years as a people manager of QA or engineering teams of 6 or more.
+- Experience hiring engineers and running performance reviews.
+- Background in test automation and test strategy.
+- Experience in regulated industries (healthcare, medical devices or finance).
+- Excellent stakeholder management and written communication.
+
+Nice to have
+- Medical device software standards.
+- Budget ownership.

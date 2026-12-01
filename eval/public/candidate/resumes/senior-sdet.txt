@@ -1,0 +1,45 @@
+TITLE: Mira Santos
+SUBTITLE: Senior SDET | Python Test Frameworks and API Testing
+Lisbon, Portugal · mira.santos@example.com · linkedin.com/in/mira-santos-example
+# SUMMARY
+Senior SDET with 11 years in software testing, focused on Python test frameworks, API and contract testing, and fast, reliable CI pipelines. At Fernhill Payments, I own the shared test platform of a payments API used by 40 engineers. Earlier, I built UI and API test automation in Java for a document collaboration SaaS and tested mobile shopping apps.
+# TECHNICAL SKILLS
+Development: Python, asyncio, Pydantic, FastAPI, httpx, SQL; previous experience with Java, Bash
+Testing: pytest, Playwright, Pact, k6, API and contract testing; previous experience with Selenium, REST Assured, JUnit 5, Appium
+Delivery and tooling: GitLab CI/CD, Docker, PostgreSQL, OpenAPI; previous experience with Jenkins, BrowserStack
+# EXPERIENCE
+## Fernhill Payments | Lisbon, Portugal
+Payment API platform for online merchants
+### Senior SDET, Test Platform | Jan 2024 – present
+Own the shared test platform of the payments API: test data service, mock payment providers and CI templates, used by 40 engineers.
+- Cut the API regression suite run time from 48 to 14 minutes by sharding tests across GitLab CI parallel jobs.
+- Reduced flaky test failures on the main branch from 9% of pipelines to under 2% by quarantining unstable tests and fixing their root causes.
+- Built a pytest plugin that tags tests by owning team and posts failure summaries to each team's channel; adopted by 6 teams.
+- Built contract tests with Pact between the payments API and 4 internal consumer services.
+- Built a FastAPI mock service for 3 card payment providers, so end-to-end tests run without provider sandboxes.
+- Introduced k6 load tests for the checkout API and found a connection pool limit that capped throughput at 600 requests per second before a sales event.
+### SDET | Mar 2022 – Dec 2023
+- Built the API test framework for the payments API with pytest, httpx and Pydantic, replacing Postman collections.
+- Raised automated coverage of payment API endpoints from 40% to 85%.
+- Found a double-charge race condition in refund processing before release with concurrent API tests written in asyncio.
+- Verified ledger entries after each payment with PostgreSQL checks inside API tests.
+## Quillstack | Remote
+Document collaboration SaaS for legal teams
+### QA Automation Engineer | May 2018 – Feb 2022
+- Built the UI test framework for the web editor with Selenium WebDriver, Java, page objects and JUnit 5.
+- Cut the nightly regression from 6 hours to 90 minutes by running tests in parallel on Selenium Grid in Docker.
+- Wrote REST API tests with REST Assured for the document sharing and permissions service.
+- Automated 70% of the manual regression checklist of 600 test cases.
+## Orbita Apps | Porto, Portugal
+Mobile app studio for retail brands
+### QA Engineer | Sep 2015 – Apr 2018
+- Tested iOS and Android shopping apps for retail brands, manually and with automated tests.
+- Wrote Appium tests in Python for checkout and login flows of 5 apps.
+# EARLIER EXPERIENCE
+## Harborlight Hosting | Technical Support Engineer | 2013 – 2015
+- Answered support tickets about DNS, email and SSL; wrote Bash scripts for routine checks.
+# EDUCATION AND CERTIFICATIONS
+BSc in Computer Science, University of Porto, 2013
+ISTQB Certified Tester Foundation Level, 2016
+# LANGUAGES
+Portuguese (native), English (C1), Spanish (B1)

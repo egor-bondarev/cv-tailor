@@ -1,0 +1,53 @@
+{
+  "title": "Salesforce Developer",
+  "company": "Meridian Insurance",
+  "seniority": null,
+  "language": "en",
+  "summary": "Meridian is a mid-size insurer moving its customer service to Salesforce Service Cloud. The developer builds Apex and Lightning Web Components features, integrates with policy and claims systems, and takes part in releases.",
+  "must_have": [
+    "3+ years of Salesforce development",
+    "Apex",
+    "SOQL",
+    "Lightning Web Components",
+    "Salesforce Platform Developer I certification",
+    "Experience with Service Cloud",
+    "Portuguese",
+    "English"
+  ],
+  "nice_to_have": [
+    "Salesforce Platform Developer II certification"
+  ],
+  "responsibilities": [
+    "Develop custom features in Apex and Lightning Web Components",
+    "Build integrations with policy and claims systems via REST and MuleSoft",
+    "Configure flows, permission sets and record types",
+    "Write Apex tests and keep code coverage above 75%",
+    "Take part in release management with Salesforce DX and Copado"
+  ],
+  "skills": [
+    "Salesforce",
+    "Service Cloud",
+    "Apex",
+    "Lightning Web Components",
+    "REST",
+    "MuleSoft",
+    "Flows",
+    "Permission sets",
+    "Record types",
+    "Salesforce DX",
+    "Copado",
+    "SOQL",
+    "Salesforce Platform Developer I",
+    "Salesforce Platform Developer II"
+  ],
+  "domain": "insurance",
+  "location": "Porto, hybrid",
+  "hooks": [
+    {
+      "quote": "Meridian is a mid-size insurer moving its customer service to Salesforce Service Cloud.",
+      "type": "challenge",
+      "strength": "strong",
+      "why": "names the company's own current migration of customer service to Service Cloud"
+    }
+  ]
+}

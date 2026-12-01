@@ -1,0 +1,57 @@
+{
+  "title": "Engineering Manager, Quality",
+  "company": "Helix Health",
+  "seniority": "manager",
+  "language": "en",
+  "summary": "Helix Health builds software for clinics (scheduling, records and billing) used in regulated environments. The role leads the Quality Engineering group of 9 QA engineers and SDETs across three squads and owns quality strategy, budget and audits.",
+  "must_have": [
+    "3+ years as a people manager of QA or engineering teams of 6 or more",
+    "Experience hiring engineers",
+    "Experience running performance reviews",
+    "Test automation background",
+    "Test strategy background",
+    "Experience in regulated industries (healthcare, medical devices or finance)",
+    "Stakeholder management",
+    "Written communication"
+  ],
+  "nice_to_have": [
+    "Medical device software standards",
+    "Budget ownership"
+  ],
+  "responsibilities": [
+    "Manage and grow 9 engineers (hiring, performance reviews, career development)",
+    "Own the quality strategy and the budget for test tools and environments",
+    "Build a hiring plan for 4 more SDETs this year",
+    "Work with product and engineering directors on release quality goals",
+    "Lead audits for ISO 13485 and IEC 62304 from the testing side",
+    "Stay hands-on enough to review test architecture"
+  ],
+  "skills": [
+    "test automation",
+    "test strategy",
+    "test architecture",
+    "ISO 13485",
+    "IEC 62304",
+    "people management",
+    "hiring",
+    "performance reviews",
+    "stakeholder management",
+    "budget management"
+  ],
+  "domain": "healthcare software",
+  "location": null,
+  "hooks": [
+    {
+      "quote": "Helix Health builds software for clinics: scheduling, records and billing for 9,000 doctors.",
+      "type": "product",
+      "strength": "strong",
+      "why": "names the company's own product scope and the number of doctors it serves"
+    },
+    {
+      "quote": "Our software runs in regulated environments, so quality is part of patient safety.",
+      "type": "mission",
+      "strength": "weak",
+      "why": "links quality to patient safety, but this is common across healthcare software"
+    }
+  ]
+}

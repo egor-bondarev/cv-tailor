@@ -1,0 +1,28 @@
+Northbeam Logistics — Quality & Release Engineer
+
+Northbeam builds routing software for delivery fleets. We deploy 40 services to Kubernetes on AWS several times a day.
+
+We need a Quality & Release Engineer who sits between QA and DevOps: you will own how code gets from merge to production safely.
+
+You will
+- Own our release pipelines (GitHub Actions, Argo CD) and make deployments safe and boring.
+- Build automated smoke and post-deploy checks.
+- Manage test environments on Kubernetes, created per pull request with Helm and Terraform.
+- Introduce canary releases and automatic rollbacks.
+- Keep the test suite in CI fast and reliable.
+- Write runbooks and help on-call engineers.
+
+Must have
+- 4+ years in DevOps, release engineering or test infrastructure.
+- Strong Kubernetes and Helm experience.
+- Terraform and AWS (EKS, IAM, RDS).
+- CI/CD pipelines at scale.
+- Scripting in Python or Go.
+- Linux and networking fundamentals.
+
+Nice to have
+- Background in QA or test automation.
+- Argo CD or Flux.
+- Prometheus and Grafana.
+
+Location: Amsterdam or remote (EU).

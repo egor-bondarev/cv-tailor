@@ -1,0 +1,64 @@
+{
+  "title": "QA Platform Engineer",
+  "company": "Ledgerly",
+  "seniority": null,
+  "language": "en",
+  "summary": "Ledgerly makes accounting software for small businesses across Europe, with 30 product teams that each own their tests. The Quality Platform team builds the shared test tools, pipelines and environments, and this role owns that infrastructure, CI speed and flaky-test reduction.",
+  "must_have": [
+    "4+ years building test infrastructure or developer tooling",
+    "Strong Python skills",
+    "Experience writing libraries or plugins used by other engineers",
+    "GitLab CI or GitHub Actions",
+    "Docker",
+    "pytest",
+    "Playwright or a similar UI framework",
+    "Understanding of flaky tests (causes, detection, quarantine)",
+    "Kubernetes basics"
+  ],
+  "nice_to_have": [
+    "Experience with LLM-based developer tools",
+    "Observability (Grafana, Prometheus)"
+  ],
+  "responsibilities": [
+    "Build and maintain shared test infrastructure (test runners, CI templates, test environments, test data tooling)",
+    "Reduce CI pipeline time and fight flaky tests across the organisation, with visible metrics",
+    "Build internal Python tools and libraries for API and UI tests",
+    "Run test reporting (dashboards, failure triage, ownership routing)",
+    "Explore how AI can help engineers write and maintain tests",
+    "Support teams with onboarding to the platform and good testing practices"
+  ],
+  "skills": [
+    "Python",
+    "GitLab CI/CD",
+    "GitHub Actions",
+    "Docker",
+    "pytest",
+    "Playwright",
+    "Kubernetes",
+    "Grafana",
+    "Prometheus",
+    "LLM-based developer tools",
+    "CI templates",
+    "test runners",
+    "test data tooling",
+    "API testing",
+    "UI testing",
+    "dashboards"
+  ],
+  "domain": "accounting software",
+  "location": "Berlin, hybrid (relocation support available)",
+  "hooks": [
+    {
+      "quote": "Our mission: give every product engineer fast, trustworthy feedback on every change.",
+      "type": "mission",
+      "strength": "strong",
+      "why": "states the Quality Platform team's own goal for the engineers it serves"
+    },
+    {
+      "quote": "Ledgerly is accounting software for small businesses across Europe. 250 engineers work in 30 product teams, and every team owns its own tests.",
+      "type": "scale",
+      "strength": "strong",
+      "why": "names the product, its market and the company's own engineering scale and test ownership model"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "title": "Senior iOS Developer",
+  "company": "Kestrel Fitness",
+  "seniority": "senior",
+  "language": "en",
+  "summary": "Kestrel is a workout app with 800,000 subscribers, built by an iOS team of 5. The role owns app architecture, feature development, performance and mentoring of mid-level developers.",
+  "must_have": [
+    "5+ years of iOS development with Swift",
+    "SwiftUI",
+    "Combine or async/await",
+    "Experience shipping apps to the App Store at scale",
+    "Unit testing with XCTest",
+    "UI testing with XCTest"
+  ],
+  "nice_to_have": [
+    "HealthKit or WatchKit"
+  ],
+  "responsibilities": [
+    "Build new features in Swift and SwiftUI",
+    "Own app architecture and modularisation",
+    "Integrate HealthKit, Apple Watch and in-app purchases",
+    "Improve performance and app start time",
+    "Review code and mentor mid-level developers"
+  ],
+  "skills": [
+    "Swift",
+    "SwiftUI",
+    "Combine",
+    "async/await",
+    "HealthKit",
+    "Apple Watch",
+    "WatchKit",
+    "in-app purchases",
+    "XCTest",
+    "App Store",
+    "iOS"
+  ],
+  "domain": "fitness",
+  "location": null,
+  "hooks": [
+    {
+      "quote": "Kestrel is a workout app with 800,000 subscribers.",
+      "type": "scale",
+      "strength": "strong",
+      "why": "names the company's own product and its concrete subscriber count"
+    }
+  ]
+}

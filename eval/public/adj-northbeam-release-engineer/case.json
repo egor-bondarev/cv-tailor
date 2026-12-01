@@ -1,0 +1,16 @@
+{
+  "source_run": null,
+  "resume_from": "candidate",
+  "resume_cfg": {
+    "id": "qa-platform",
+    "label": "QA Platform Engineer",
+    "doc_id": "public-qa-platform",
+    "target_role": "QA platform / test infrastructure engineer",
+    "editable_companies": [
+      "fernhill-payments"
+    ],
+    "role_map": {}
+  },
+  "resume_id": "qa-platform",
+  "company": "Northbeam Logistics"
+}

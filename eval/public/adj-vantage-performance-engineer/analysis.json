@@ -1,0 +1,215 @@
+{
+  "requirements": [
+    {
+      "text": "4+ years in performance engineering or performance testing",
+      "kind": "must",
+      "status": "partial",
+      "fact_ids": [
+        "f-008"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.senior-sdet-test-platform.b06"
+      ]
+    },
+    {
+      "text": "Gatling or JMeter",
+      "kind": "must",
+      "status": "partial",
+      "fact_ids": [
+        "f-008"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.senior-sdet-test-platform.b06"
+      ]
+    },
+    {
+      "text": "k6",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-008"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.senior-sdet-test-platform.b06",
+        "skills.testing"
+      ]
+    },
+    {
+      "text": "JVM profiling (async-profiler, JFR)",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "GC tuning",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Prometheus and Grafana",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Distributed tracing",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Programming in Java, Scala or Go",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-030"
+      ],
+      "block_ids": [
+        "exp.quillstack.qa-automation-engineer.b01",
+        "skills.development"
+      ]
+    },
+    {
+      "text": "Solid SQL and understanding of database performance",
+      "kind": "must",
+      "status": "partial",
+      "fact_ids": [
+        "f-023",
+        "f-008"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.sdet.b04",
+        "skills.development"
+      ]
+    },
+    {
+      "text": "Experience with high-traffic e-commerce or travel systems",
+      "kind": "nice",
+      "status": "partial",
+      "fact_ids": [
+        "f-014",
+        "f-008",
+        "f-040"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.senior-sdet-test-platform.b06",
+        "exp.orbita-apps.qa-engineer.b01"
+      ]
+    },
+    {
+      "text": "Chaos engineering",
+      "kind": "nice",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    }
+  ],
+  "relevance": [
+    {
+      "block_id": "summary",
+      "score": 1,
+      "reason": "Positions candidate as SDET; mentions API testing and CI but no performance focus"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.intro",
+      "score": 1,
+      "reason": "Test platform ownership, weakly related to performance work"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b01",
+      "score": 1,
+      "reason": "CI speed-up, loosely related to performance in CI"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b02",
+      "score": 0,
+      "reason": "Flaky test reduction, unrelated to performance engineering"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b03",
+      "score": 0,
+      "reason": "Pytest plugin, unrelated"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b04",
+      "score": 0,
+      "reason": "Contract tests, unrelated to performance"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b05",
+      "score": 0,
+      "reason": "Mock service, unrelated"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b06",
+      "score": 3,
+      "reason": "k6 load testing and bottleneck finding directly match must_have k6 and load testing"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b01",
+      "score": 0,
+      "reason": "API framework, unrelated"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b02",
+      "score": 0,
+      "reason": "Coverage metric, unrelated"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b03",
+      "score": 1,
+      "reason": "Concurrency testing finds a race condition, weakly related"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b04",
+      "score": 2,
+      "reason": "SQL and database checks relate to the SQL must_have"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b01",
+      "score": 2,
+      "reason": "Java experience relates to the programming must_have"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b02",
+      "score": 0,
+      "reason": "Selenium Grid parallelisation, unrelated"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b03",
+      "score": 1,
+      "reason": "Java REST Assured API tests, weakly related"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b04",
+      "score": 0,
+      "reason": "Manual regression automation, unrelated"
+    },
+    {
+      "block_id": "exp.orbita-apps.qa-engineer.b01",
+      "score": 1,
+      "reason": "Retail shopping apps, weak e-commerce link"
+    },
+    {
+      "block_id": "exp.orbita-apps.qa-engineer.b02",
+      "score": 0,
+      "reason": "Appium tests, unrelated"
+    }
+  ],
+  "candidate_facts": [
+    "f-008",
+    "f-014",
+    "f-023",
+    "f-030",
+    "f-051",
+    "f-013",
+    "f-015",
+    "f-022"
+  ],
+  "notes": "Strong gaps: JVM profiling (async-profiler, JFR), GC tuning, Prometheus/Grafana, distributed tracing, chaos engineering, Gatling/JMeter (k6 is the only load tool, which is an example-list alternative; k6 is backed, so the Gatling or JMeter item is marked partial because they are the named tools and k6 is an adjacent same-family tool). Performance testing experience is limited to one k6 engagement, so the 4+ years requirement is only partial; 11 years in testing overall (f-051). Java is listed as previous experience (Quillstack) and Go and Scala are not backed; Java covers the 'or' list. Database performance is only supported by SQL checks and a connection pool finding, not DB tuning. f-015 (production synthetic checks) is adjacent to monitoring and alerting; f-013 supports performance tests in CI. Travel domain is not backed, only payments and retail apps."
+}

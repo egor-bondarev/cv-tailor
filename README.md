@@ -168,6 +168,7 @@ cvtailor eval run --steps tailor --baseline eval/results/<earlier>   # show each
   - It takes the resume snapshot from a case of the same base resume (`--resume`; by default the most frequent one in the set).
   - It builds the reference `extract` and `analyze` once, with the configured models and without Google.
   - For a `far` case no base resume is right, so routing reports only its confidence.
+- **The public set** (`eval/public`) needs none of your data: a fictional QA candidate (`candidate/`: three resumes as plain text, `facts.json`, `profile.yaml`) and 12 fictional vacancies, 4 per class. Its facts and profile replace yours for the run, and its resumes are rendered into document JSON instead of read from Google. Run it with `--set eval/public`; `eval add --vacancy --set eval/public` renders the resume snapshot from the candidate.
 - **`labels.yaml`.** It is drafted from the run: `class` (`core`, `adjacent` or `far`), `expected_resume` and `expected_gaps`. Check the fields and set `draft: false`.
   - **Drafted gaps are the model's own.** On far vacancies the model tends to mark missing experience as `partial`. Add the must-haves you could not back with your facts, or the gap recall rewards that generosity.
 - **Metrics:**

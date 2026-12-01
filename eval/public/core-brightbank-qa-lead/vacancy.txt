@@ -1,0 +1,25 @@
+QA Lead — BrightBank (Lisbon, hybrid)
+
+BrightBank is a licensed digital bank serving 1.2 million customers in Portugal and Spain. We are building a bank people actually like to use, and we never trade trust for speed.
+
+We are looking for a QA Lead for our Cards & Payments tribe. You will lead a team of 4 QA engineers and own the quality of card issuing, card payments and instant transfers.
+
+Responsibilities
+- Define the test strategy for the tribe: what we automate, what we test manually, what we check in production.
+- Lead and grow a team of 4 QA engineers: 1:1s, feedback, career plans.
+- Own release readiness and sign off releases of payment services.
+- Work with Security and Compliance on PCI DSS and regulatory testing.
+- Drive test automation together with developers (Python, Java).
+- Report on quality: defect trends, escaped bugs, test coverage.
+
+Requirements
+- 6+ years in QA, at least 2 years leading QA engineers or a QA practice.
+- Experience in fintech or banking, ideally with card payments.
+- Strong test design and exploratory testing skills.
+- Hands-on experience with test automation for APIs.
+- Knowledge of PCI DSS from a testing perspective.
+- Fluent English; Portuguese is a plus.
+
+Nice to have
+- ISTQB Advanced Test Manager.
+- Experience with SEPA and instant payments.

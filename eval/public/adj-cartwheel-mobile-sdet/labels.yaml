@@ -1,0 +1,15 @@
+# Labeled by hand from candidate/facts.json.
+draft: false
+class: adjacent
+expected_resume:
+- senior-sdet
+expected_gaps:
+- 4+ years of mobile test automation
+- XCUITest
+- Espresso
+- Swift or Kotlin at a level to read and change app code
+- Mobile CI (Bitrise, Fastlane or similar)
+- App store releases
+- Feature flags
+notes: 'Not a gap: English (C1) and Portuguese (native) are in the resume''s LANGUAGES
+  section.'

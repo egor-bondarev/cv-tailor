@@ -1,0 +1,27 @@
+Ledgerly is hiring a QA Platform Engineer (Berlin, hybrid — relocation support available)
+
+Ledgerly is accounting software for small businesses across Europe. 250 engineers work in 30 product teams, and every team owns its own tests. Our Quality Platform team (4 people) builds the tools, pipelines and environments that make that possible.
+
+Our mission: give every product engineer fast, trustworthy feedback on every change.
+
+Your responsibilities
+• Build and maintain shared test infrastructure: test runners, CI templates, test environments and test data tooling.
+• Reduce CI pipeline time and fight flaky tests across the organisation, with metrics teams can see.
+• Build internal tools and libraries (Python) that product teams use to write API and UI tests.
+• Run test reporting: dashboards, failure triage, ownership routing.
+• Explore how AI can help engineers write and maintain tests.
+• Support teams with onboarding to the platform and good testing practices.
+
+Requirements
+• 4+ years building test infrastructure or developer tooling.
+• Strong Python skills and experience writing libraries or plugins used by other engineers.
+• Deep experience with GitLab CI or GitHub Actions; Docker.
+• Experience with pytest and Playwright or a similar UI framework.
+• Understanding of flaky tests: causes, detection, quarantine.
+• Kubernetes basics.
+
+Bonus
+• Experience with LLM-based developer tools.
+• Observability: Grafana, Prometheus.
+
+We offer relocation support to Berlin, 30 days of vacation and a learning budget.

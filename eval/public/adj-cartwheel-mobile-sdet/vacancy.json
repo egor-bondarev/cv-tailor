@@ -1,0 +1,63 @@
+{
+  "title": "Mobile SDET",
+  "company": "Cartwheel",
+  "seniority": null,
+  "language": "en",
+  "summary": "Cartwheel is a grocery delivery app on iOS and Android that releases both apps weekly. The role sits in the Mobile Platform team and owns test automation and the test pipeline that keep weekly releases safe.",
+  "must_have": [
+    "4+ years of mobile test automation",
+    "XCUITest",
+    "Espresso",
+    "Swift or Kotlin at a level to read and change app code",
+    "Mobile CI (Bitrise, Fastlane or similar)",
+    "Device fragmentation",
+    "App store releases",
+    "Feature flags",
+    "English"
+  ],
+  "nice_to_have": [
+    "Appium",
+    "Spanish"
+  ],
+  "responsibilities": [
+    "Build and maintain UI test automation for native apps with XCUITest (Swift) and Espresso (Kotlin)",
+    "Own the mobile test pipeline on Bitrise and the device cloud",
+    "Write API tests for the mobile backend",
+    "Track crash-free rate and catch regressions before the release train leaves",
+    "Coach mobile developers on testable code"
+  ],
+  "skills": [
+    "XCUITest",
+    "Swift",
+    "Espresso",
+    "Kotlin",
+    "Bitrise",
+    "Fastlane",
+    "Appium",
+    "device cloud",
+    "API testing",
+    "crash-free rate",
+    "feature flags",
+    "mobile CI",
+    "app store releases",
+    "device fragmentation",
+    "iOS",
+    "Android"
+  ],
+  "domain": "grocery delivery",
+  "location": "Madrid or remote, Spain",
+  "hooks": [
+    {
+      "quote": "Cartwheel is a grocery delivery app with 3 million monthly users on iOS and Android.",
+      "type": "scale",
+      "strength": "weak",
+      "why": "names the company's own user count and platforms, but the scale fact is common to consumer apps"
+    },
+    {
+      "quote": "We release both apps every week.",
+      "type": "product",
+      "strength": "strong",
+      "why": "states a specific weekly release cadence for both apps that defines the role's focus"
+    }
+  ]
+}

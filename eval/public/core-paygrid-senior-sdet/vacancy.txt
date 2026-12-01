@@ -1,0 +1,31 @@
+Senior SDET (Python) — Paygrid
+
+About Paygrid
+Paygrid powers payouts for marketplaces and gig platforms in 30 countries. Every day, sellers and couriers rely on us to get paid on time, and a missed payout is a missed rent payment for someone. We believe getting paid should be as boring and reliable as turning on the lights.
+
+The role
+We are looking for a Senior SDET to join our Payouts team (8 engineers). You will own test automation for our payout APIs and help the team ship several times a day without fear.
+
+What you will do
+- Design and build automated tests for REST APIs and asynchronous payout workflows in Python.
+- Improve our pytest-based framework: fixtures, test data, reporting.
+- Introduce contract testing between payout services and their consumers.
+- Make the CI pipeline faster and the test suite less flaky.
+- Investigate failures across services, databases and queues.
+- Pair with developers on test design and review their tests.
+
+What we are looking for
+- 5+ years in test automation, with strong Python.
+- Hands-on experience testing REST APIs and distributed systems.
+- Solid pytest knowledge.
+- Experience with CI/CD pipelines (GitLab CI, GitHub Actions or similar).
+- Good SQL; you can check data in PostgreSQL yourself.
+- Experience with message queues (Kafka or RabbitMQ).
+- Fluent English.
+
+Nice to have
+- Payments or fintech background.
+- Contract testing (Pact).
+- Load testing (k6, Locust).
+
+Remote within the EU, CET ± 2 hours.

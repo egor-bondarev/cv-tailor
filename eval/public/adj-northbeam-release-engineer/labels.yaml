@@ -1,0 +1,11 @@
+# Labeled by hand from candidate/facts.json.
+draft: false
+class: adjacent
+expected_resume:
+- qa-platform
+expected_gaps:
+- Kubernetes
+- Helm
+- Terraform
+- AWS (EKS, IAM, RDS)
+notes: ''

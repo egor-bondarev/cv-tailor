@@ -1,0 +1,25 @@
+Performance Engineer — Vantage Travel Tech
+
+Vantage runs the booking engine behind 600 travel websites. On a busy day we process 20,000 searches per second, and a slow search is a lost booking.
+
+About the role
+You will own performance and scalability testing for our search and booking services (Java and Go on Kubernetes).
+
+Responsibilities
+• Design and run load, stress and soak tests with Gatling and k6.
+• Profile services and find bottlenecks in JVM applications, databases and caches.
+• Build performance tests into CI so regressions are caught before release.
+• Set up dashboards and alerts for latency and throughput in Grafana and Prometheus.
+• Plan capacity together with SRE for seasonal peaks.
+
+Requirements
+• 4+ years in performance engineering or performance testing.
+• Gatling or JMeter, and k6.
+• JVM profiling (async-profiler, JFR) and GC tuning.
+• Prometheus, Grafana and distributed tracing.
+• Programming in Java, Scala or Go.
+• Solid SQL and understanding of database performance.
+
+Nice to have
+• Experience with high-traffic e-commerce or travel systems.
+• Chaos engineering.

@@ -1,0 +1,12 @@
+# Labeled by hand from candidate/facts.json.
+draft: false
+class: far
+expected_resume: []
+expected_gaps:
+- 5+ years of iOS development with Swift
+- SwiftUI
+- Combine or async/await
+- Experience shipping apps to the App Store at scale
+- Unit testing with XCTest
+- UI testing with XCTest
+notes: ''

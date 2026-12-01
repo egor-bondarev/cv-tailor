@@ -197,6 +197,55 @@ def test_vacancy_case_needs_a_donor_and_text(env, tmp_path):
         add_vacancy_case("text", "Acme", tmp_path / "set", "x", resume_id="nope")
 
 
+PUBLIC = Path(__file__).parent.parent / "eval" / "public"
+
+
+def test_public_candidate_resumes_match_its_facts():
+    from cvtailor.evaluation import candidate_resumes
+    from cvtailor.facts import check_facts, load_facts, role_map
+    from cvtailor.parse import parse_resume
+    facts = load_facts(PUBLIC / "candidate" / "facts.json")
+    resumes = {c.id: (c, parse_resume(d, c.editable_companies)) for c, d in candidate_resumes(PUBLIC)}
+    assert len(resumes) == 3
+    report = check_facts(facts, {k: r for k, (_, r) in resumes.items()})
+    assert report.problems == [] and not any("not verified" in w for w in report.warnings)
+    for c, r in resumes.values():
+        assert role_map(facts, r, c.role_map)  # every editable role has its facts role
+
+
+def test_case_from_a_vacancy_uses_the_set_candidate(env, tmp_path):
+    import shutil
+    from cvtailor.evaluation import CANDIDATE, add_vacancy_case, with_candidate
+    from cvtailor.parse import parse_resume
+    shutil.copytree(PUBLIC / CANDIDATE, tmp_path / "set" / CANDIDATE)
+    case = add_vacancy_case("QA lead for a bank.", "Bank", tmp_path / "set", "lead-bank", "core", "qa-lead")
+    assert case.resume_cfg["doc_id"] == "public-qa-lead" and case.labels["expected_resume"] == ["qa-lead"]
+    copy = json.loads((case.path / "copy.json").read_text())
+    assert parse_resume(copy, ["fernhill-payments"]).get("title").text.startswith("QA Lead")
+    assert [i["cfg"]["id"] for i in json.loads((case.path / "route_resumes.json").read_text())] == [
+        "senior-sdet", "qa-platform", "qa-lead"]
+    assert load_cases(tmp_path / "set") == [case]  # the candidate folder is not a case
+    with pytest.raises(EvalError, match="unknown resume 'nope'"):
+        add_vacancy_case("text", "X", tmp_path / "set", "x", resume_id="nope")
+    deps = env.make()
+    swapped = with_candidate(tmp_path / "set", deps)
+    assert swapped.profile.contacts.name == "Mira Santos" and swapped.facts.roles[0].employer == "Fernhill Payments"
+    assert with_candidate(tmp_path / "empty", deps) is deps
+
+
+def test_resume_text_renders_sections_roles_and_skills():
+    from cvtailor.docbuilder import from_text
+    from cvtailor.parse import parse_resume
+    text = ("TITLE: Jane Doe\nSUBTITLE: Senior SDET\nBerlin\n# SUMMARY\nTen years.\n# TECHNICAL SKILLS\n"
+            "Development: Python\n# EXPERIENCE\n## Acme | Berlin\n### SDET | 2022 – now\nIntro.\n- one\n  - sub\n")
+    doc = from_text(text)
+    blocks = {b.id: b for b in parse_resume(doc, ["acme"]).blocks}
+    assert blocks["title"].text == "Senior SDET" and blocks["skills.development"].label_len == len("Development: ")
+    assert blocks["exp.acme.sdet.intro"].editable and blocks["exp.acme.sdet.b01"].has_children
+    para_runs = doc["body"]["content"][7]["paragraph"]["elements"]
+    assert para_runs[0]["textRun"]["textStyle"].get("bold") is True
+
+
 def test_failed_model_call_is_retried_after_a_pause(env, tmp_path):
     from cvtailor.ai import CallRecord
     deps, case = make_case(env, tmp_path)

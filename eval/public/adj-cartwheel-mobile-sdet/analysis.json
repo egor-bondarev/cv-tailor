@@ -1,0 +1,210 @@
+{
+  "requirements": [
+    {
+      "text": "4+ years of mobile test automation",
+      "kind": "must",
+      "status": "partial",
+      "fact_ids": [
+        "f-040",
+        "f-041",
+        "f-051"
+      ],
+      "block_ids": [
+        "exp.orbita-apps.qa-engineer.b01",
+        "exp.orbita-apps.qa-engineer.b02"
+      ]
+    },
+    {
+      "text": "XCUITest",
+      "kind": "must",
+      "status": "partial",
+      "fact_ids": [
+        "f-041"
+      ],
+      "block_ids": [
+        "exp.orbita-apps.qa-engineer.b02"
+      ]
+    },
+    {
+      "text": "Espresso",
+      "kind": "must",
+      "status": "partial",
+      "fact_ids": [
+        "f-041"
+      ],
+      "block_ids": [
+        "exp.orbita-apps.qa-engineer.b02"
+      ]
+    },
+    {
+      "text": "Swift or Kotlin at a level to read and change app code",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Mobile CI (Bitrise, Fastlane or similar)",
+      "kind": "must",
+      "status": "partial",
+      "fact_ids": [
+        "f-013",
+        "f-035",
+        "f-043"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.senior-sdet-test-platform.b01"
+      ]
+    },
+    {
+      "text": "Device fragmentation",
+      "kind": "must",
+      "status": "in_facts",
+      "fact_ids": [
+        "f-043"
+      ],
+      "block_ids": []
+    },
+    {
+      "text": "App store releases",
+      "kind": "must",
+      "status": "partial",
+      "fact_ids": [
+        "f-043",
+        "f-012"
+      ],
+      "block_ids": []
+    },
+    {
+      "text": "Feature flags",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "English",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Appium",
+      "kind": "nice",
+      "status": "covered",
+      "fact_ids": [
+        "f-041"
+      ],
+      "block_ids": [
+        "exp.orbita-apps.qa-engineer.b02",
+        "skills.testing"
+      ]
+    },
+    {
+      "text": "Spanish",
+      "kind": "nice",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    }
+  ],
+  "relevance": [
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.intro",
+      "score": 1,
+      "reason": "test platform ownership, not mobile-specific"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b01",
+      "score": 2,
+      "reason": "CI pipeline speed, related to the mobile test pipeline responsibility"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b02",
+      "score": 2,
+      "reason": "pipeline stability and flaky-test work, related to keeping weekly releases safe"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b03",
+      "score": 1,
+      "reason": "test tooling, weakly related"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b04",
+      "score": 2,
+      "reason": "API and contract testing, related to API tests for the mobile backend"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b05",
+      "score": 1,
+      "reason": "mock services, weakly related"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b06",
+      "score": 1,
+      "reason": "load testing is not requested"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b01",
+      "score": 2,
+      "reason": "API test framework, related to API tests for the mobile backend"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b02",
+      "score": 1,
+      "reason": "API coverage, weakly related"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b03",
+      "score": 1,
+      "reason": "API race condition, weakly related"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b04",
+      "score": 1,
+      "reason": "database checks, weakly related"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b01",
+      "score": 1,
+      "reason": "web UI automation, a transferable skill"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b02",
+      "score": 1,
+      "reason": "parallel test runs, weakly related to device cloud"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b03",
+      "score": 1,
+      "reason": "API tests, weakly related"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b04",
+      "score": 1,
+      "reason": "regression automation, weakly related"
+    },
+    {
+      "block_id": "exp.orbita-apps.qa-engineer.b01",
+      "score": 3,
+      "reason": "iOS and Android app testing directly matches the mobile test automation must_have"
+    },
+    {
+      "block_id": "exp.orbita-apps.qa-engineer.b02",
+      "score": 3,
+      "reason": "Appium mobile automation matches the mobile automation must_have and the Appium nice_to_have"
+    }
+  ],
+  "candidate_facts": [
+    "f-040",
+    "f-041",
+    "f-043",
+    "f-013",
+    "f-035",
+    "f-012",
+    "f-051",
+    "f-002"
+  ],
+  "notes": "Gaps: Swift/Kotlin, feature flags, Spanish. English has no supporting fact, although the resume itself is in English. XCUITest and Espresso are only adjacent through Appium on iOS and Android. Mobile CI is partial: GitLab CI templates and Jenkins pipelines exist, but there is no Bitrise or Fastlane. App store releases are partial: there is a mobile release-testing BrowserStack matrix and weekly API release sign-off, but no app store release work. Mobile automation experience is Orbita Apps, Sep 2015 to Apr 2018 (about 2.5 years), so the 4+ years requirement is only partly met."
+}
