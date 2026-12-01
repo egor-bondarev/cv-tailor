@@ -9,6 +9,8 @@ config.yaml
 resumes.yaml
 profile.yaml
 runs/
+eval/private/
+eval/results/
 cache/
 tests/fixtures/private/
 
@@ -28,3 +30,4 @@ __pycache__/
 
 # Private reference material (cover-letter examples etc.)
 docs/private/
+.claude/skills/cv-tailor/evals/results/

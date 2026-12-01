@@ -149,6 +149,46 @@ The cover letter goes into a Google Doc in the company folder, named `<Name>. Co
 
 **Manual mode.** `cvtailor init` + `cvtailor next` hand every AI step to an agent instead: `next` returns `ai` (write JSON for a prompt), `ask_user` (answer with `--answer`), `say`, `auth` or `done`. Useful when no model command is available.
 
+## Eval: compare models and catch prompt regressions
+
+`cvtailor eval` runs single steps on a fixed set of past runs, without Google, so models and prompt changes can be compared on numbers.
+
+```bash
+cvtailor eval add --from 2026-11-27_acme 2026-11-28_globex   # freeze finished runs into cases (eval/private)
+cvtailor eval add --vacancy pm.txt --company Acme --name far-acme-pm --class far   # a vacancy without a run
+cvtailor eval run --steps tailor letter                      # the configured models
+cvtailor eval run --steps tailor --models sonnet opus --repeat 2
+cvtailor eval run --steps extract route --executor codex
+cvtailor eval run --steps tailor --baseline eval/results/<earlier>   # show each metric's change
+```
+
+- **A case** is a frozen run: the vacancy, the resume copy as the run read it, the resume summaries for routing, and the run's own `extract` and `analyze` outputs.
+- **Frozen inputs.** A step is evaluated on those inputs, so a new model for one step does not change what the others see. Nothing touches Google and no edits are applied.
+- **A case without a run** (`--vacancy`): useful for far vacancies you would not tailor a resume for.
+  - It takes the resume snapshot from a case of the same base resume (`--resume`; by default the most frequent one in the set).
+  - It builds the reference `extract` and `analyze` once, with the configured models and without Google.
+  - For a `far` case no base resume is right, so routing reports only its confidence.
+- **`labels.yaml`.** It is drafted from the run: `class` (`core`, `adjacent` or `far`), `expected_resume` and `expected_gaps`. Check the fields and set `draft: false`.
+  - **Drafted gaps are the model's own.** On far vacancies the model tends to mark missing experience as `partial`. Add the must-haves you could not back with your facts, or the gap recall rewards that generosity.
+- **Metrics:**
+  - `route`: right choice;
+  - `analyze`: gap precision and recall against the labels;
+  - `tailor`: ops, ops dropped by the validators, reviewer `partial` / `unsupported`, fix rounds;
+  - `letter`: passed, length, reviewer flags;
+  - every step: retries, model time, tokens and cost.
+- **Repeats.** Model answers vary, so `--repeat` runs each case more than once, and `_sd` columns show the spread. With a small set only large differences are real.
+- **Results** go to `eval/results/<stamp>/`: `results.jsonl`, `summary.md` and every step run's folder. The set and the results hold your resume and real vacancies, so both folders are git-ignored.
+
+### Evals for the skill itself
+
+[`.claude/skills/cv-tailor/evals/`](.claude/skills/cv-tailor/evals/README.md) checks how the chat agent drives `cvtailor` by `SKILL.md`, with the built-in `claude plugin eval` and a stub CLI that logs every call. The checked cases:
+- a link starts `run --url`;
+- a vacancy without a company gets one question;
+- "ok" runs `final`;
+- letter and resume changes go to `letter` and `revise`;
+- the agent asks before `--fix-layout`;
+- an unrelated request does not fire the skill.
+
 ## Privacy
 
 - Your resumes, facts, configs, runs, and Google tokens are git-ignored. Check with `git status --ignored` before pushing a fork.
