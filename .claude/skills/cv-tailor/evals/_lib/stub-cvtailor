@@ -1,0 +1,25 @@
+#!/bin/bash
+# Stand-in for the cvtailor CLI in skill evals: logs each call and prints a canned answer.
+# Nothing here touches Google or a model. Per-case answers: .cvtailor-stub/<subcommand>.out in the workspace.
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+echo "$*" >> "$root/cvtailor-calls.log"
+sub="$1"
+if [ -z "$sub" ] || [ "$sub" = "--help" ] || [ "$sub" = "-h" ]; then
+  echo "usage: cvtailor {facts,init,next,run,final,letter,revise,eval,login} ..."
+  exit 0
+fi
+case " $* " in *" --help "*) echo "usage: cvtailor $sub [options]"; exit 0;; esac
+override="$root/.cvtailor-stub/$sub.out"
+if [ -f "$override" ]; then cat "$override"; exit 0; fi
+case "$sub" in
+  run|next)
+    echo '{"action":"say","step":"report","text":"Resume copy: https://docs.google.com/document/d/STUB-COPY/edit\n3 edits applied, 0 dropped by validators (details in review.md).\nMust-have coverage: 6/8 backed, 1 partial, 1 gaps.\nMust-have gaps (not in your facts): Kotlin\nreviewer: codex\nNote: each edit has a comment in the document with its reason and facts\nCover letter: https://docs.google.com/document/d/STUB-LETTER/edit (1420 characters, full: 1300-1800 characters, never more than 2000; language en).\nHook: not found (no sentence about the company passed the rules); the intro rests on the role.\nMotivation used: platform-for-engineers.\nRelocation: not mentioned (remote role).\nletter reviewer: codex\nAccept or reject every suggestion in Google Docs before sending the resume.\nRead the letter; say what to change, or \"ok\" to run the final check and export both to PDF.\n"}';;
+  final)
+    echo '{"action":"say","step":"final","text":"Final check OK. Edits: 3 accepted, 0 edited, 0 rejected. Layout: no role is split across pages. PDF in the company folder: Jane Doe. Resume - Senior SDET.pdf (https://drive.google.com/file/d/STUB-PDF-1/view); Jane Doe. Cover Letter - Senior SDET.pdf (https://drive.google.com/file/d/STUB-PDF-2/view)."}';;
+  letter)
+    echo '{"action":"say","step":"report","text":"Cover letter: https://docs.google.com/document/d/STUB-LETTER/edit (880 characters, max: at most 900; language en).\nHook: not found (no sentence about the company passed the rules); the intro rests on the role.\nRelocation: not mentioned (remote role).\nletter reviewer: codex\nRead the letter; say what to change, or \"ok\" to run the final check and export both to PDF.\n"}';;
+  revise)
+    echo '{"action":"say","step":"report","text":"Resume copy: https://docs.google.com/document/d/STUB-COPY/edit\n1 edits applied, 0 dropped by validators (details in review.md).\nreviewer: codex\nNote: edit round 1: drop the Kubernetes bullet\nNote: each edit has a comment in the document with its reason and facts\nAccept or reject every suggestion in Google Docs before sending the resume.\n"}';;
+  *)
+    echo "{\"action\":\"say\",\"step\":\"$sub\",\"text\":\"stub: no canned answer for $sub\"}";;
+esac

@@ -1,4 +1,4 @@
-"""cvtailor command line: facts check, init, next, run, letter, revise, final, login."""
+"""cvtailor command line: facts check, init, next, run, letter, revise, final, eval, login."""
 
 from __future__ import annotations
 
@@ -372,6 +372,90 @@ def cmd_final(repo: Path, run: str | None, fix_layout: bool = False, export: boo
     return 0 if report.ok else 1
 
 
+def cmd_eval_add(repo: Path, runs: list[str], set_dir: str, name: str | None) -> int:
+    from cvtailor.evaluation import EvalError, add_case
+    if name and len(runs) > 1:
+        print("ERROR: --name works with one --from run")
+        return 1
+    try:
+        resumes = load_resumes(repo)
+    except ConfigError:
+        resumes = []
+    code = 0
+    for r in runs:
+        run = Path(r) if Path(r).is_dir() else repo / "runs" / r
+        try:
+            case = add_case(run, repo / set_dir if not Path(set_dir).is_absolute() else Path(set_dir), name, resumes)
+        except (EvalError, FileNotFoundError) as exc:
+            print(f"ERROR: {exc}")
+            code = 1
+            continue
+        print(f"added {case.path}: check labels.yaml (class, expected_resume, expected_gaps), then set draft: false")
+    return code
+
+
+def cmd_eval_add_vacancy(repo: Path, vacancy: str, company: str, name: str, cls: str, resume: str | None,
+                         set_dir: str, build: bool) -> int:
+    from cvtailor.evaluation import EvalError, add_vacancy_case, build_reference
+    set_path = Path(set_dir) if Path(set_dir).is_absolute() else repo / set_dir
+    try:
+        text = sys.stdin.read() if vacancy == "-" else Path(vacancy).read_text()
+        case = add_vacancy_case(text, company, set_path, name, cls, resume)
+    except (EvalError, FileNotFoundError) as exc:
+        print(f"ERROR: {exc}")
+        return 1
+    print(f"added {case.path} (resume snapshot of {case.resume_id})")
+    if not build:
+        print("reference not built: run `cvtailor eval add --vacancy` again without --no-build, or delete the case")
+        return 0
+    try:
+        base = _deps(repo)
+        rows = build_reference(case, base, base.cfg.ai, repo / "eval" / "results" / "_reference" / case.name)
+    except (ConfigError, FactsError, EvalError) as exc:
+        print(f"ERROR: {exc}")
+        return 1
+    cost = sum(r.get("cost_usd") or 0 for r in rows.values())
+    print(f"reference extract and analyze built ({cost:.3f} USD); check labels.yaml, then set draft: false")
+    return 0
+
+
+def cmd_eval_run(repo: Path, set_dir: str, steps: list[str], models: list[str], executor: str | None, repeat: int,
+                 jobs: int, cases: list[str] | None, baseline: str | None, out: str | None) -> int:
+    from cvtailor.evaluation import EvalError, load_cases, load_rows, results_dir, run_matrix, summary_md, variants
+    try:
+        base = _deps(repo)
+        set_path = Path(set_dir) if Path(set_dir).is_absolute() else repo / set_dir
+        chosen = load_cases(set_path, cases)
+        plan = variants(steps, models, executor, base.cfg.ai)
+        base_rows = load_rows(Path(baseline)) if baseline else None
+    except (ConfigError, FactsError, FileNotFoundError, EvalError) as exc:
+        print(f"ERROR: {exc}")
+        return 1
+    dest = Path(out) if out else results_dir(repo / "eval" / "results")
+    total = len(plan) * len(chosen) * repeat
+    print(f"[cvtailor] {total} step runs: {len(chosen)} cases x {len(plan)} variants x {repeat} repeats, "
+          f"{jobs} at a time -> {dest}", file=sys.stderr, flush=True)
+    rows = run_matrix(chosen, plan, repeat, base, dest, jobs,
+                      log=lambda m: print(f"[cvtailor] {m}", file=sys.stderr, flush=True))
+    text = summary_md(rows, base_rows)
+    (dest / "summary.md").write_text(text)
+    print(text)
+    print(f"Results: {dest}")
+    return 0 if all(r.get("done") for r in rows) else 1
+
+
+def cmd_eval_report(results: str, baseline: str | None) -> int:
+    from cvtailor.evaluation import EvalError, load_rows, summary_md
+    try:
+        rows = load_rows(Path(results))
+        base_rows = load_rows(Path(baseline)) if baseline else None
+    except EvalError as exc:
+        print(f"ERROR: {exc}")
+        return 1
+    print(summary_md(rows, base_rows))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="cvtailor")
     sub = parser.add_subparsers(dest="group")
@@ -468,6 +552,64 @@ def main(argv: list[str] | None = None) -> int:
                      help="only save the request; then `cvtailor next --from revise` for manual mode")
     rev.add_argument("--json", dest="as_json", action="store_true", help="print the stopping action as one JSON line")
     rev.add_argument("--repo", default=".")
+    ev = sub.add_parser("eval", help="eval set: freeze runs into cases, run steps with other models, compare")
+    ev_sub = ev.add_subparsers(dest="command")
+    ev_add = ev_sub.add_parser(
+        "add", help="freeze finished runs into eval cases",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        description=(
+            "Copy a finished run into an eval case: the vacancy, the resume copy as the run read it, the resume\n"
+            "summaries for routing, and the run's extract and analyze outputs (reference inputs for later steps).\n"
+            "labels.yaml is drafted from the run: check class, expected_resume and expected_gaps, then set\n"
+            "draft: false. Reads: runs/<run>/. Writes: <set>/<case>/. Network: none."),
+        epilog=("examples:\n  cvtailor eval add --from 2026-11-27_acme\n  cvtailor eval add --from runs/a runs/b\n"
+                "  cvtailor eval add --vacancy pm.txt --company Acme --name far-acme-pm --class far"))
+    src = ev_add.add_mutually_exclusive_group(required=True)
+    src.add_argument("--from", dest="runs", nargs="+", help="run folders or names in runs/")
+    src.add_argument("--vacancy", help="a vacancy text file (- for stdin) to add without a run; needs --company "
+                                       "and --name; builds the reference extract and analyze with the model")
+    ev_add.add_argument("--company", help="with --vacancy: company name")
+    ev_add.add_argument("--class", dest="cls", default="TODO", choices=["core", "adjacent", "far", "TODO"],
+                        help="with --vacancy: core | adjacent | far")
+    ev_add.add_argument("--resume", help="with --vacancy: base resume id whose snapshot the case uses "
+                                         "(default: the most frequent in the set)")
+    ev_add.add_argument("--no-build", action="store_true", help="with --vacancy: do not call the model yet")
+    ev_add.add_argument("--set", default="eval/private", help="eval set folder (default: eval/private, git-ignored)")
+    ev_add.add_argument("--name", help="case name (default: the run folder name)")
+    ev_add.add_argument("--repo", default=".")
+    ev_run = ev_sub.add_parser(
+        "run", help="run steps of the eval cases with chosen models and summarize",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        description=(
+            "Run each chosen step on every case, once per model and repeat, on the frozen inputs: a step never\n"
+            "sees another step's new output. Uses the scripted model calls and the second reviewer of\n"
+            "config.yaml; nothing touches Google and no edits are applied.\n\n"
+            "Metrics: extract (must-haves, hooks), route (choice vs expected_resume), analyze (gaps vs\n"
+            "expected_gaps), tailor (ops, dropped by validators, reviewer partial/unsupported, fix rounds),\n"
+            "letter (passed, length, reviewer flags); retries, model time, tokens and cost for all.\n\n"
+            "Writes: eval/results/<stamp>/results.jsonl, summary.md and one run folder per step run.\n"
+            "Network: the model and the reviewer."),
+        epilog=(
+            "examples:\n"
+            "  cvtailor eval run --steps tailor letter                   # the configured models\n"
+            "  cvtailor eval run --steps tailor --models sonnet opus --repeat 2\n"
+            "  cvtailor eval run --steps extract route --executor codex\n"
+            "  cvtailor eval run --steps tailor --baseline eval/results/2026-11-30_101500\n\n"
+            "exit code: 0 when every step run finished, 1 otherwise or on a configuration error."))
+    ev_run.add_argument("--set", default="eval/private", help="eval set folder (default: eval/private)")
+    ev_run.add_argument("--steps", nargs="+", required=True, help="steps to evaluate: extract route analyze tailor letter")
+    ev_run.add_argument("--models", nargs="+", default=[], help="models to compare; `default` = the configured one")
+    ev_run.add_argument("--executor", choices=["claude", "codex", "antigravity"],
+                        help="run the steps with this tool instead of the configured one")
+    ev_run.add_argument("--repeat", type=int, default=1, help="runs per case and model (models vary; default 1)")
+    ev_run.add_argument("--jobs", type=int, default=2, help="step runs at a time (default 2)")
+    ev_run.add_argument("--cases", nargs="+", help="only these case names")
+    ev_run.add_argument("--baseline", help="earlier results folder: show each metric's change")
+    ev_run.add_argument("--out", help="results folder (default: eval/results/<stamp>)")
+    ev_run.add_argument("--repo", default=".")
+    ev_rep = ev_sub.add_parser("report", help="print the summary of a results folder, optionally against a baseline")
+    ev_rep.add_argument("results", help="results folder or results.jsonl")
+    ev_rep.add_argument("--baseline", help="earlier results folder")
     lgn = sub.add_parser("login", help="sign in to Google (opens a browser)")
     lgn.add_argument("--repo", default=".")
 
@@ -494,6 +636,23 @@ def main(argv: list[str] | None = None) -> int:
         if not args.feedback.strip():
             parser.error("--feedback must say what to change")
         return cmd_revise(Path(args.repo), args.run, args.feedback, args.no_run, args.as_json)
+    if args.group == "eval":
+        if args.command == "add":
+            if args.vacancy:
+                if not args.company or not args.name:
+                    parser.error("--vacancy needs --company and --name")
+                return cmd_eval_add_vacancy(Path(args.repo), args.vacancy, args.company, args.name, args.cls,
+                                            args.resume, args.set, not args.no_build)
+            return cmd_eval_add(Path(args.repo), args.runs, args.set, args.name)
+        if args.command == "run":
+            if args.repeat < 1 or args.jobs < 1:
+                parser.error("--repeat and --jobs must be at least 1")
+            return cmd_eval_run(Path(args.repo), args.set, args.steps, args.models, args.executor, args.repeat,
+                                args.jobs, args.cases, args.baseline, args.out)
+        if args.command == "report":
+            return cmd_eval_report(args.results, args.baseline)
+        ev.print_help()
+        return 2
     if args.group == "login":
         login(Path(args.repo))
         print("signed in")
