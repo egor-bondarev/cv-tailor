@@ -1,0 +1,9 @@
+# Labeled by hand from candidate/facts.json.
+draft: false
+class: core
+expected_resume:
+- senior-sdet
+expected_gaps:
+- Auth testing (OAuth 2.0)
+- Webhook testing
+notes: ''

@@ -1,0 +1,21 @@
+Orchard Analytics — Data Engineer
+
+Orchard helps retailers forecast demand. We process 5 TB of sales data a day.
+
+Responsibilities
+- Build and maintain batch and streaming data pipelines with Spark and Airflow.
+- Model data in dbt and Snowflake for analysts and data scientists.
+- Own data quality checks and pipeline monitoring.
+- Optimise query cost and performance.
+
+Requirements
+- 4+ years as a data engineer.
+- Spark (PySpark or Scala) in production.
+- Airflow or Dagster.
+- dbt and a cloud warehouse (Snowflake, BigQuery or Redshift).
+- Strong SQL and data modelling (Kimball, Data Vault).
+- Python.
+
+Nice to have
+- Kafka and streaming.
+- Great Expectations or similar data quality tools.

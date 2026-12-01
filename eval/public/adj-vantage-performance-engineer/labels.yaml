@@ -1,0 +1,13 @@
+# Labeled by hand from candidate/facts.json.
+draft: false
+class: adjacent
+expected_resume:
+- senior-sdet
+expected_gaps:
+- 4+ years in performance engineering or performance testing
+- Gatling or JMeter
+- JVM profiling (async-profiler, JFR)
+- GC tuning
+- Prometheus and Grafana
+- Distributed tracing
+notes: ''

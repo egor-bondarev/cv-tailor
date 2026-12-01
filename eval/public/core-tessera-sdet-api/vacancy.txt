@@ -1,0 +1,25 @@
+Tessera — Senior Software Engineer in Test, API Platform (Remote, Europe)
+
+Tessera provides an e-signature and document workflow API used by 4,000 companies. Our public API is our product, so its quality is our reputation.
+
+What you'll work on
+You'll join the API Platform team and be the quality engineer for our public REST API and webhooks.
+
+- Build and extend our API test suite in Python (pytest, httpx).
+- Test webhooks, retries, idempotency and rate limits.
+- Write end-to-end tests for the developer dashboard with Playwright.
+- Add performance tests for critical endpoints (we use k6).
+- Validate our OpenAPI specification against the real API and keep SDK tests green.
+- Help developers write better tests through reviews and pairing.
+
+You have
+- 5+ years of software testing, 3+ in automation with Python.
+- Strong experience testing REST APIs, including auth (OAuth 2.0) and webhooks.
+- Playwright or Selenium experience.
+- CI experience (we use GitHub Actions).
+- Clear written English: you will write test plans and bug reports others read.
+
+Good to have
+- Experience with document or SaaS products.
+- Contract testing or OpenAPI-based test generation.
+- Security testing basics (OWASP API Top 10).

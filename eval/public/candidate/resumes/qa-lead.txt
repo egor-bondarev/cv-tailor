@@ -1,0 +1,41 @@
+TITLE: Mira Santos
+SUBTITLE: QA Lead | Test Strategy and Quality Engineering
+Lisbon, Portugal · mira.santos@example.com · linkedin.com/in/mira-santos-example
+# SUMMARY
+QA lead with 11 years in software testing who combines test strategy, release quality, and hands-on automation. At Fernhill Payments, I sign off releases of a payments API, mentor SDETs, and run the shared test platform for 40 engineers. I have grown QA practices in fintech, SaaS and mobile teams, from exploratory testing to automated regression.
+# TECHNICAL SKILLS
+Testing: test strategy, exploratory testing, release testing, API and contract testing, pytest, Playwright, Pact, k6; previous experience with Selenium, Appium
+Development: Python, SQL; previous experience with Java
+Delivery and tooling: GitLab CI/CD, Docker, PostgreSQL; previous experience with Jenkins, Jira, TestRail
+# EXPERIENCE
+## Fernhill Payments | Lisbon, Portugal
+Payment API platform for online merchants
+### Senior SDET, Test Platform | Jan 2024 – present
+Own the shared test platform of the payments API: test data service, mock payment providers and CI templates, used by 40 engineers.
+- Defined the release testing checklist and sign off weekly releases of the payments API.
+- Mentor 3 SDETs and run a monthly test design review with the product teams.
+- Reduced flaky test failures on the main branch from 9% of pipelines to under 2% by quarantining unstable tests and fixing their root causes.
+- Introduced k6 load tests for the checkout API and found a connection pool limit that capped throughput at 600 requests per second before a sales event.
+### SDET | Mar 2022 – Dec 2023
+- Tested PCI DSS-related changes, card data tokenization and log masking, together with the security team.
+- Ran exploratory testing sessions for new payment methods before launch, including SEPA Direct Debit and Apple Pay.
+- Found a double-charge race condition in refund processing before release with concurrent API tests written in asyncio.
+## Quillstack | Remote
+Document collaboration SaaS for legal teams
+### QA Automation Engineer | May 2018 – Feb 2022
+- Automated 70% of the manual regression checklist of 600 test cases.
+- Onboarded 2 new QA engineers and wrote the team's test design guide.
+- Tested real-time co-editing of documents: conflicts, offline edits and reconnects, with scripted multi-user sessions.
+## Orbita Apps | Porto, Portugal
+Mobile app studio for retail brands
+### QA Engineer | Sep 2015 – Apr 2018
+- Tested iOS and Android shopping apps for retail brands, manually and with automated tests.
+- Wrote test plans and bug reports in Jira and TestRail.
+# EARLIER EXPERIENCE
+## Harborlight Hosting | Technical Support Engineer | 2013 – 2015
+- Answered support tickets about DNS, email and SSL; wrote Bash scripts for routine checks.
+# EDUCATION AND CERTIFICATIONS
+BSc in Computer Science, University of Porto, 2013
+ISTQB Certified Tester Foundation Level, 2016
+# LANGUAGES
+Portuguese (native), English (C1), Spanish (B1)

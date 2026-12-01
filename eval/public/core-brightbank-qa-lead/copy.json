@@ -1,0 +1,1613 @@
+{
+ "documentId": "public-qa-lead",
+ "title": "Test doc",
+ "body": {
+  "content": [
+   {
+    "endIndex": 1,
+    "sectionBreak": {
+     "sectionStyle": {}
+    }
+   },
+   {
+    "startIndex": 1,
+    "endIndex": 13,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 1,
+       "endIndex": 12,
+       "textRun": {
+        "content": "Mira Santos",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 12,
+       "endIndex": 13,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "TITLE"
+     }
+    }
+   },
+   {
+    "startIndex": 13,
+    "endIndex": 61,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 13,
+       "endIndex": 60,
+       "textRun": {
+        "content": "QA Lead | Test Strategy and Quality Engineering",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 60,
+       "endIndex": 61,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "SUBTITLE"
+     }
+    }
+   },
+   {
+    "startIndex": 61,
+    "endIndex": 142,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 61,
+       "endIndex": 141,
+       "textRun": {
+        "content": "Lisbon, Portugal \u00b7 mira.santos@example.com \u00b7 linkedin.com/in/mira-santos-example",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 141,
+       "endIndex": 142,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   },
+   {
+    "startIndex": 142,
+    "endIndex": 150,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 142,
+       "endIndex": 149,
+       "textRun": {
+        "content": "SUMMARY",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 149,
+       "endIndex": 150,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_1"
+     }
+    }
+   },
+   {
+    "startIndex": 150,
+    "endIndex": 499,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 150,
+       "endIndex": 498,
+       "textRun": {
+        "content": "QA lead with 11 years in software testing who combines test strategy, release quality, and hands-on automation. At Fernhill Payments, I sign off releases of a payments API, mentor SDETs, and run the shared test platform for 40 engineers. I have grown QA practices in fintech, SaaS and mobile teams, from exploratory testing to automated regression.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 498,
+       "endIndex": 499,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   },
+   {
+    "startIndex": 499,
+    "endIndex": 516,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 499,
+       "endIndex": 515,
+       "textRun": {
+        "content": "TECHNICAL SKILLS",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 515,
+       "endIndex": 516,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_1"
+     }
+    }
+   },
+   {
+    "startIndex": 516,
+    "endIndex": 676,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 516,
+       "endIndex": 525,
+       "textRun": {
+        "content": "Testing: ",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         },
+         "bold": true
+        }
+       }
+      },
+      {
+       "startIndex": 525,
+       "endIndex": 675,
+       "textRun": {
+        "content": "test strategy, exploratory testing, release testing, API and contract testing, pytest, Playwright, Pact, k6; previous experience with Selenium, Appium",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 675,
+       "endIndex": 676,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   },
+   {
+    "startIndex": 676,
+    "endIndex": 732,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 676,
+       "endIndex": 689,
+       "textRun": {
+        "content": "Development: ",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         },
+         "bold": true
+        }
+       }
+      },
+      {
+       "startIndex": 689,
+       "endIndex": 731,
+       "textRun": {
+        "content": "Python, SQL; previous experience with Java",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 731,
+       "endIndex": 732,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   },
+   {
+    "startIndex": 732,
+    "endIndex": 837,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 732,
+       "endIndex": 754,
+       "textRun": {
+        "content": "Delivery and tooling: ",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         },
+         "bold": true
+        }
+       }
+      },
+      {
+       "startIndex": 754,
+       "endIndex": 836,
+       "textRun": {
+        "content": "GitLab CI/CD, Docker, PostgreSQL; previous experience with Jenkins, Jira, TestRail",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 836,
+       "endIndex": 837,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   },
+   {
+    "startIndex": 837,
+    "endIndex": 848,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 837,
+       "endIndex": 847,
+       "textRun": {
+        "content": "EXPERIENCE",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 847,
+       "endIndex": 848,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_1"
+     }
+    }
+   },
+   {
+    "startIndex": 848,
+    "endIndex": 885,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 848,
+       "endIndex": 884,
+       "textRun": {
+        "content": "Fernhill Payments | Lisbon, Portugal",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 884,
+       "endIndex": 885,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_2"
+     }
+    }
+   },
+   {
+    "startIndex": 885,
+    "endIndex": 927,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 885,
+       "endIndex": 926,
+       "textRun": {
+        "content": "Payment API platform for online merchants",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 926,
+       "endIndex": 927,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   },
+   {
+    "startIndex": 927,
+    "endIndex": 975,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 927,
+       "endIndex": 974,
+       "textRun": {
+        "content": "Senior SDET, Test Platform | Jan 2024 \u2013 present",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 974,
+       "endIndex": 975,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_3"
+     }
+    }
+   },
+   {
+    "startIndex": 975,
+    "endIndex": 1107,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 975,
+       "endIndex": 1106,
+       "textRun": {
+        "content": "Own the shared test platform of the payments API: test data service, mock payment providers and CI templates, used by 40 engineers.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 1106,
+       "endIndex": 1107,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   },
+   {
+    "startIndex": 1107,
+    "endIndex": 1195,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 1107,
+       "endIndex": 1194,
+       "textRun": {
+        "content": "Defined the release testing checklist and sign off weekly releases of the payments API.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 1194,
+       "endIndex": 1195,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-5"
+     }
+    }
+   },
+   {
+    "startIndex": 1195,
+    "endIndex": 1271,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 1195,
+       "endIndex": 1270,
+       "textRun": {
+        "content": "Mentor 3 SDETs and run a monthly test design review with the product teams.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 1270,
+       "endIndex": 1271,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-5"
+     }
+    }
+   },
+   {
+    "startIndex": 1271,
+    "endIndex": 1412,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 1271,
+       "endIndex": 1411,
+       "textRun": {
+        "content": "Reduced flaky test failures on the main branch from 9% of pipelines to under 2% by quarantining unstable tests and fixing their root causes.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 1411,
+       "endIndex": 1412,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-5"
+     }
+    }
+   },
+   {
+    "startIndex": 1412,
+    "endIndex": 1564,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 1412,
+       "endIndex": 1563,
+       "textRun": {
+        "content": "Introduced k6 load tests for the checkout API and found a connection pool limit that capped throughput at 600 requests per second before a sales event.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 1563,
+       "endIndex": 1564,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-5"
+     }
+    }
+   },
+   {
+    "startIndex": 1564,
+    "endIndex": 1591,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 1564,
+       "endIndex": 1590,
+       "textRun": {
+        "content": "SDET | Mar 2022 \u2013 Dec 2023",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 1590,
+       "endIndex": 1591,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_3"
+     }
+    }
+   },
+   {
+    "startIndex": 1591,
+    "endIndex": 1696,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 1591,
+       "endIndex": 1695,
+       "textRun": {
+        "content": "Tested PCI DSS-related changes, card data tokenization and log masking, together with the security team.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 1695,
+       "endIndex": 1696,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-6"
+     }
+    }
+   },
+   {
+    "startIndex": 1696,
+    "endIndex": 1811,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 1696,
+       "endIndex": 1810,
+       "textRun": {
+        "content": "Ran exploratory testing sessions for new payment methods before launch, including SEPA Direct Debit and Apple Pay.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 1810,
+       "endIndex": 1811,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-6"
+     }
+    }
+   },
+   {
+    "startIndex": 1811,
+    "endIndex": 1930,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 1811,
+       "endIndex": 1929,
+       "textRun": {
+        "content": "Found a double-charge race condition in refund processing before release with concurrent API tests written in asyncio.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 1929,
+       "endIndex": 1930,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-6"
+     }
+    }
+   },
+   {
+    "startIndex": 1930,
+    "endIndex": 1950,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 1930,
+       "endIndex": 1949,
+       "textRun": {
+        "content": "Quillstack | Remote",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 1949,
+       "endIndex": 1950,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_2"
+     }
+    }
+   },
+   {
+    "startIndex": 1950,
+    "endIndex": 1994,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 1950,
+       "endIndex": 1993,
+       "textRun": {
+        "content": "Document collaboration SaaS for legal teams",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 1993,
+       "endIndex": 1994,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   },
+   {
+    "startIndex": 1994,
+    "endIndex": 2039,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 1994,
+       "endIndex": 2038,
+       "textRun": {
+        "content": "QA Automation Engineer | May 2018 \u2013 Feb 2022",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2038,
+       "endIndex": 2039,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_3"
+     }
+    }
+   },
+   {
+    "startIndex": 2039,
+    "endIndex": 2107,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2039,
+       "endIndex": 2106,
+       "textRun": {
+        "content": "Automated 70% of the manual regression checklist of 600 test cases.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2106,
+       "endIndex": 2107,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-8"
+     }
+    }
+   },
+   {
+    "startIndex": 2107,
+    "endIndex": 2176,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2107,
+       "endIndex": 2175,
+       "textRun": {
+        "content": "Onboarded 2 new QA engineers and wrote the team's test design guide.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2175,
+       "endIndex": 2176,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-8"
+     }
+    }
+   },
+   {
+    "startIndex": 2176,
+    "endIndex": 2294,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2176,
+       "endIndex": 2293,
+       "textRun": {
+        "content": "Tested real-time co-editing of documents: conflicts, offline edits and reconnects, with scripted multi-user sessions.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2293,
+       "endIndex": 2294,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-8"
+     }
+    }
+   },
+   {
+    "startIndex": 2294,
+    "endIndex": 2324,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2294,
+       "endIndex": 2323,
+       "textRun": {
+        "content": "Orbita Apps | Porto, Portugal",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2323,
+       "endIndex": 2324,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_2"
+     }
+    }
+   },
+   {
+    "startIndex": 2324,
+    "endIndex": 2360,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2324,
+       "endIndex": 2359,
+       "textRun": {
+        "content": "Mobile app studio for retail brands",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2359,
+       "endIndex": 2360,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   },
+   {
+    "startIndex": 2360,
+    "endIndex": 2394,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2360,
+       "endIndex": 2393,
+       "textRun": {
+        "content": "QA Engineer | Sep 2015 \u2013 Apr 2018",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2393,
+       "endIndex": 2394,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_3"
+     }
+    }
+   },
+   {
+    "startIndex": 2394,
+    "endIndex": 2485,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2394,
+       "endIndex": 2484,
+       "textRun": {
+        "content": "Tested iOS and Android shopping apps for retail brands, manually and with automated tests.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2484,
+       "endIndex": 2485,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-10"
+     }
+    }
+   },
+   {
+    "startIndex": 2485,
+    "endIndex": 2540,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2485,
+       "endIndex": 2539,
+       "textRun": {
+        "content": "Wrote test plans and bug reports in Jira and TestRail.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2539,
+       "endIndex": 2540,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-10"
+     }
+    }
+   },
+   {
+    "startIndex": 2540,
+    "endIndex": 2559,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2540,
+       "endIndex": 2558,
+       "textRun": {
+        "content": "EARLIER EXPERIENCE",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2558,
+       "endIndex": 2559,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_1"
+     }
+    }
+   },
+   {
+    "startIndex": 2559,
+    "endIndex": 2622,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2559,
+       "endIndex": 2621,
+       "textRun": {
+        "content": "Harborlight Hosting | Technical Support Engineer | 2013 \u2013 2015",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2621,
+       "endIndex": 2622,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_2"
+     }
+    }
+   },
+   {
+    "startIndex": 2622,
+    "endIndex": 2712,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2622,
+       "endIndex": 2711,
+       "textRun": {
+        "content": "Answered support tickets about DNS, email and SSL; wrote Bash scripts for routine checks.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2711,
+       "endIndex": 2712,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-12"
+     }
+    }
+   },
+   {
+    "startIndex": 2712,
+    "endIndex": 2741,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2712,
+       "endIndex": 2740,
+       "textRun": {
+        "content": "EDUCATION AND CERTIFICATIONS",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2740,
+       "endIndex": 2741,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_1"
+     }
+    }
+   },
+   {
+    "startIndex": 2741,
+    "endIndex": 2792,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2741,
+       "endIndex": 2791,
+       "textRun": {
+        "content": "BSc in Computer Science, University of Porto, 2013",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2791,
+       "endIndex": 2792,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   },
+   {
+    "startIndex": 2792,
+    "endIndex": 2838,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2792,
+       "endIndex": 2837,
+       "textRun": {
+        "content": "ISTQB Certified Tester Foundation Level, 2016",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2837,
+       "endIndex": 2838,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   },
+   {
+    "startIndex": 2838,
+    "endIndex": 2848,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2838,
+       "endIndex": 2847,
+       "textRun": {
+        "content": "LANGUAGES",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2847,
+       "endIndex": 2848,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_1"
+     }
+    }
+   },
+   {
+    "startIndex": 2848,
+    "endIndex": 2896,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2848,
+       "endIndex": 2895,
+       "textRun": {
+        "content": "Portuguese (native), English (C1), Spanish (B1)",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2895,
+       "endIndex": 2896,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   }
+  ]
+ },
+ "revisionId": "rev-1"
+}

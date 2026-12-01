@@ -1,0 +1,1773 @@
+{
+ "documentId": "public-senior-sdet",
+ "title": "Test doc",
+ "body": {
+  "content": [
+   {
+    "endIndex": 1,
+    "sectionBreak": {
+     "sectionStyle": {}
+    }
+   },
+   {
+    "startIndex": 1,
+    "endIndex": 13,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 1,
+       "endIndex": 12,
+       "textRun": {
+        "content": "Mira Santos",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 12,
+       "endIndex": 13,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "TITLE"
+     }
+    }
+   },
+   {
+    "startIndex": 13,
+    "endIndex": 66,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 13,
+       "endIndex": 65,
+       "textRun": {
+        "content": "Senior SDET | Python Test Frameworks and API Testing",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 65,
+       "endIndex": 66,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "SUBTITLE"
+     }
+    }
+   },
+   {
+    "startIndex": 66,
+    "endIndex": 147,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 66,
+       "endIndex": 146,
+       "textRun": {
+        "content": "Lisbon, Portugal \u00b7 mira.santos@example.com \u00b7 linkedin.com/in/mira-santos-example",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 146,
+       "endIndex": 147,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   },
+   {
+    "startIndex": 147,
+    "endIndex": 155,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 147,
+       "endIndex": 154,
+       "textRun": {
+        "content": "SUMMARY",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 154,
+       "endIndex": 155,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_1"
+     }
+    }
+   },
+   {
+    "startIndex": 155,
+    "endIndex": 508,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 155,
+       "endIndex": 507,
+       "textRun": {
+        "content": "Senior SDET with 11 years in software testing, focused on Python test frameworks, API and contract testing, and fast, reliable CI pipelines. At Fernhill Payments, I own the shared test platform of a payments API used by 40 engineers. Earlier, I built UI and API test automation in Java for a document collaboration SaaS and tested mobile shopping apps.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 507,
+       "endIndex": 508,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   },
+   {
+    "startIndex": 508,
+    "endIndex": 525,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 508,
+       "endIndex": 524,
+       "textRun": {
+        "content": "TECHNICAL SKILLS",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 524,
+       "endIndex": 525,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_1"
+     }
+    }
+   },
+   {
+    "startIndex": 525,
+    "endIndex": 622,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 525,
+       "endIndex": 538,
+       "textRun": {
+        "content": "Development: ",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         },
+         "bold": true
+        }
+       }
+      },
+      {
+       "startIndex": 538,
+       "endIndex": 621,
+       "textRun": {
+        "content": "Python, asyncio, Pydantic, FastAPI, httpx, SQL; previous experience with Java, Bash",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 621,
+       "endIndex": 622,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   },
+   {
+    "startIndex": 622,
+    "endIndex": 752,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 622,
+       "endIndex": 631,
+       "textRun": {
+        "content": "Testing: ",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         },
+         "bold": true
+        }
+       }
+      },
+      {
+       "startIndex": 631,
+       "endIndex": 751,
+       "textRun": {
+        "content": "pytest, Playwright, Pact, k6, API and contract testing; previous experience with Selenium, REST Assured, JUnit 5, Appium",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 751,
+       "endIndex": 752,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   },
+   {
+    "startIndex": 752,
+    "endIndex": 864,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 752,
+       "endIndex": 774,
+       "textRun": {
+        "content": "Delivery and tooling: ",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         },
+         "bold": true
+        }
+       }
+      },
+      {
+       "startIndex": 774,
+       "endIndex": 863,
+       "textRun": {
+        "content": "GitLab CI/CD, Docker, PostgreSQL, OpenAPI; previous experience with Jenkins, BrowserStack",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 863,
+       "endIndex": 864,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   },
+   {
+    "startIndex": 864,
+    "endIndex": 875,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 864,
+       "endIndex": 874,
+       "textRun": {
+        "content": "EXPERIENCE",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 874,
+       "endIndex": 875,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_1"
+     }
+    }
+   },
+   {
+    "startIndex": 875,
+    "endIndex": 912,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 875,
+       "endIndex": 911,
+       "textRun": {
+        "content": "Fernhill Payments | Lisbon, Portugal",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 911,
+       "endIndex": 912,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_2"
+     }
+    }
+   },
+   {
+    "startIndex": 912,
+    "endIndex": 954,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 912,
+       "endIndex": 953,
+       "textRun": {
+        "content": "Payment API platform for online merchants",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 953,
+       "endIndex": 954,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   },
+   {
+    "startIndex": 954,
+    "endIndex": 1002,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 954,
+       "endIndex": 1001,
+       "textRun": {
+        "content": "Senior SDET, Test Platform | Jan 2024 \u2013 present",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 1001,
+       "endIndex": 1002,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_3"
+     }
+    }
+   },
+   {
+    "startIndex": 1002,
+    "endIndex": 1134,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 1002,
+       "endIndex": 1133,
+       "textRun": {
+        "content": "Own the shared test platform of the payments API: test data service, mock payment providers and CI templates, used by 40 engineers.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 1133,
+       "endIndex": 1134,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   },
+   {
+    "startIndex": 1134,
+    "endIndex": 1244,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 1134,
+       "endIndex": 1243,
+       "textRun": {
+        "content": "Cut the API regression suite run time from 48 to 14 minutes by sharding tests across GitLab CI parallel jobs.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 1243,
+       "endIndex": 1244,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-5"
+     }
+    }
+   },
+   {
+    "startIndex": 1244,
+    "endIndex": 1385,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 1244,
+       "endIndex": 1384,
+       "textRun": {
+        "content": "Reduced flaky test failures on the main branch from 9% of pipelines to under 2% by quarantining unstable tests and fixing their root causes.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 1384,
+       "endIndex": 1385,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-5"
+     }
+    }
+   },
+   {
+    "startIndex": 1385,
+    "endIndex": 1510,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 1385,
+       "endIndex": 1509,
+       "textRun": {
+        "content": "Built a pytest plugin that tags tests by owning team and posts failure summaries to each team's channel; adopted by 6 teams.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 1509,
+       "endIndex": 1510,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-5"
+     }
+    }
+   },
+   {
+    "startIndex": 1510,
+    "endIndex": 1600,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 1510,
+       "endIndex": 1599,
+       "textRun": {
+        "content": "Built contract tests with Pact between the payments API and 4 internal consumer services.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 1599,
+       "endIndex": 1600,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-5"
+     }
+    }
+   },
+   {
+    "startIndex": 1600,
+    "endIndex": 1711,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 1600,
+       "endIndex": 1710,
+       "textRun": {
+        "content": "Built a FastAPI mock service for 3 card payment providers, so end-to-end tests run without provider sandboxes.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 1710,
+       "endIndex": 1711,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-5"
+     }
+    }
+   },
+   {
+    "startIndex": 1711,
+    "endIndex": 1863,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 1711,
+       "endIndex": 1862,
+       "textRun": {
+        "content": "Introduced k6 load tests for the checkout API and found a connection pool limit that capped throughput at 600 requests per second before a sales event.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 1862,
+       "endIndex": 1863,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-5"
+     }
+    }
+   },
+   {
+    "startIndex": 1863,
+    "endIndex": 1890,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 1863,
+       "endIndex": 1889,
+       "textRun": {
+        "content": "SDET | Mar 2022 \u2013 Dec 2023",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 1889,
+       "endIndex": 1890,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_3"
+     }
+    }
+   },
+   {
+    "startIndex": 1890,
+    "endIndex": 2004,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 1890,
+       "endIndex": 2003,
+       "textRun": {
+        "content": "Built the API test framework for the payments API with pytest, httpx and Pydantic, replacing Postman collections.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2003,
+       "endIndex": 2004,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-6"
+     }
+    }
+   },
+   {
+    "startIndex": 2004,
+    "endIndex": 2072,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2004,
+       "endIndex": 2071,
+       "textRun": {
+        "content": "Raised automated coverage of payment API endpoints from 40% to 85%.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2071,
+       "endIndex": 2072,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-6"
+     }
+    }
+   },
+   {
+    "startIndex": 2072,
+    "endIndex": 2191,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2072,
+       "endIndex": 2190,
+       "textRun": {
+        "content": "Found a double-charge race condition in refund processing before release with concurrent API tests written in asyncio.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2190,
+       "endIndex": 2191,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-6"
+     }
+    }
+   },
+   {
+    "startIndex": 2191,
+    "endIndex": 2275,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2191,
+       "endIndex": 2274,
+       "textRun": {
+        "content": "Verified ledger entries after each payment with PostgreSQL checks inside API tests.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2274,
+       "endIndex": 2275,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-6"
+     }
+    }
+   },
+   {
+    "startIndex": 2275,
+    "endIndex": 2295,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2275,
+       "endIndex": 2294,
+       "textRun": {
+        "content": "Quillstack | Remote",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2294,
+       "endIndex": 2295,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_2"
+     }
+    }
+   },
+   {
+    "startIndex": 2295,
+    "endIndex": 2339,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2295,
+       "endIndex": 2338,
+       "textRun": {
+        "content": "Document collaboration SaaS for legal teams",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2338,
+       "endIndex": 2339,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   },
+   {
+    "startIndex": 2339,
+    "endIndex": 2384,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2339,
+       "endIndex": 2383,
+       "textRun": {
+        "content": "QA Automation Engineer | May 2018 \u2013 Feb 2022",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2383,
+       "endIndex": 2384,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_3"
+     }
+    }
+   },
+   {
+    "startIndex": 2384,
+    "endIndex": 2488,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2384,
+       "endIndex": 2487,
+       "textRun": {
+        "content": "Built the UI test framework for the web editor with Selenium WebDriver, Java, page objects and JUnit 5.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2487,
+       "endIndex": 2488,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-8"
+     }
+    }
+   },
+   {
+    "startIndex": 2488,
+    "endIndex": 2599,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2488,
+       "endIndex": 2598,
+       "textRun": {
+        "content": "Cut the nightly regression from 6 hours to 90 minutes by running tests in parallel on Selenium Grid in Docker.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2598,
+       "endIndex": 2599,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-8"
+     }
+    }
+   },
+   {
+    "startIndex": 2599,
+    "endIndex": 2688,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2599,
+       "endIndex": 2687,
+       "textRun": {
+        "content": "Wrote REST API tests with REST Assured for the document sharing and permissions service.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2687,
+       "endIndex": 2688,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-8"
+     }
+    }
+   },
+   {
+    "startIndex": 2688,
+    "endIndex": 2756,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2688,
+       "endIndex": 2755,
+       "textRun": {
+        "content": "Automated 70% of the manual regression checklist of 600 test cases.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2755,
+       "endIndex": 2756,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-8"
+     }
+    }
+   },
+   {
+    "startIndex": 2756,
+    "endIndex": 2786,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2756,
+       "endIndex": 2785,
+       "textRun": {
+        "content": "Orbita Apps | Porto, Portugal",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2785,
+       "endIndex": 2786,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_2"
+     }
+    }
+   },
+   {
+    "startIndex": 2786,
+    "endIndex": 2822,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2786,
+       "endIndex": 2821,
+       "textRun": {
+        "content": "Mobile app studio for retail brands",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2821,
+       "endIndex": 2822,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   },
+   {
+    "startIndex": 2822,
+    "endIndex": 2856,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2822,
+       "endIndex": 2855,
+       "textRun": {
+        "content": "QA Engineer | Sep 2015 \u2013 Apr 2018",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2855,
+       "endIndex": 2856,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_3"
+     }
+    }
+   },
+   {
+    "startIndex": 2856,
+    "endIndex": 2947,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2856,
+       "endIndex": 2946,
+       "textRun": {
+        "content": "Tested iOS and Android shopping apps for retail brands, manually and with automated tests.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 2946,
+       "endIndex": 2947,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-10"
+     }
+    }
+   },
+   {
+    "startIndex": 2947,
+    "endIndex": 3016,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 2947,
+       "endIndex": 3015,
+       "textRun": {
+        "content": "Wrote Appium tests in Python for checkout and login flows of 5 apps.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 3015,
+       "endIndex": 3016,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-10"
+     }
+    }
+   },
+   {
+    "startIndex": 3016,
+    "endIndex": 3035,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 3016,
+       "endIndex": 3034,
+       "textRun": {
+        "content": "EARLIER EXPERIENCE",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 3034,
+       "endIndex": 3035,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_1"
+     }
+    }
+   },
+   {
+    "startIndex": 3035,
+    "endIndex": 3098,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 3035,
+       "endIndex": 3097,
+       "textRun": {
+        "content": "Harborlight Hosting | Technical Support Engineer | 2013 \u2013 2015",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 3097,
+       "endIndex": 3098,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_2"
+     }
+    }
+   },
+   {
+    "startIndex": 3098,
+    "endIndex": 3188,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 3098,
+       "endIndex": 3187,
+       "textRun": {
+        "content": "Answered support tickets about DNS, email and SSL; wrote Bash scripts for routine checks.",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 3187,
+       "endIndex": 3188,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "bullet": {
+      "listId": "list-12"
+     }
+    }
+   },
+   {
+    "startIndex": 3188,
+    "endIndex": 3217,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 3188,
+       "endIndex": 3216,
+       "textRun": {
+        "content": "EDUCATION AND CERTIFICATIONS",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 3216,
+       "endIndex": 3217,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_1"
+     }
+    }
+   },
+   {
+    "startIndex": 3217,
+    "endIndex": 3268,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 3217,
+       "endIndex": 3267,
+       "textRun": {
+        "content": "BSc in Computer Science, University of Porto, 2013",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 3267,
+       "endIndex": 3268,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   },
+   {
+    "startIndex": 3268,
+    "endIndex": 3314,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 3268,
+       "endIndex": 3313,
+       "textRun": {
+        "content": "ISTQB Certified Tester Foundation Level, 2016",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 3313,
+       "endIndex": 3314,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   },
+   {
+    "startIndex": 3314,
+    "endIndex": 3324,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 3314,
+       "endIndex": 3323,
+       "textRun": {
+        "content": "LANGUAGES",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 3323,
+       "endIndex": 3324,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_1"
+     }
+    }
+   },
+   {
+    "startIndex": 3324,
+    "endIndex": 3372,
+    "paragraph": {
+     "elements": [
+      {
+       "startIndex": 3324,
+       "endIndex": 3371,
+       "textRun": {
+        "content": "Portuguese (native), English (C1), Spanish (B1)",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      },
+      {
+       "startIndex": 3371,
+       "endIndex": 3372,
+       "textRun": {
+        "content": "\n",
+        "textStyle": {
+         "fontSize": {
+          "magnitude": 10,
+          "unit": "PT"
+         }
+        }
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   }
+  ]
+ },
+ "revisionId": "rev-1"
+}

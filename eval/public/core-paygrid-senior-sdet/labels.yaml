@@ -1,0 +1,9 @@
+# Labeled by hand from candidate/facts.json.
+draft: false
+class: core
+expected_resume:
+- senior-sdet
+expected_gaps:
+- Message queues (Kafka or RabbitMQ)
+notes: 'Not a gap: English (C1) and Portuguese (native) are in the resume''s LANGUAGES
+  section.'

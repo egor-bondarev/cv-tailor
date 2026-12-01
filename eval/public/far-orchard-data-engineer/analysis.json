@@ -1,0 +1,185 @@
+{
+  "requirements": [
+    {
+      "text": "4+ years as a data engineer",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Spark (PySpark or Scala) in production",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Airflow or Dagster",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "dbt",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Cloud warehouse (Snowflake, BigQuery or Redshift)",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Strong SQL",
+      "kind": "must",
+      "status": "partial",
+      "fact_ids": [
+        "f-023"
+      ],
+      "block_ids": [
+        "skills.development",
+        "exp.fernhill-payments.sdet.b04"
+      ]
+    },
+    {
+      "text": "Data modelling (Kimball, Data Vault)",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Python",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-020",
+        "f-004",
+        "f-006"
+      ],
+      "block_ids": [
+        "skills.development",
+        "exp.fernhill-payments.sdet.b01",
+        "exp.fernhill-payments.senior-sdet-test-platform.b03",
+        "exp.fernhill-payments.senior-sdet-test-platform.b05"
+      ]
+    },
+    {
+      "text": "Kafka and streaming",
+      "kind": "nice",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Great Expectations or similar data quality tools",
+      "kind": "nice",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    }
+  ],
+  "relevance": [
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.intro",
+      "score": 1,
+      "reason": "Test platform ownership; only weakly related to data engineering."
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b01",
+      "score": 1,
+      "reason": "CI pipeline optimisation, loosely related to pipeline performance."
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b02",
+      "score": 1,
+      "reason": "Pipeline reliability work, weakly related to data quality and monitoring."
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b03",
+      "score": 2,
+      "reason": "Python tooling work; Python is a must-have."
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b04",
+      "score": 0,
+      "reason": "Contract testing is unrelated to the data stack."
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b05",
+      "score": 2,
+      "reason": "Python (FastAPI) service work, closely related to the Python requirement."
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b06",
+      "score": 1,
+      "reason": "Performance and throughput analysis, weakly related to query cost and performance."
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b01",
+      "score": 2,
+      "reason": "Python framework with Pydantic; Python is a must-have."
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b02",
+      "score": 0,
+      "reason": "API test coverage is unrelated to data engineering."
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b03",
+      "score": 1,
+      "reason": "Python asyncio work, weakly related."
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b04",
+      "score": 2,
+      "reason": "SQL data verification in PostgreSQL, related to the SQL must-have and data quality checks."
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b01",
+      "score": 0,
+      "reason": "Java UI testing is unrelated."
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b02",
+      "score": 0,
+      "reason": "UI test parallelisation is unrelated."
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b03",
+      "score": 0,
+      "reason": "REST API testing is unrelated."
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b04",
+      "score": 0,
+      "reason": "Manual regression automation is unrelated."
+    },
+    {
+      "block_id": "exp.orbita-apps.qa-engineer.b01",
+      "score": 0,
+      "reason": "Mobile app testing is unrelated, though the apps were for retail brands."
+    },
+    {
+      "block_id": "exp.orbita-apps.qa-engineer.b02",
+      "score": 1,
+      "reason": "Python test code, weakly related."
+    }
+  ],
+  "candidate_facts": [
+    "f-023",
+    "f-020",
+    "f-004",
+    "f-006",
+    "f-007",
+    "f-015",
+    "f-013"
+  ],
+  "notes": "The profile is SDET, not data engineering. There is no verified Spark, Airflow, dbt, warehouse, data modelling, Kafka or data quality tooling experience, and no data engineer experience, so the 4+ years requirement is a gap. SQL is partial: the only evidence is PostgreSQL ledger checks (f-023) and SQL in the skills list. Python is covered. Facts f-007, f-015 and f-013 are weak adjacent options (test data generation, production monitoring checks, CI templates). The resume should not claim data engineering experience."
+}

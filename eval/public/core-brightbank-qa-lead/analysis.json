@@ -1,0 +1,213 @@
+{
+  "requirements": [
+    {
+      "text": "6+ years in QA",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-051"
+      ],
+      "block_ids": [
+        "summary"
+      ]
+    },
+    {
+      "text": "2+ years leading QA engineers or a QA practice",
+      "kind": "must",
+      "status": "partial",
+      "fact_ids": [
+        "f-009",
+        "f-036"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.senior-sdet-test-platform.b02",
+        "exp.quillstack.qa-automation-engineer.b02"
+      ]
+    },
+    {
+      "text": "Experience in fintech or banking (ideally card payments)",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-014",
+        "f-006",
+        "f-024"
+      ],
+      "block_ids": [
+        "summary",
+        "exp.fernhill-payments.sdet.b01",
+        "exp.fernhill-payments.senior-sdet-test-platform.b01"
+      ]
+    },
+    {
+      "text": "Strong test design skills",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-009",
+        "f-036"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.senior-sdet-test-platform.b02",
+        "exp.quillstack.qa-automation-engineer.b02"
+      ]
+    },
+    {
+      "text": "Strong exploratory testing skills",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-025"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.sdet.b02",
+        "skills.testing"
+      ]
+    },
+    {
+      "text": "Hands-on experience with API test automation",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-020",
+        "f-005",
+        "f-021"
+      ],
+      "block_ids": [
+        "skills.testing",
+        "exp.fernhill-payments.sdet.b03"
+      ]
+    },
+    {
+      "text": "Knowledge of PCI DSS from a testing perspective",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-024"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.sdet.b01"
+      ]
+    },
+    {
+      "text": "Fluent English",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Portuguese",
+      "kind": "nice",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "ISTQB Advanced Test Manager",
+      "kind": "nice",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Experience with SEPA and instant payments",
+      "kind": "nice",
+      "status": "partial",
+      "fact_ids": [
+        "f-025"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.sdet.b02"
+      ]
+    }
+  ],
+  "relevance": [
+    {
+      "block_id": "summary",
+      "score": 3,
+      "reason": "Frames QA lead, release sign-off, payments and mentoring, matching core must-haves."
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.intro",
+      "score": 2,
+      "reason": "Payments test platform, related to test automation and drives automation with developers."
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b01",
+      "score": 3,
+      "reason": "Release sign-off for payments API matches release readiness responsibility."
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b02",
+      "score": 3,
+      "reason": "Mentoring and test design reviews match leadership and test design must-haves."
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b03",
+      "score": 2,
+      "reason": "Test automation quality and reliability metrics, related to quality reporting."
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b04",
+      "score": 1,
+      "reason": "Load testing is weakly related to the vacancy."
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b01",
+      "score": 3,
+      "reason": "Directly shows PCI DSS testing with security."
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b02",
+      "score": 3,
+      "reason": "Exploratory testing of payment methods including SEPA Direct Debit."
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b03",
+      "score": 3,
+      "reason": "API test automation in payments finding a critical defect."
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b01",
+      "score": 2,
+      "reason": "Test automation of regression, related to automation strategy."
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b02",
+      "score": 3,
+      "reason": "Onboarding QA engineers and test design guide match leadership and test design."
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b03",
+      "score": 1,
+      "reason": "Exploratory-style testing but in a non-fintech domain."
+    },
+    {
+      "block_id": "exp.orbita-apps.qa-engineer.b01",
+      "score": 0,
+      "reason": "Mobile retail app testing is unrelated to the vacancy."
+    },
+    {
+      "block_id": "exp.orbita-apps.qa-engineer.b02",
+      "score": 1,
+      "reason": "Test plans and bug reports are weakly related to test management."
+    }
+  ],
+  "candidate_facts": [
+    "f-051",
+    "f-014",
+    "f-006",
+    "f-020",
+    "f-021",
+    "f-005",
+    "f-015",
+    "f-009",
+    "f-036",
+    "f-012",
+    "f-024",
+    "f-025",
+    "f-032"
+  ],
+  "notes": "Leadership is partial: the facts show mentoring 3 SDETs and onboarding 2 QA engineers, but no formal team lead role or 2+ years of leading stated. Fluent English, Portuguese and ISTQB have no supporting facts (languages and certifications sections are read-only context, so check them there). SEPA is covered only via SEPA Direct Debit exploratory testing; instant payments is missing. Card issuing and 1:1s/career plans are not in the facts."
+}

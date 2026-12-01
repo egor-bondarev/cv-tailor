@@ -1,0 +1,12 @@
+# Labeled by hand from candidate/facts.json.
+draft: false
+class: far
+expected_resume: []
+expected_gaps:
+- 4+ years as a data engineer
+- Spark (PySpark or Scala) in production
+- Airflow or Dagster
+- dbt
+- Cloud warehouse (Snowflake, BigQuery or Redshift)
+- Data modelling (Kimball, Data Vault)
+notes: ''

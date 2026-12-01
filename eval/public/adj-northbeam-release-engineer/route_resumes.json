@@ -1,0 +1,41 @@
+[
+ {
+  "cfg": {
+   "id": "senior-sdet",
+   "label": "Senior SDET",
+   "doc_id": "public-senior-sdet",
+   "target_role": "Senior SDET, Python test frameworks and API testing",
+   "editable_companies": [
+    "fernhill-payments"
+   ],
+   "role_map": {}
+  },
+  "summary": "Senior SDET with 11 years in software testing, focused on Python test frameworks, API and contract testing, and fast, reliable CI pipelines. At Fernhill Payments, I own the shared test platform of a payments API used by 40 engineers. Earlier, I built UI and API test automation in Java for a document collaboration SaaS and tested mobile shopping apps."
+ },
+ {
+  "cfg": {
+   "id": "qa-platform",
+   "label": "QA Platform Engineer",
+   "doc_id": "public-qa-platform",
+   "target_role": "QA platform / test infrastructure engineer",
+   "editable_companies": [
+    "fernhill-payments"
+   ],
+   "role_map": {}
+  },
+  "summary": "QA platform engineer with 11 years in software testing who builds the test infrastructure other engineers rely on: CI templates, test data and mock services, reporting, and AI-assisted tooling. At Fernhill Payments, I run the shared test platform of a payments API for 40 engineers and keep its pipelines fast and stable."
+ },
+ {
+  "cfg": {
+   "id": "qa-lead",
+   "label": "QA Lead",
+   "doc_id": "public-qa-lead",
+   "target_role": "QA lead, test strategy and release quality",
+   "editable_companies": [
+    "fernhill-payments"
+   ],
+   "role_map": {}
+  },
+  "summary": "QA lead with 11 years in software testing who combines test strategy, release quality, and hands-on automation. At Fernhill Payments, I sign off releases of a payments API, mentor SDETs, and run the shared test platform for 40 engineers. I have grown QA practices in fintech, SaaS and mobile teams, from exploratory testing to automated regression."
+ }
+]

@@ -1,0 +1,42 @@
+TITLE: Mira Santos
+SUBTITLE: QA Platform Engineer | Test Infrastructure and CI
+Lisbon, Portugal · mira.santos@example.com · linkedin.com/in/mira-santos-example
+# SUMMARY
+QA platform engineer with 11 years in software testing who builds the test infrastructure other engineers rely on: CI templates, test data and mock services, reporting, and AI-assisted tooling. At Fernhill Payments, I run the shared test platform of a payments API for 40 engineers and keep its pipelines fast and stable.
+# TECHNICAL SKILLS
+Delivery and tooling: GitLab CI/CD, Docker, PostgreSQL, OpenAPI, LLM APIs; previous experience with Jenkins, BrowserStack
+Development: Python, FastAPI, Pydantic, asyncio, httpx, SQL; previous experience with Java, Bash
+Testing: pytest, Playwright, Pact, k6; previous experience with Selenium, REST Assured, JUnit 5, Appium
+# EXPERIENCE
+## Fernhill Payments | Lisbon, Portugal
+Payment API platform for online merchants
+### Senior SDET, Test Platform | Jan 2024 – present
+Own the shared test platform of the payments API: test data service, mock payment providers and CI templates, used by 40 engineers.
+- Wrote GitLab CI templates for test jobs (Docker images, caching, reports) reused by 15 repositories.
+- Cut the API regression suite run time from 48 to 14 minutes by sharding tests across GitLab CI parallel jobs.
+- Reduced flaky test failures on the main branch from 9% of pipelines to under 2% by quarantining unstable tests and fixing their root causes.
+- Built a test data service that creates merchants, accounts and payments through the public API, with Pydantic models.
+- Built a pytest plugin that tags tests by owning team and posts failure summaries to each team's channel; adopted by 6 teams.
+- Built an internal tool that drafts API test cases from OpenAPI specs with an LLM; engineers review every case before merge.
+- Moved merchant dashboard UI tests from Selenium to Playwright, cutting the suite from 35 to 12 minutes.
+### SDET | Mar 2022 – Dec 2023
+- Built the API test framework for the payments API with pytest, httpx and Pydantic, replacing Postman collections.
+- Raised automated coverage of payment API endpoints from 40% to 85%.
+## Quillstack | Remote
+Document collaboration SaaS for legal teams
+### QA Automation Engineer | May 2018 – Feb 2022
+- Cut the nightly regression from 6 hours to 90 minutes by running tests in parallel on Selenium Grid in Docker.
+- Introduced Jenkins pipelines that ran smoke tests on every pull request.
+- Built the UI test framework for the web editor with Selenium WebDriver, Java, page objects and JUnit 5.
+## Orbita Apps | Porto, Portugal
+Mobile app studio for retail brands
+### QA Engineer | Sep 2015 – Apr 2018
+- Wrote Appium tests in Python for checkout and login flows of 5 apps.
+# EARLIER EXPERIENCE
+## Harborlight Hosting | Technical Support Engineer | 2013 – 2015
+- Answered support tickets about DNS, email and SSL; wrote Bash scripts for routine checks.
+# EDUCATION AND CERTIFICATIONS
+BSc in Computer Science, University of Porto, 2013
+ISTQB Certified Tester Foundation Level, 2016
+# LANGUAGES
+Portuguese (native), English (C1), Spanish (B1)

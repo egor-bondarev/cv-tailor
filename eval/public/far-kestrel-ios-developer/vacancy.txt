@@ -1,0 +1,17 @@
+Kestrel Fitness — Senior iOS Developer
+
+Kestrel is a workout app with 800,000 subscribers. Join our iOS team of 5.
+
+What you'll do
+- Build new features in Swift and SwiftUI.
+- Own app architecture and modularisation.
+- Integrate HealthKit, Apple Watch and in-app purchases.
+- Improve performance and app start time.
+- Review code and mentor mid-level developers.
+
+Requirements
+- 5+ years of iOS development with Swift.
+- SwiftUI and Combine or async/await.
+- Experience shipping apps to the App Store at scale.
+- Unit and UI testing with XCTest.
+- Knowledge of HealthKit or WatchKit is a strong plus.

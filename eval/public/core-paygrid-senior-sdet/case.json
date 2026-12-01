@@ -1,0 +1,16 @@
+{
+  "source_run": null,
+  "resume_from": "candidate",
+  "resume_cfg": {
+    "id": "senior-sdet",
+    "label": "Senior SDET",
+    "doc_id": "public-senior-sdet",
+    "target_role": "Senior SDET, Python test frameworks and API testing",
+    "editable_companies": [
+      "fernhill-payments"
+    ],
+    "role_map": {}
+  },
+  "resume_id": "senior-sdet",
+  "company": "Paygrid"
+}

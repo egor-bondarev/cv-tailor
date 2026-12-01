@@ -1,0 +1,161 @@
+{
+  "requirements": [
+    {
+      "text": "5+ years of iOS development with Swift",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "SwiftUI",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Combine or async/await",
+      "kind": "must",
+      "status": "partial",
+      "fact_ids": [
+        "f-022"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.sdet.b03"
+      ]
+    },
+    {
+      "text": "Experience shipping apps to the App Store at scale",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Unit testing with XCTest",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "UI testing with XCTest",
+      "kind": "must",
+      "status": "partial",
+      "fact_ids": [
+        "f-040",
+        "f-041",
+        "f-011"
+      ],
+      "block_ids": [
+        "exp.orbita-apps.qa-engineer.b01",
+        "exp.orbita-apps.qa-engineer.b02"
+      ]
+    },
+    {
+      "text": "HealthKit or WatchKit",
+      "kind": "nice",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    }
+  ],
+  "relevance": [
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.intro",
+      "score": 0,
+      "reason": "Backend test platform ownership, unrelated to iOS development"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b01",
+      "score": 1,
+      "reason": "CI speed work; weakly related to build and test pipelines"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b02",
+      "score": 1,
+      "reason": "Test reliability work; weakly related to testing practice"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b03",
+      "score": 0,
+      "reason": "Pytest plugin, unrelated to iOS"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b04",
+      "score": 0,
+      "reason": "Contract tests for backend services, not iOS"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b05",
+      "score": 0,
+      "reason": "Backend mock service, unrelated"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b06",
+      "score": 1,
+      "reason": "Performance testing is loosely related to the performance responsibility"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b01",
+      "score": 0,
+      "reason": "Python API test framework, unrelated"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b02",
+      "score": 0,
+      "reason": "API coverage metric, unrelated"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b03",
+      "score": 1,
+      "reason": "Concurrent code with asyncio, loosely adjacent to async/await"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b04",
+      "score": 0,
+      "reason": "Backend ledger checks, unrelated"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b01",
+      "score": 1,
+      "reason": "UI test automation framework; adjacent to UI testing but not XCTest"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b02",
+      "score": 0,
+      "reason": "Selenium Grid parallelisation, unrelated to iOS"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b03",
+      "score": 0,
+      "reason": "REST API tests, unrelated"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b04",
+      "score": 1,
+      "reason": "Test automation breadth, weakly related"
+    },
+    {
+      "block_id": "exp.orbita-apps.qa-engineer.b01",
+      "score": 2,
+      "reason": "Testing iOS apps, closely related mobile work"
+    },
+    {
+      "block_id": "exp.orbita-apps.qa-engineer.b02",
+      "score": 2,
+      "reason": "Automated mobile UI tests for app flows, close to UI testing requirement"
+    }
+  ],
+  "candidate_facts": [
+    "f-040",
+    "f-041",
+    "f-043",
+    "f-022",
+    "f-011",
+    "f-009",
+    "f-036"
+  ],
+  "notes": "The role is a Swift/SwiftUI development role; the resume is an SDET profile with no Swift, SwiftUI, XCTest, HealthKit/WatchKit, in-app purchase or App Store shipping experience in the verified facts. Gaps: 5+ years of iOS development with Swift, SwiftUI, XCTest unit testing, App Store at scale, HealthKit/WatchKit. Partial: async/await (only Python asyncio, f-022, which is a different language); UI testing with XCTest (only Appium on iOS/Android and Selenium-to-Playwright UI tests; no XCTest). Mentoring (f-009, f-036) supports a responsibility but not a listed requirement. Do not present SDET experience as iOS development."
+}

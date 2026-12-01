@@ -1,0 +1,16 @@
+{
+  "source_run": null,
+  "resume_from": "candidate",
+  "resume_cfg": {
+    "id": "qa-lead",
+    "label": "QA Lead",
+    "doc_id": "public-qa-lead",
+    "target_role": "QA lead, test strategy and release quality",
+    "editable_companies": [
+      "fernhill-payments"
+    ],
+    "role_map": {}
+  },
+  "resume_id": "qa-lead",
+  "company": "BrightBank"
+}

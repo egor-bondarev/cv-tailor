@@ -1,0 +1,164 @@
+{
+  "requirements": [
+    {
+      "text": "3+ years of Salesforce development",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Apex",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "SOQL",
+      "kind": "must",
+      "status": "partial",
+      "fact_ids": [
+        "f-023"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.sdet.b04",
+        "skills.development"
+      ]
+    },
+    {
+      "text": "Lightning Web Components",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Salesforce Platform Developer I certification",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Experience with Service Cloud",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Portuguese",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "English",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Salesforce Platform Developer II certification",
+      "kind": "nice",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    }
+  ],
+  "relevance": [
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.intro",
+      "score": 1,
+      "reason": "Platform ownership is weakly related to developing and releasing platform features; no Salesforce content"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b01",
+      "score": 1,
+      "reason": "CI pipeline work is weakly related to release management"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b02",
+      "score": 0,
+      "reason": "Flaky test reduction is unrelated to the Salesforce requirements"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b03",
+      "score": 0,
+      "reason": "Pytest plugin is unrelated to this vacancy"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b04",
+      "score": 1,
+      "reason": "Contract testing between services is weakly related to integrations with policy and claims systems"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b05",
+      "score": 1,
+      "reason": "Mocking external provider integrations is weakly related to integration work"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b06",
+      "score": 0,
+      "reason": "Load testing is unrelated to the must-haves"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b01",
+      "score": 1,
+      "reason": "API test framework is weakly related to REST integration work"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b02",
+      "score": 0,
+      "reason": "Coverage metric is for API tests, not Apex tests; unrelated"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b03",
+      "score": 0,
+      "reason": "Race condition testing is unrelated to this vacancy"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b04",
+      "score": 1,
+      "reason": "Database query checks are adjacent to SOQL, though SQL is a different language"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b01",
+      "score": 0,
+      "reason": "Selenium UI framework is unrelated"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b02",
+      "score": 0,
+      "reason": "Parallel Selenium regression is unrelated"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b03",
+      "score": 1,
+      "reason": "REST API and permissions testing is weakly related to REST integrations and permission sets"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b04",
+      "score": 0,
+      "reason": "Manual regression automation is unrelated"
+    },
+    {
+      "block_id": "exp.orbita-apps.qa-engineer.b01",
+      "score": 0,
+      "reason": "Mobile app testing is unrelated"
+    },
+    {
+      "block_id": "exp.orbita-apps.qa-engineer.b02",
+      "score": 0,
+      "reason": "Appium tests are unrelated"
+    }
+  ],
+  "candidate_facts": [
+    "f-023",
+    "f-012"
+  ],
+  "notes": "No evidence of Salesforce, Apex, LWC, Service Cloud or certifications; these are real gaps. SOQL is only partial through SQL/PostgreSQL checks (f-023), a different query language. Portuguese and English are not stated in the facts or editable blocks (the resume is written in English, but no language level is verified; the LANGUAGES section is empty in the pack), so both are marked gap. Missing members of the responsibilities: REST via MuleSoft, flows, permission sets, record types, Salesforce DX, Copado and Apex tests have no support. Release sign-off (f-012) is only adjacent to release management. Poor fit overall."
+}

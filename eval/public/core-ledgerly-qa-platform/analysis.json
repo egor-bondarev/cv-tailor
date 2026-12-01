@@ -1,0 +1,215 @@
+{
+  "requirements": [
+    {
+      "text": "4+ years building test infrastructure or developer tooling",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-001",
+        "f-051"
+      ],
+      "block_ids": [
+        "summary",
+        "exp.fernhill-payments.senior-sdet-test-platform.intro"
+      ]
+    },
+    {
+      "text": "Strong Python skills",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-020"
+      ],
+      "block_ids": [
+        "skills.development",
+        "exp.fernhill-payments.sdet.b01"
+      ]
+    },
+    {
+      "text": "Experience writing libraries or plugins used by other engineers",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-004"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.senior-sdet-test-platform.b05"
+      ]
+    },
+    {
+      "text": "GitLab CI or GitHub Actions",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-013",
+        "f-002"
+      ],
+      "block_ids": [
+        "skills.delivery-and-tooling",
+        "exp.fernhill-payments.senior-sdet-test-platform.b01",
+        "exp.fernhill-payments.senior-sdet-test-platform.b02"
+      ]
+    },
+    {
+      "text": "Docker",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-013",
+        "f-031"
+      ],
+      "block_ids": [
+        "skills.delivery-and-tooling",
+        "exp.fernhill-payments.senior-sdet-test-platform.b01"
+      ]
+    },
+    {
+      "text": "pytest",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-004",
+        "f-020"
+      ],
+      "block_ids": [
+        "skills.testing",
+        "exp.fernhill-payments.senior-sdet-test-platform.b05",
+        "exp.fernhill-payments.sdet.b01"
+      ]
+    },
+    {
+      "text": "Playwright or a similar UI framework",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-011"
+      ],
+      "block_ids": [
+        "skills.testing",
+        "exp.fernhill-payments.senior-sdet-test-platform.b07"
+      ]
+    },
+    {
+      "text": "Understanding of flaky tests (causes, detection, quarantine)",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-003"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.senior-sdet-test-platform.b03"
+      ]
+    },
+    {
+      "text": "Kubernetes basics",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Experience with LLM-based developer tools",
+      "kind": "nice",
+      "status": "covered",
+      "fact_ids": [
+        "f-010"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.senior-sdet-test-platform.b06",
+        "skills.delivery-and-tooling"
+      ]
+    },
+    {
+      "text": "Observability (Grafana, Prometheus)",
+      "kind": "nice",
+      "status": "partial",
+      "fact_ids": [
+        "f-015"
+      ],
+      "block_ids": []
+    }
+  ],
+  "relevance": [
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.intro",
+      "score": 3,
+      "reason": "shared test platform and CI templates match the core test infrastructure must_have"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b01",
+      "score": 3,
+      "reason": "GitLab CI templates with Docker reused across repositories match CI and Docker must_haves"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b02",
+      "score": 3,
+      "reason": "CI time reduction via GitLab CI parallel jobs matches the CI speed responsibility"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b03",
+      "score": 3,
+      "reason": "flaky test reduction and quarantine directly match a must_have"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b04",
+      "score": 3,
+      "reason": "test data tooling is a named platform responsibility, built in Python"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b05",
+      "score": 3,
+      "reason": "pytest plugin used by other teams matches the plugin and pytest must_haves"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b06",
+      "score": 2,
+      "reason": "LLM-based test tool matches the nice_to_have and the AI responsibility"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b07",
+      "score": 3,
+      "reason": "Playwright migration matches the UI framework must_have"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b01",
+      "score": 2,
+      "reason": "pytest-based API test framework in Python is closely related"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b02",
+      "score": 1,
+      "reason": "coverage metric is weakly related to platform work"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b01",
+      "score": 2,
+      "reason": "parallel test execution in Docker relates to CI speed and Docker"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b02",
+      "score": 1,
+      "reason": "Jenkins pipelines are a related CI tool but not the requested ones"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b03",
+      "score": 1,
+      "reason": "Selenium UI framework in Java is only adjacent to the requirements"
+    },
+    {
+      "block_id": "exp.orbita-apps.qa-engineer.b01",
+      "score": 1,
+      "reason": "Python Appium tests are weakly related"
+    }
+  ],
+  "candidate_facts": [
+    "f-001",
+    "f-006",
+    "f-009",
+    "f-036",
+    "f-015",
+    "f-008",
+    "f-005",
+    "f-051"
+  ],
+  "notes": "Kubernetes is a gap: no fact mentions it. Observability is partial: only synthetic production checks with alerting (f-015) are adjacent, with no Grafana or Prometheus. Test reporting, dashboards and failure triage are partly supported by f-004. Onboarding teams is supported by f-009 and f-036. Mock services (f-006) and k6 load tests (f-008) strengthen the platform story."
+}

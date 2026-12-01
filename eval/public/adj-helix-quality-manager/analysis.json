@@ -1,0 +1,192 @@
+{
+  "requirements": [
+    {
+      "text": "3+ years as a people manager of QA or engineering teams of 6 or more",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Experience hiring engineers",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Experience running performance reviews",
+      "kind": "must",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Test automation background",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-002",
+        "f-033",
+        "f-020"
+      ],
+      "block_ids": [
+        "exp.quillstack.qa-automation-engineer.b01",
+        "exp.fernhill-payments.senior-sdet-test-platform.intro",
+        "skills.testing"
+      ]
+    },
+    {
+      "text": "Test strategy background",
+      "kind": "must",
+      "status": "covered",
+      "fact_ids": [
+        "f-012",
+        "f-009"
+      ],
+      "block_ids": [
+        "skills.testing",
+        "exp.fernhill-payments.senior-sdet-test-platform.b01",
+        "exp.fernhill-payments.senior-sdet-test-platform.b02",
+        "summary"
+      ]
+    },
+    {
+      "text": "Experience in regulated industries (healthcare, medical devices or finance)",
+      "kind": "must",
+      "status": "partial",
+      "fact_ids": [
+        "f-024",
+        "f-014"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.sdet.b01",
+        "summary"
+      ]
+    },
+    {
+      "text": "Stakeholder management",
+      "kind": "must",
+      "status": "partial",
+      "fact_ids": [
+        "f-009",
+        "f-012"
+      ],
+      "block_ids": [
+        "exp.fernhill-payments.senior-sdet-test-platform.b02",
+        "exp.fernhill-payments.senior-sdet-test-platform.b01"
+      ]
+    },
+    {
+      "text": "Written communication",
+      "kind": "must",
+      "status": "partial",
+      "fact_ids": [
+        "f-036",
+        "f-004"
+      ],
+      "block_ids": [
+        "exp.quillstack.qa-automation-engineer.b02"
+      ]
+    },
+    {
+      "text": "Medical device software standards",
+      "kind": "nice",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    },
+    {
+      "text": "Budget ownership",
+      "kind": "nice",
+      "status": "gap",
+      "fact_ids": [],
+      "block_ids": []
+    }
+  ],
+  "relevance": [
+    {
+      "block_id": "summary",
+      "score": 3,
+      "reason": "frames QA lead profile with test strategy, release sign-off and mentoring; the main place to position for a management role"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.intro",
+      "score": 2,
+      "reason": "hands-on test platform ownership relates to test architecture and automation, though not management"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b01",
+      "score": 3,
+      "reason": "release testing strategy and sign-off, relevant to test strategy and release quality with stakeholders"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b02",
+      "score": 3,
+      "reason": "mentoring and design reviews with product teams: closest to people development and stakeholder work"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b03",
+      "score": 2,
+      "reason": "automation pipeline quality improvement, supports test automation background"
+    },
+    {
+      "block_id": "exp.fernhill-payments.senior-sdet-test-platform.b04",
+      "score": 1,
+      "reason": "load testing is weakly related to the vacancy"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b01",
+      "score": 3,
+      "reason": "PCI DSS testing in payments (finance) supports regulated industry must_have"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b02",
+      "score": 1,
+      "reason": "exploratory testing before launch is weakly related"
+    },
+    {
+      "block_id": "exp.fernhill-payments.sdet.b03",
+      "score": 1,
+      "reason": "technical bug finding in finance, weakly related to a management role"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b01",
+      "score": 3,
+      "reason": "directly shows test automation background"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b02",
+      "score": 2,
+      "reason": "onboarding QA engineers and writing a guide: closest to team growth and written communication"
+    },
+    {
+      "block_id": "exp.quillstack.qa-automation-engineer.b03",
+      "score": 0,
+      "reason": "co-editing testing is unrelated to the management role"
+    },
+    {
+      "block_id": "exp.orbita-apps.qa-engineer.b01",
+      "score": 0,
+      "reason": "mobile app testing is unrelated to this vacancy"
+    },
+    {
+      "block_id": "exp.orbita-apps.qa-engineer.b02",
+      "score": 1,
+      "reason": "test plans are weakly related to test strategy and written documentation"
+    }
+  ],
+  "candidate_facts": [
+    "f-002",
+    "f-004",
+    "f-009",
+    "f-012",
+    "f-013",
+    "f-014",
+    "f-024",
+    "f-036",
+    "f-020",
+    "f-051"
+  ],
+  "notes": "Major gaps: no verified experience as a people manager of 6+ people, hiring, performance reviews, budget ownership, or ISO 13485/IEC 62304 audits. The closest facts are mentoring 3 SDETs (f-009) and onboarding 2 QA engineers (f-036), which must not be presented as formal people management. Regulated industry is partial: payments/PCI DSS is finance-adjacent, but there is no healthcare or medical device work and the facts do not state a regulated-environment framing explicitly. Stakeholder management is partial, based on product team design reviews and release sign-off. Written communication is partial, based on the test design guide and failure-summary tooling."
+}
