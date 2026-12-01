@@ -195,3 +195,32 @@ def test_vacancy_case_needs_a_donor_and_text(env, tmp_path):
         add_vacancy_case("  ", "Acme", tmp_path / "set", "x")
     with pytest.raises(EvalError, match="no case of resume 'nope'"):
         add_vacancy_case("text", "Acme", tmp_path / "set", "x", resume_id="nope")
+
+
+def test_failed_model_call_is_retried_after_a_pause(env, tmp_path):
+    from cvtailor.ai import CallRecord
+    deps, case = make_case(env, tmp_path)
+    good = FakeModel({"tailor": [GOOD_OPS]})
+    outcomes = iter([False, True])
+
+    def flaky(step, prompt, inp, out, errors, settings):
+        if not next(outcomes):
+            return CallRecord(step=step, model="m", ok=False, error="rate limit")
+        return good(step, prompt, inp, out, errors, settings)
+
+    pauses = []
+    row = run_step(case, "tailor", AiSettings(), deps, tmp_path / "out", call=flaky, sleep=pauses.append)
+    assert row["done"] and pauses == [30] and row["calls"] == 1
+
+
+def test_claude_json_failure_reason_is_reported():
+    from cvtailor.executors import error_tail
+    out = '{"type":"result","is_error":true,"duration_api_ms":0,"result":"Claude AI usage limit reached"}'
+    assert error_tail(out, "") == "Claude AI usage limit reached"
+
+
+def test_tailor_with_no_edits_is_done(env, tmp_path):
+    deps, case = make_case(env, tmp_path)
+    row = run_step(case, "tailor", AiSettings(), deps, tmp_path / "out", call=FakeModel({"tailor": [{"ops": []}]}))
+    assert row["done"] and row["ops"] == 0 and row["error"] == ""
+    assert not (tmp_path / "out" / "letter_result.json").exists()  # stopped before the letter step

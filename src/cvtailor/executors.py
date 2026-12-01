@@ -165,6 +165,8 @@ def error_tail(stdout: str, stderr: str) -> str:
             continue
         err = obj.get("error") if isinstance(obj, dict) else None
         msg = err.get("message") if isinstance(err, dict) else obj.get("message") if isinstance(obj, dict) else None
+        if not msg and isinstance(obj, dict) and obj.get("result"):
+            msg = obj["result"]  # `claude -p --output-format json` puts the reason of a failed call here
         if msg:
             return str(msg)
     lines = [ln.strip() for ln in (stderr or stdout or "").splitlines() if any(c.isalpha() for c in ln)]
