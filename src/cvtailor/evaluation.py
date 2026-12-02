@@ -422,15 +422,26 @@ def _analyze(case: Case, run: Path, st: RunState) -> dict:
     return out
 
 
+def _reviewed(status: str) -> bool | None:
+    """Whether the second model reviewed the output: a failed or missing review ("none: timeout …") must not
+    count as a review that found nothing. None: there was nothing to review (a plan with no edits)."""
+    if status == "none: no edits":
+        return None
+    return bool(status) and not status.startswith("none")
+
+
 def _tailor(case: Case, run: Path, st: RunState) -> dict:
     plan = _read(run, "plan.json") or {}
     dropped = _read(run, "dropped.json") or []
-    review = (_read(run, "review.json") or {}).get("review") or {}
-    verdicts = [v["verdict"] for v in review.get("verdicts", [])]
-    return {"ops": len(plan.get("ops", [])), "dropped": len(dropped), "fix_rounds": st.review_round,
-            "supported": verdicts.count("supported"), "partial": verdicts.count("partial"),
-            "unsupported": verdicts.count("unsupported"),
-            "reviewer": (_read(run, "review.json") or {}).get("status", "")}
+    raw = _read(run, "review.json") or {}
+    verdicts = [v["verdict"] for v in (raw.get("review") or {}).get("verdicts", [])]
+    status = raw.get("status", "")
+    reviewed = _reviewed(status)
+    counts = ({"supported": verdicts.count("supported"), "partial": verdicts.count("partial"),
+               "unsupported": verdicts.count("unsupported")} if reviewed is not False
+              else {"supported": None, "partial": None, "unsupported": None})
+    return {"ops": len(plan.get("ops", [])), "dropped": len(dropped), "fix_rounds": st.review_round, **counts,
+            "reviewed": reviewed, "reviewer": status}
 
 
 def _letter(case: Case, run: Path, st: RunState) -> dict:
@@ -438,8 +449,11 @@ def _letter(case: Case, run: Path, st: RunState) -> dict:
     if not r.get("ok"):
         return {"letter_ok": False}
     hook = r.get("hook") or {}
+    status = r.get("reviewer") or ""
+    reviewed = _reviewed(status)
     return {"letter_ok": True, "chars": r.get("count"), "hook": hook.get("strength") or "none",
-            "flagged": len(r.get("flagged") or []), "fix_rounds": st.letter_round}
+            "flagged": len(r.get("flagged") or []) if reviewed else None, "fix_rounds": st.letter_round,
+            "reviewed": reviewed, "reviewer": status}
 
 
 METRICS = {"extract": _extract, "route": _route, "analyze": _analyze, "tailor": _tailor, "letter": _letter}
@@ -549,6 +563,8 @@ def aggregate(rows: list[dict]) -> dict[tuple[str, str], dict]:
             agg[m] = _mean([r.get(m) for r in rs])
             if m in ("partial", "unsupported", "gap_recall", "gap_precision", "flagged"):
                 agg[m + "_sd"] = _spread([r.get(m) for r in rs])
+        if step in ("tailor", "letter"):  # reviewer verdicts are averaged over reviewed runs only
+            agg["unreviewed"] = sum(r.get("reviewed") is False for r in rs)
         far = [r for r in rs if r.get("class") == "far"]
         if step == "tailor" and far:
             agg["far_unsupported"] = sum(r.get("unsupported") or 0 for r in far)
@@ -586,6 +602,11 @@ def summary_md(rows: list[dict], baseline: list[dict] | None = None) -> str:
     if failed:
         lines += ["## Not finished", ""] + [f"- {r['step']} {r['variant']} {r['case']} r{r.get('repeat')}: "
                                             f"{r.get('error', '')[:160]}" for r in failed] + [""]
+    unreviewed = [r for r in rows if r.get("done") and r.get("reviewed") is False]
+    if unreviewed:
+        lines += ["## Not reviewed (left out of the reviewer metrics)", ""] + [
+            f"- {r['step']} {r['variant']} {r['case']} r{r.get('repeat')}: {r.get('reviewer', '')[:160]}"
+            for r in unreviewed] + [""]
     drafts = sorted({r["case"] for r in rows if r.get("draft_labels")})
     if drafts:
         lines += [f"Labels still drafted from the run (check them): {', '.join(drafts)}.", ""]
