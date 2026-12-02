@@ -31,6 +31,11 @@ def test_analyze_pack_excludes_unverified_everywhere():
     assert "f-001" in pack and B1 in pack and "covered_by" in pack and "groups" in pack
 
 
+def test_analyze_pack_shows_read_only_sections():
+    pack = analyze_pack(vac(), ctx_for())
+    assert "University of Somewhere | 2010" in pack  # education, languages: the analysis can cite them
+
+
 def test_tailor_pack_has_limits_errors_no_revision():
     ctx = ctx_for()
     analysis = Analysis(requirements=[], relevance=[], candidate_facts=["f-001", "f-006"])

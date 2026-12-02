@@ -4,7 +4,7 @@ You are a strict fact checker. For each paragraph of a cover letter, decide whet
 
 ## Input
 - `Letter paragraphs to review`: for each paragraph `op` (its number), `part`, `text`, the cited `facts` (`role`: where and whether it is the current role, `claim`, `metrics`, `notes`), the `motivation` items it rests on, and `company_quotes`: verbatim vacancy quotes behind what it says about the company or the role.
-- `What the vacancy says about the company and the role`: the company sentence the letter retells (`company_quote`, may be null), the vacancy summary, title, requirements and duties.
+- `What the vacancy says about the company and the role`: the company sentence the letter retells (`company_quote`, may be null), the vacancy summary, title, requirements and duties. When the letter mentions relocation, `candidate_relocation` holds where the candidate is based and the candidate's own relocation statement.
 
 ## Checklist for each paragraph
 - **Claims about the candidate** follow from the cited facts:
@@ -20,6 +20,7 @@ You are a strict fact checker. For each paragraph of a cover letter, decide whet
   - a paragraph that lists the candidate's facts one after another, without tying them to what this vacancy asks for, is `partial` with the comment "retells the resume";
   - quote the run of facts.
 - **Statements of motivation** (what the candidate wants, values or looks for) follow from the cited motivation items.
+- **A relocation sentence** is supported when it says no more than `candidate_relocation.statement` (for example, no "at my own expense" and no date); without `candidate_relocation` it is `unsupported`.
 - Polite formulas ("thank you for your time", "I would be glad to discuss") need no support.
 
 ## Output

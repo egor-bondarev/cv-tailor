@@ -30,6 +30,7 @@ Exactly one JSON object:
   - `in_facts` — not in the resume, but a verified fact supports it (give `fact_ids`);
   - `partial` — adjacent experience only (give the closest ids);
   - `gap` — nothing supports it; no ids.
+  - Languages, degrees and certifications usually live only in the read-only resume context (`ro.` blocks): one that states the requirement makes it `covered` with that block id. "English (C1)" covers "fluent English"; B1 or lower is `partial`.
   - Lists inside an item come in two kinds:
     - **examples or alternatives** of one kind of tool or skill ("CI/CD tools (Jenkins, GitHub Actions, GitLab CI)", "Java, Python or C#", "modern frameworks (Playwright, Selenium, Cypress)"): one backed member, or a close equivalent of the same kind, covers the item (`covered`/`in_facts`); only an adjacent tool makes it `partial`;
     - **components the role works with** ("AWS (EKS, S3, SES, SNS, SQS)", "Kubernetes networking (ingress, services, load balancers)"): `covered`/`in_facts` only if the facts back most members; if only some are, `partial` with those ids.
