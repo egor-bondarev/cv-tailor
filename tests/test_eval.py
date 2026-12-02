@@ -272,4 +272,22 @@ def test_tailor_with_no_edits_is_done(env, tmp_path):
     deps, case = make_case(env, tmp_path)
     row = run_step(case, "tailor", AiSettings(), deps, tmp_path / "out", call=FakeModel({"tailor": [{"ops": []}]}))
     assert row["done"] and row["ops"] == 0 and row["error"] == ""
+    assert row["reviewed"] is None and row["unsupported"] == 0  # nothing to review is not a missed review
     assert not (tmp_path / "out" / "letter_result.json").exists()  # stopped before the letter step
+
+
+def test_runs_without_a_review_stay_out_of_reviewer_metrics():
+    from cvtailor.evaluation import _reviewed
+    assert _reviewed("codex (after a fix round)") is True
+    assert _reviewed("none: timeout after 100s") is False and _reviewed("none: not configured") is False
+    assert _reviewed("") is False and _reviewed("none: no edits") is None
+    base = {"step": "letter", "variant": "claude-opus", "class": "core", "done": True, "letter_ok": True}
+    rows = [dict(base, case="a", flagged=2, reviewed=True, reviewer="codex"),
+            dict(base, case="b", flagged=None, reviewed=False, reviewer="none: codex exit 1 (Connection failed)"),
+            dict(base, case="c", step="tailor", partial=None, unsupported=None, reviewed=False,
+                 reviewer="none: timeout after 100s")]
+    agg = aggregate(rows)
+    assert agg[("letter", "claude-opus")]["flagged"] == 2.0 and agg[("letter", "claude-opus")]["unreviewed"] == 1
+    assert agg[("tailor", "claude-opus")]["unsupported"] is None and agg[("tailor", "claude-opus")]["unreviewed"] == 1
+    md = summary_md(rows)
+    assert "## Not reviewed" in md and "letter claude-opus b r" in md and "Connection failed" in md
