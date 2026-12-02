@@ -160,6 +160,8 @@ cvtailor eval run --steps tailor letter                      # the configured mo
 cvtailor eval run --steps tailor --models sonnet opus --repeat 2
 cvtailor eval run --steps extract route --executor codex
 cvtailor eval run --steps tailor --baseline eval/results/<earlier>   # show each metric's change
+cvtailor eval judge eval/results/<stamp>                     # grade the tailor plans for the vacancy
+cvtailor eval calibrate-judge eval/results/<stamp>           # check the judge on spoiled plans first
 ```
 
 - **A case** is a frozen run: the vacancy, the resume copy as the run read it, the resume summaries for routing, and the run's own `extract` and `analyze` outputs.
@@ -177,6 +179,10 @@ cvtailor eval run --steps tailor --baseline eval/results/<earlier>   # show each
   - `tailor`: ops, ops dropped by the validators, reviewer `partial` / `unsupported`, fix rounds;
   - `letter`: passed, length, reviewer flags;
   - every step: retries, model time, tokens and cost.
+- **The judge** (`eval judge`) grades what the reviewer does not: whether each tailor edit makes the resume a better answer to the vacancy.
+  - A second model (Codex by default, `--judge claude|antigravity`) scores each edit 0–3 with a named problem (`off_target`, `keyword_stuffing`, `lost_specifics`, `vague`, `no_change`, `worse_wording`) and the plan 1–5; the prompt is `prompts/judge_tailor.md`.
+  - It writes `judge.json` next to each plan and adds `judge_ops` (mean edit score), `judge_harmful` (edits scored 0) and `judge_plan` to `results.jsonl` and `summary.md`.
+  - `eval calibrate-judge` takes the plans of a results folder, spoils one edit of each in five ways and checks that the judge scores the spoiled edit low and the untouched ones as before. It writes `judge-calibration.md`.
 - **Repeats.** Model answers vary, so `--repeat` runs each case more than once, and `_sd` columns show the spread. With a small set only large differences are real.
 - **Results** go to `eval/results/<stamp>/`: `results.jsonl`, `summary.md` and every step run's folder. The set and the results hold your resume and real vacancies, so both folders are git-ignored.
 

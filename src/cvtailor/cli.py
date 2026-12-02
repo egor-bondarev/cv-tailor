@@ -457,6 +457,68 @@ def cmd_eval_report(results: str, baseline: str | None) -> int:
     return 0
 
 
+def _judge_setup(repo: Path, results: str, judge: str, judge_model: str | None):
+    from cvtailor.judge import judge_spec
+    path = Path(results)
+    if path.is_file():
+        path = path.parent
+    if not (path / "runs" / "tailor").is_dir():
+        raise ConfigError(f"no tailor runs in {path}")
+    return path, judge_spec(judge, judge_model), (repo / "prompts" / "judge_tailor.md").read_text()
+
+
+def _log(message: str) -> None:
+    print(f"[cvtailor] {message}", file=sys.stderr, flush=True)
+
+
+def cmd_eval_judge(repo: Path, results: str, judge: str, judge_model: str | None, jobs: int, timeout_s: int) -> int:
+    import json
+
+    from cvtailor.evaluation import EvalError, load_rows, summary_md
+    from cvtailor.judge import judge_results
+    try:
+        path, spec, prompt = _judge_setup(repo, results, judge, judge_model)
+        rows = load_rows(path)
+    except (ConfigError, EvalError, ValueError) as exc:
+        print(f"ERROR: {exc}")
+        return 1
+    found = judge_results(path, spec, prompt, timeout_s, jobs, log=_log)
+    by_key = {(p.parent.parent.name, p.parent.name, int(p.name[1:])): m for p, m in found.items()}
+    for r in rows:
+        m = by_key.get((r.get("variant"), r.get("case"), r.get("repeat")))
+        if r.get("step") == "tailor" and m:
+            r.update(m)
+    with (path / "results.jsonl").open("w") as f:
+        for r in rows:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    text = summary_md(rows)
+    (path / "summary.md").write_text(text)
+    print(text)
+    failed = [p for p, m in found.items() if m["judge"].startswith("none") and m["judge"] != "none: no edits"]
+    print(f"Judged {len(found) - len(failed)} of {len(found)} tailor runs with {spec.name}.")
+    return 0 if not failed else 1
+
+
+def cmd_eval_calibrate_judge(repo: Path, results: str, judge: str, judge_model: str | None, jobs: int,
+                             timeout_s: int) -> int:
+    import json
+
+    from cvtailor.judge import calibrate, calibration_md
+    try:
+        path, spec, prompt = _judge_setup(repo, results, judge, judge_model)
+    except (ConfigError, ValueError) as exc:
+        print(f"ERROR: {exc}")
+        return 1
+    rows = calibrate(path, spec, prompt, timeout_s, jobs, log=_log)
+    with (path / "judge-calibration.jsonl").open("w") as f:
+        for r in rows:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    text = f"Judge: {spec.name}.\n\n" + calibration_md(rows)
+    (path / "judge-calibration.md").write_text(text)
+    print(text)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="cvtailor")
     sub = parser.add_subparsers(dest="group")
@@ -611,6 +673,18 @@ def main(argv: list[str] | None = None) -> int:
     ev_rep = ev_sub.add_parser("report", help="print the summary of a results folder, optionally against a baseline")
     ev_rep.add_argument("results", help="results folder or results.jsonl")
     ev_rep.add_argument("--baseline", help="earlier results folder")
+    for name, help_text in (("judge", "grade every tailor plan of a results folder for the vacancy with a second "
+                                      "model; adds judge_* metrics to results.jsonl and summary.md"),
+                            ("calibrate-judge", "check the judge on spoiled copies of the plans of a results "
+                                                "folder; writes judge-calibration.md")):
+        ev_j = ev_sub.add_parser(name, help=help_text)
+        ev_j.add_argument("results", help="results folder of an `eval run` with the tailor step")
+        ev_j.add_argument("--judge", default="codex", choices=["codex", "claude", "antigravity"],
+                          help="tool that judges (default codex: another family than the default writer)")
+        ev_j.add_argument("--judge-model", help="model for the judge tool (default: the tool's own)")
+        ev_j.add_argument("--jobs", type=int, default=4, help="judge calls at a time (default 4)")
+        ev_j.add_argument("--timeout", type=int, default=120, help="seconds per judge call (default 120)")
+        ev_j.add_argument("--repo", default=".")
     lgn = sub.add_parser("login", help="sign in to Google (opens a browser)")
     lgn.add_argument("--repo", default=".")
 
@@ -652,6 +726,11 @@ def main(argv: list[str] | None = None) -> int:
                                 args.jobs, args.cases, args.baseline, args.out)
         if args.command == "report":
             return cmd_eval_report(args.results, args.baseline)
+        if args.command in ("judge", "calibrate-judge"):
+            if args.jobs < 1 or args.timeout < 1:
+                parser.error("--jobs and --timeout must be at least 1")
+            cmd = cmd_eval_judge if args.command == "judge" else cmd_eval_calibrate_judge
+            return cmd(Path(args.repo), args.results, args.judge, args.judge_model, args.jobs, args.timeout)
         ev.print_help()
         return 2
     if args.group == "login":
