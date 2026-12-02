@@ -1,5 +1,11 @@
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def _no_review_retry_pause(monkeypatch):
+    """A failed review is retried after a 30 s pause: tests do not wait for it."""
+    monkeypatch.setattr("cvtailor.reviewer._sleep", lambda s: None)
+
 from docbuilder import doc, para
 
 BOLD = {"bold": True, "fontSize": {"magnitude": 10, "unit": "PT"}}

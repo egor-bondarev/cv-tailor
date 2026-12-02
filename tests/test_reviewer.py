@@ -70,3 +70,24 @@ def test_run_review_garbage_status():
 def test_run_review_missing_binary():
     review, status = run_review(["codex"], "p", "k", [1], 10, run=Runner(exc=FileNotFoundError("codex")))
     assert review is None and status.startswith("none:")
+
+
+def test_failed_review_is_retried_once_after_a_pause(monkeypatch):
+    import cvtailor.reviewer as rv
+    pauses = []
+    monkeypatch.setattr(rv, "_sleep", pauses.append)
+    calls = iter([subprocess.TimeoutExpired("codex", 10), None])
+
+    def flaky(*a, **k):
+        exc = next(calls)
+        if exc:
+            raise exc
+        return Runner(GOOD)(*a, **k)
+
+    review, status = run_review(["codex"], "p", "k", [1], 10, run=flaky)
+    assert review is not None and status == "codex (after a retry)" and pauses == [rv.RETRY_PAUSE_S]
+    review, status = run_review(["codex"], "p", "k", [1], 10, run=Runner(GOOD, returncode=2))
+    assert review is None and status.startswith("none: codex exit 2") and status.endswith("(after a retry)")
+    pauses.clear()
+    review, status = run_review(["codex"], "p", "k", [1], 10, run=Runner(exc=FileNotFoundError("codex")))
+    assert status.startswith("none: cannot start") and pauses == []  # a missing command is not retried

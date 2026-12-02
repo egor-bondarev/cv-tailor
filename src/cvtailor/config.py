@@ -46,7 +46,7 @@ class Config(BaseModel):
     # used by second_reviewer: custom, and by auto when set explicitly (earlier configs); presets otherwise
     reviewer_command: list[str] = ["codex", "exec", "--skip-git-repo-check", "-s", "read-only", "-"]
     reviewer_model: str | None = None  # preset reviewer model; default: opus for claude, the tool's own otherwise
-    reviewer_timeout_s: int = 100
+    reviewer_timeout_s: int = 60
     review_fix_rounds: int = 1
     doc_comments: bool = True
     ai: AiSettings = AiSettings()

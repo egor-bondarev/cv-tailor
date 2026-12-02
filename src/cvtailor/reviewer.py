@@ -10,6 +10,7 @@ from __future__ import annotations
 import shutil
 import subprocess
 import tempfile
+import time
 from dataclasses import dataclass
 from typing import Callable
 
@@ -19,6 +20,10 @@ from cvtailor.executors import MODEL_FLAGS, PRESETS, Output, build_command, erro
 from cvtailor.schemas import Review
 
 REVIEWERS = ("auto", "claude", "codex", "antigravity", "custom", "none")
+# A review takes 6-12 s (Codex on 32 Opus plans, 2026-12-02); its failures came in short bursts when the tool hung
+# or lost its connection, so one retry after a pause helps where a longer timeout would only wait longer.
+RETRY_PAUSE_S = 30
+_sleep = time.sleep  # tests replace it
 
 
 @dataclass(frozen=True)
@@ -59,11 +64,22 @@ def run_review(
     spec: ReviewerSpec | list[str] | None, prompt: str, pack: str, op_ids: list[int], timeout_s: int,
     run: Callable = subprocess.run,
 ) -> tuple[Review | None, str]:
-    """Never raises. Runs in an empty temp dir so the reviewer cannot read repository files."""
+    """Never raises. Runs in an empty temp dir so the reviewer cannot read repository files. A failed call (timeout,
+    error exit, unreadable answer) is retried once after `RETRY_PAUSE_S`; a missing command is not."""
     if not spec:
         return None, "none: not configured"
     if isinstance(spec, list):
         spec = ReviewerSpec(spec[0], spec)
+    review, status = _review_once(spec, prompt, pack, op_ids, timeout_s, run)
+    if review is None and not status.startswith("none: cannot start"):
+        _sleep(RETRY_PAUSE_S)
+        review, status = _review_once(spec, prompt, pack, op_ids, timeout_s, run)
+        status += " (after a retry)"
+    return review, status
+
+
+def _review_once(spec: ReviewerSpec, prompt: str, pack: str, op_ids: list[int], timeout_s: int,
+                 run: Callable) -> tuple[Review | None, str]:
     command, stdin = invocation(spec.command, prompt + "\n\n" + pack)
     try:
         with tempfile.TemporaryDirectory(prefix="cvtailor-review-") as cwd:
