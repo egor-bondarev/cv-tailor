@@ -35,6 +35,11 @@ Judge the trade, not the loss alone:
   room and focus. Score it 2–3 then, and 1 when the bullet was neutral. It scores 0 only when the removed text answers
   a must-have or a duty of this vacancy better than what is left; numbers in a removed bullet are not a loss by
   themselves.
+- A skills line (`replace_skills`, block `skills.<category>`) is a list by design: the fact checker has verified that
+  the candidate has each skill. Adding a skill the vacancy asks for, or moving it forward, is a gain (2, or 3 for a
+  must-have) and never `keyword_stuffing`; nothing needs to say what was done with it there. Score a skills line 0–1
+  only when it drops a skill the vacancy asks for, repeats an entry, or adds a skill the vacancy does not ask for
+  (`off_target`). `keyword_stuffing` is for bullet, summary and title text.
 
 An edit with an issue other than `none` scores at most 1, and `off_target`, `keyword_stuffing`, `lost_specifics`
 and `vague` usually score 0.
