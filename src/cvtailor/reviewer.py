@@ -68,7 +68,7 @@ def run_review(
 ) -> tuple[Review | None, str]:
     """Never raises. Runs in an empty temp dir so the reviewer cannot read repository files. A failed call (timeout,
     error exit, unreadable answer) is retried once after `RETRY_PAUSE_S`; a missing command is not."""
-    review, status = run_json(spec, prompt, pack, Review, timeout_s, run)
+    review, status, _ = run_json(spec, prompt, pack, Review, timeout_s, run)
     if review is None:
         return None, status
     wanted = set(op_ids)
@@ -76,22 +76,34 @@ def run_review(
 
 
 def run_json(spec: ReviewerSpec | list[str] | None, prompt: str, pack: str, model: type[BaseModel], timeout_s: int,
-             run: Callable = subprocess.run) -> tuple[BaseModel | None, str]:
-    """One JSON answer of a second-model tool (the reviewer, the eval judge), with one retry. Never raises."""
+             run: Callable = subprocess.run) -> tuple[BaseModel | None, str, dict]:
+    """One JSON answer of a second-model tool (the reviewer, the eval judge), with one retry. Never raises.
+    The third value is the token use the tool reported, summed over both tries (empty when it reported none)."""
+    usage: dict = {}
     if not spec:
-        return None, "none: not configured"
+        return None, "none: not configured", usage
     if isinstance(spec, list):
         spec = ReviewerSpec(spec[0], spec)
-    obj, status = _once(spec, prompt, pack, model, timeout_s, run)
+    obj, status = _once(spec, prompt, pack, model, timeout_s, run, usage)
     if obj is None and not status.startswith("none: cannot start"):
         _sleep(RETRY_PAUSE_S)
-        obj, status = _once(spec, prompt, pack, model, timeout_s, run)
+        obj, status = _once(spec, prompt, pack, model, timeout_s, run, usage)
         status += " (after a retry)"
-    return obj, status
+    return obj, status, usage
+
+
+USAGE_FIELDS = ("input_tokens", "cache_read_tokens", "output_tokens", "cost_usd")
+
+
+def _add_usage(usage: dict, parsed) -> None:
+    for f in USAGE_FIELDS:
+        value = getattr(parsed, f)
+        if value is not None:
+            usage[f] = round(usage.get(f, 0) + value, 6)
 
 
 def _once(spec: ReviewerSpec, prompt: str, pack: str, model: type[BaseModel], timeout_s: int,
-          run: Callable) -> tuple[BaseModel | None, str]:
+          run: Callable, usage: dict) -> tuple[BaseModel | None, str]:
     command, stdin = invocation(spec.command, prompt + "\n\n" + pack)
     try:
         with tempfile.TemporaryDirectory(prefix="cvtailor-review-") as cwd:
@@ -104,6 +116,7 @@ def _once(spec: ReviewerSpec, prompt: str, pack: str, model: type[BaseModel], ti
         reason = error_tail(proc.stdout or "", proc.stderr or "")
         return None, f"none: {command[0]} exit {proc.returncode}" + (f" ({reason[:120]})" if reason else "")
     out = parse_output(spec.output, proc.stdout or "")
+    _add_usage(usage, out)
     if out.error:
         return None, f"none: {command[0]}: {out.error[:120]}"
     obj, errors = parse_json_text(out.text, model)

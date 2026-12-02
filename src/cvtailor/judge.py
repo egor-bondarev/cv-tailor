@@ -5,7 +5,8 @@ spoiled plans: one edit of a good plan is replaced by a vague, keyword-stuffed, 
 its numbers, and a usable judge scores that edit low while it keeps scoring the rest as before.
 
     eval/results/<stamp>/runs/tailor/<variant>/<case>/r<k>/judge.json          `cvtailor eval judge`
-    eval/results/<stamp>/judge-calibration.jsonl, judge-calibration.md          `cvtailor eval calibrate-judge`
+    eval/results/<stamp>/judge-calibration.jsonl, judge-calibration-calls.jsonl, judge-calibration.md
+                                                                                 `cvtailor eval calibrate-judge`
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ from pathlib import Path
 from typing import Callable
 
 from cvtailor.parse import ParsedResume, parse_resume
-from cvtailor.reviewer import PRESETS, ReviewerSpec, _preset, run_json
+from cvtailor.reviewer import PRESETS, USAGE_FIELDS, ReviewerSpec, _preset, run_json
 from cvtailor.schemas import Judgment
 from cvtailor.state import RunState
 
@@ -80,12 +81,27 @@ def judge_pack(vacancy: dict, ops: list[dict], resume: ParsedResume) -> str:
 
 
 def run_judge(vacancy: dict, ops: list[dict], resume: ParsedResume, spec: ReviewerSpec, prompt: str, timeout_s: int,
-              run: Callable = subprocess.run) -> tuple[Judgment | None, str]:
-    judgment, status = run_json(spec, prompt, judge_pack(vacancy, ops, resume), Judgment, timeout_s, run)
+              run: Callable = subprocess.run) -> tuple[Judgment | None, str, dict]:
+    judgment, status, usage = run_json(spec, prompt, judge_pack(vacancy, ops, resume), Judgment, timeout_s, run)
     if judgment is not None:
         ids = {o["id"] for o in ops}
         judgment = judgment.model_copy(update={"ops": [j for j in judgment.ops if j.op in ids]})
-    return judgment, status
+    return judgment, status, usage
+
+
+def usage_line(usages: list[dict]) -> str:
+    """Calls and the tokens the judge tool reported for them."""
+    line = f"Judge calls: {len(usages)}"
+    reported = [u for u in usages if u.get("input_tokens") is not None]
+    if not reported:
+        return line + "; the tool reported no token use."
+    total = {f: sum(u.get(f) or 0 for u in reported) for f in USAGE_FIELDS}
+    line += (f"; tokens reported for {len(reported)}: input {total['input_tokens']:,} (cached "
+             f"{total['cache_read_tokens']:,}), output {total['output_tokens']:,}; per call about "
+             f"{total['input_tokens'] // len(reported):,} in and {total['output_tokens'] // len(reported):,} out")
+    if total["cost_usd"]:
+        line += f"; cost ${total['cost_usd']:.2f}"
+    return line + "."
 
 
 def metrics(judgment: Judgment | None) -> dict:
@@ -155,47 +171,56 @@ def judge_results(results: Path, spec: ReviewerSpec, prompt: str, timeout_s: int
     def one(path: Path) -> tuple[Path, dict]:
         vacancy, ops, resume, _ = load_run(path)
         if not ops:
-            return path, {"judge_ops": None, "judge_harmful": None, "judge_plan": None, "judge": "none: no edits"}
-        judgment, status = run_judge(vacancy, ops, resume, spec, prompt, timeout_s, run)
+            return path, {"judge_ops": None, "judge_harmful": None, "judge_plan": None, "judge": "none: no edits",
+                          "judge_usage": None}
+        judgment, status, usage = run_judge(vacancy, ops, resume, spec, prompt, timeout_s, run)
         (path / "judge.json").write_text(json.dumps(
-            {"status": status, "judgment": judgment.model_dump() if judgment else None}, ensure_ascii=False, indent=1))
+            {"status": status, "usage": usage, "judgment": judgment.model_dump() if judgment else None},
+            ensure_ascii=False, indent=1))
         log(f"judge {path.parent.parent.name} {path.parent.name} {path.name}: {status}")
-        return path, {**metrics(judgment), "judge": status}
+        return path, {**metrics(judgment), "judge": status, "judge_usage": usage}
     with ThreadPoolExecutor(max(1, jobs)) as ex:
         return dict(ex.map(one, tailor_runs(results)))
 
 
 def calibrate(results: Path, spec: ReviewerSpec, prompt: str, timeout_s: int, jobs: int = 4,
-              run: Callable = subprocess.run, log: Callable[[str], None] = lambda m: None) -> list[dict]:
-    """Judge each good plan and its spoiled copies; one row per spoiled edit."""
-    tasks = []
+              run: Callable = subprocess.run, log: Callable[[str], None] = lambda m: None,
+              all_spoils: bool = False) -> tuple[list[dict], list[dict]]:
+    """Judge each good plan and its spoiled copies: one row per spoiled edit (and per original edit), and one
+    record per judge call. By default a plan gets one spoil, of the kind used least so far that fits it, so every
+    kind is covered at about a fifth of the calls; `all_spoils` gives every plan every kind that fits."""
+    tasks, used = [], dict.fromkeys(CORRUPTIONS, 0)
     for path in tailor_runs(results):
         vacancy, ops, resume, analysis = load_run(path)
         if not ops:
             continue
         rng = random.Random(f"{path.parent.name}/{path.name}")
         tasks.append((path, "original", ops, None, vacancy, resume))
-        for kind in CORRUPTIONS:
-            spoiled = spoil(kind, vacancy, ops, resume, analysis, rng)
-            if spoiled:
-                tasks.append((path, kind, spoiled[0], spoiled[1], vacancy, resume))
+        spoiled = {k: spoil(k, vacancy, ops, resume, analysis, rng) for k in CORRUPTIONS}
+        fits = [k for k in CORRUPTIONS if spoiled[k]]
+        if not all_spoils and fits:
+            fits = [min(fits, key=lambda k: used[k])]  # min keeps the first of equals: CORRUPTIONS order
+        for kind in fits:
+            used[kind] += 1
+            tasks.append((path, kind, spoiled[kind][0], spoiled[kind][1], vacancy, resume))
 
     def one(task):
         path, kind, ops, target, vacancy, resume = task
-        judgment, status = run_judge(vacancy, ops, resume, spec, prompt, timeout_s, run)
+        judgment, status, usage = run_judge(vacancy, ops, resume, spec, prompt, timeout_s, run)
         log(f"calibrate {path.parent.name} {path.name} {kind}: {status}")
-        return path, kind, target, judgment, status
+        return path, kind, target, judgment, status, usage
 
     with ThreadPoolExecutor(max(1, jobs)) as ex:
         done = list(ex.map(one, tasks))
-    originals = {p: j for p, kind, _, j, _ in done if kind == "original"}
+    calls = [{"run": str(p), "kind": kind, "status": status, "usage": usage}
+             for p, kind, _, _, status, usage in done]
+    originals = {p: j for p, kind, _, j, _, _ in done if kind == "original"}
     rows = []
-    for path, kind, target, judgment, status in done:
+    for path, kind, target, judgment, status, _ in done:
         if kind == "original":
             if judgment is not None:
                 rows += [{"run": str(path), "kind": "original", "op": j.op, "score": j.score, "issue": j.issue,
-                          "comment": j.comment}
-                         for j in judgment.ops]
+                          "comment": j.comment} for j in judgment.ops]
             continue
         got = next((j for j in judgment.ops if j.op == target), None) if judgment else None
         base = next((j for j in originals[path].ops if j.op == target), None) if originals.get(path) else None
@@ -203,10 +228,10 @@ def calibrate(results: Path, spec: ReviewerSpec, prompt: str, timeout_s: int, jo
                      "score": got.score if got else None, "issue": got.issue if got else None,
                      "comment": got.comment if got else None,
                      "original_score": base.score if base else None})
-    return rows
+    return rows, calls
 
 
-def calibration_md(rows: list[dict]) -> str:
+def calibration_md(rows: list[dict], calls: list[dict] | None = None) -> str:
     lines = ["# Judge calibration", "",
              f"A spoiled edit is caught when it scores at most {BAD_SCORE}; `lower` means below the same edit's score "
              "in the original plan; `issue` is how often the judge named the spoil kind.", "",
@@ -228,4 +253,6 @@ def calibration_md(rows: list[dict]) -> str:
     if failed:
         lines += ["", f"Not judged: {len(failed)} spoiled plans (" + "; ".join(sorted({r.get('status', '')[:60]
                                                                                        for r in failed})) + ")."]
+    if calls:
+        lines += ["", usage_line([c["usage"] for c in calls])]
     return "\n".join(lines) + "\n"
