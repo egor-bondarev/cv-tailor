@@ -16,10 +16,11 @@ second_reviewer: auto
 # How many times the AI may fix a plan rejected by validators
 max_ai_retries: 2
 
-# Reviewer timeout; keep it below your agent's shell command timeout (often 120 s).
+# Reviewer timeout per call. A review usually takes 6-12 s; a failed call (timeout, error) is retried once after
+# 30 s, because failures come from short outages, not from slow reviews.
 # With second_reviewer: custom, reviewer_command is any command that reads the prompt on stdin, runs in an
 # empty temp dir and prints the answer, e.g. [my-llm, --review].
-reviewer_timeout_s: 100
+reviewer_timeout_s: 60
 
 # Rounds in which reviewer findings (partial / unsupported) go back to the AI for a fix; 0 = only report them
 review_fix_rounds: 1

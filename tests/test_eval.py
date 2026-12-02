@@ -70,6 +70,7 @@ def test_tailor_runs_offline_on_frozen_inputs(env, tmp_path):
     assert row["done"] and row["ops"] == 2 and row["supported"] == 1 and row["dropped"] == 0
     assert [c[0] for c in model.calls] == ["tailor"] and row["model"] == "opus" and row["executor"] == "claude"
     assert env.client.calls == calls_before  # nothing reached the Google client
+    assert isinstance(json.loads((tmp_path / "out" / "review.json").read_text())["seconds"], float)
     assert json.loads((tmp_path / "out" / "analysis.json").read_text()) == json.loads(
         (case.path / "analysis.json").read_text())  # the reference analysis, not a new one
 
@@ -99,6 +100,7 @@ def test_extract_and_letter(env, tmp_path):
     assert row["done"] and row["must_have"] == 1
     row = run_step(case, "letter", AiSettings(), deps, tmp_path / "l", call=FakeModel({"letter": [letter_dict()]}))
     assert row["done"] and row["letter_ok"] and row["hook"] == "strong" and row["chars"] > 1300
+    assert isinstance(json.loads((tmp_path / "l" / "letter_review.json").read_text())["seconds"], float)
 
 
 def test_offline_client_keeps_the_letter():

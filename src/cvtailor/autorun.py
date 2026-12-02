@@ -53,8 +53,8 @@ def draft_letter(run_dir: Path, deps: Deps, call: Callable[..., CallRecord], log
             letter = clean_letter(obj)
             errors, _ = check_letter(letter, lctx)
             if not errors:
-                review, status = run_letter_review(letter, lctx, deps)
-                meta.update(letter_sha=digest(letter.model_dump()), review_status=status,
+                review, status, seconds = run_letter_review(letter, lctx, deps)
+                meta.update(letter_sha=digest(letter.model_dump()), review_status=status, review_seconds=seconds,
                             review=review.model_dump() if review else None)
         tmp = run_dir / (PREFETCH_META + ".tmp")
         tmp.write_text(json.dumps(meta))

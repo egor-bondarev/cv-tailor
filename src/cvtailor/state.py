@@ -7,6 +7,7 @@ import json
 import shutil
 from contextlib import contextmanager
 import subprocess
+import time
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -180,10 +181,14 @@ SAME_FAMILY_NOTE = ("reviewer: the same model family ({name}) wrote and reviewed
 
 
 def run_letter_review(letter: LetterAi, lctx, deps: "Deps"):
+    """(review, status, seconds the review took)."""
     cfg = deps.cfg
     prompt = (deps.repo / "prompts" / "review_letter.md").read_text()
-    return run_review(resolve_reviewer(cfg, deps.which), prompt, review_letter_pack(letter, lctx),
-                      list(range(1, len(letter.paragraphs) + 1)), cfg.reviewer_timeout_s, run=deps.reviewer_run)
+    started = time.monotonic()
+    review, status = run_review(resolve_reviewer(cfg, deps.which), prompt, review_letter_pack(letter, lctx),
+                                list(range(1, len(letter.paragraphs) + 1)), cfg.reviewer_timeout_s,
+                                run=deps.reviewer_run)
+    return review, status, round(time.monotonic() - started, 1)
 
 
 SAME_STATEMENT_RATIO = 0.75
@@ -515,12 +520,15 @@ class Runner:
         command = resolve_reviewer(self.d.cfg, self.d.which)
         self.note_tools(command)
         prompt = (self.d.repo / "prompts" / "review.md").read_text()
+        started = time.monotonic()
         review, status = run_review(command, prompt, review_pack(ops, self.ctx()), [o.id for o in ops],
                                     self.d.cfg.reviewer_timeout_s, run=self.d.reviewer_run)
+        seconds = round(time.monotonic() - started, 1)
         flagged = [v for v in review.verdicts if v.verdict != "supported"] if review else []
         if self.s.review_round:
             status += f" (after {self.s.review_round} fix round{'s' if self.s.review_round > 1 else ''})"
-        self.write("review.json", {"status": status, "review": review.model_dump() if review else None})
+        self.write("review.json", {"status": status, "seconds": seconds,
+                                   "review": review.model_dump() if review else None})
         if flagged and self.s.review_round < self.d.cfg.review_fix_rounds:
             return self.hand_back_to_tailor(flagged)
         self.advance("apply")
@@ -701,13 +709,14 @@ class Runner:
             if meta.get("review_status") and meta.get("letter_sha") == digest(letter.model_dump()):
                 # reviewed in parallel with the resume edits
                 review = Review.model_validate(meta["review"]) if meta.get("review") else None
-                status = meta["review_status"]
+                status, seconds = meta["review_status"], meta.get("review_seconds")
             else:
-                review, status = run_letter_review(letter, lctx, self.d)
+                review, status, seconds = run_letter_review(letter, lctx, self.d)
             flagged = [v for v in review.verdicts if v.verdict != "supported"] if review else []
             if self.s.letter_round:
                 status += " (after a fix round)"
-            self.write("letter_review.json", {"status": status, "review": review.model_dump() if review else None})
+            self.write("letter_review.json", {"status": status, "seconds": seconds,
+                                              "review": review.model_dump() if review else None})
             if flagged and self.s.letter_round < cfg.review_fix_rounds:
                 out = self.run / AI_FILES["letter"][2]
                 if out.exists():
