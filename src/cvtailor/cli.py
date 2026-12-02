@@ -475,7 +475,7 @@ def cmd_eval_judge(repo: Path, results: str, judge: str, judge_model: str | None
     import json
 
     from cvtailor.evaluation import EvalError, load_rows, summary_md
-    from cvtailor.judge import judge_results
+    from cvtailor.judge import judge_results, usage_line
     try:
         path, spec, prompt = _judge_setup(repo, results, judge, judge_model)
         rows = load_rows(path)
@@ -495,12 +495,13 @@ def cmd_eval_judge(repo: Path, results: str, judge: str, judge_model: str | None
     (path / "summary.md").write_text(text)
     print(text)
     failed = [p for p, m in found.items() if m["judge"].startswith("none") and m["judge"] != "none: no edits"]
-    print(f"Judged {len(found) - len(failed)} of {len(found)} tailor runs with {spec.name}.")
+    print(f"Judged {len(found) - len(failed)} of {len(found)} tailor runs with {spec.name}. "
+          + usage_line([m["judge_usage"] for m in found.values() if m["judge_usage"] is not None]))
     return 0 if not failed else 1
 
 
 def cmd_eval_calibrate_judge(repo: Path, results: str, judge: str, judge_model: str | None, jobs: int,
-                             timeout_s: int) -> int:
+                             timeout_s: int, all_spoils: bool = False) -> int:
     import json
 
     from cvtailor.judge import calibrate, calibration_md
@@ -509,11 +510,12 @@ def cmd_eval_calibrate_judge(repo: Path, results: str, judge: str, judge_model: 
     except (ConfigError, ValueError) as exc:
         print(f"ERROR: {exc}")
         return 1
-    rows = calibrate(path, spec, prompt, timeout_s, jobs, log=_log)
-    with (path / "judge-calibration.jsonl").open("w") as f:
-        for r in rows:
-            f.write(json.dumps(r, ensure_ascii=False) + "\n")
-    text = f"Judge: {spec.name}.\n\n" + calibration_md(rows)
+    rows, calls = calibrate(path, spec, prompt, timeout_s, jobs, log=_log, all_spoils=all_spoils)
+    for name, items in (("judge-calibration.jsonl", rows), ("judge-calibration-calls.jsonl", calls)):
+        with (path / name).open("w") as f:
+            for r in items:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    text = f"Judge: {spec.name}.\n\n" + calibration_md(rows, calls)
     (path / "judge-calibration.md").write_text(text)
     print(text)
     return 0
@@ -685,6 +687,10 @@ def main(argv: list[str] | None = None) -> int:
         ev_j.add_argument("--jobs", type=int, default=4, help="judge calls at a time (default 4)")
         ev_j.add_argument("--timeout", type=int, default=120, help="seconds per judge call (default 120)")
         ev_j.add_argument("--repo", default=".")
+        if name == "calibrate-judge":
+            ev_j.add_argument("--all-spoils", action="store_true",
+                              help="spoil every plan in every way that fits (about 2.5x the calls) instead of "
+                                   "one way per plan, rotated")
     lgn = sub.add_parser("login", help="sign in to Google (opens a browser)")
     lgn.add_argument("--repo", default=".")
 
@@ -729,8 +735,11 @@ def main(argv: list[str] | None = None) -> int:
         if args.command in ("judge", "calibrate-judge"):
             if args.jobs < 1 or args.timeout < 1:
                 parser.error("--jobs and --timeout must be at least 1")
-            cmd = cmd_eval_judge if args.command == "judge" else cmd_eval_calibrate_judge
-            return cmd(Path(args.repo), args.results, args.judge, args.judge_model, args.jobs, args.timeout)
+            if args.command == "judge":
+                return cmd_eval_judge(Path(args.repo), args.results, args.judge, args.judge_model, args.jobs,
+                                      args.timeout)
+            return cmd_eval_calibrate_judge(Path(args.repo), args.results, args.judge, args.judge_model, args.jobs,
+                                            args.timeout, args.all_spoils)
         ev.print_help()
         return 2
     if args.group == "login":

@@ -182,7 +182,8 @@ cvtailor eval calibrate-judge eval/results/<stamp>           # check the judge o
 - **The judge** (`eval judge`) grades what the reviewer does not: whether each tailor edit makes the resume a better answer to the vacancy.
   - A second model (Codex by default, `--judge claude|antigravity`) scores each edit 0–3 with a named problem (`off_target`, `keyword_stuffing`, `lost_specifics`, `vague`, `no_change`, `worse_wording`) and the plan 1–5; the prompt is `prompts/judge_tailor.md`.
   - It writes `judge.json` next to each plan and adds `judge_ops` (mean edit score), `judge_harmful` (edits scored 0) and `judge_plan` to `results.jsonl` and `summary.md`.
-  - `eval calibrate-judge` takes the plans of a results folder, spoils one edit of each in five ways and checks that the judge scores the spoiled edit low and the untouched ones as before. It writes `judge-calibration.md`.
+  - `eval calibrate-judge` takes the plans of a results folder, spoils one edit of each and checks that the judge scores the spoiled edit low and the untouched ones as before. It writes `judge-calibration.md`.
+  - **Cost.** Each plan gets one of the five spoils, rotated so every kind is covered: two judge calls per plan. `--all-spoils` spoils every plan in every way that fits, about 2.5 times the calls. Both commands report the tokens the judge tool used. One Codex call takes about 20 thousand input tokens, most of them Codex's own instructions, so judge only when you change the judge or want a new number.
 - **Repeats.** Model answers vary, so `--repeat` runs each case more than once, and `_sd` columns show the spread. With a small set only large differences are real.
 - **Results** go to `eval/results/<stamp>/`: `results.jsonl`, `summary.md` and every step run's folder. The set and the results hold your resume and real vacancies, so both folders are git-ignored.
 
