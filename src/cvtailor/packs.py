@@ -86,7 +86,7 @@ def _blocks(ctx: PlanContext, with_limits: bool = False) -> tuple[list[dict], li
                 item["chars"] = len(b.text)
                 item["max_chars"] = max_chars(b, ctx.limits)
             editable.append(item)
-        elif b.id.startswith(("h.", "exp.", "early.")):
+        elif b.id.startswith(("h.", "exp.", "early.", "ro.")):  # ro.: languages, education, certifications
             context.append({"id": b.id, "text": b.text})
     return editable, context
 

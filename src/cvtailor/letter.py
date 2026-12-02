@@ -351,6 +351,9 @@ def review_letter_pack(letter: LetterAi, ctx: LetterContext) -> str:
     head = {"company_quote": letter.hook.quote if letter.hook else None, "vacancy_summary": v.summary,
             "title": v.title, "must_have": v.must_have, "nice_to_have": v.nice_to_have,
             "responsibilities": v.responsibilities}
+    reloc = ctx.profile.relocation if ctx.profile else None
+    if letter.relocation.mentioned and reloc:  # the candidate's own words: the letter may state them
+        head["candidate_relocation"] = {"based_in": reloc.base, "statement": reloc.text}
     return ("# Letter paragraphs to review\n\n```json\n" + json.dumps(items, ensure_ascii=False, indent=1)
             + "\n```\n\n# What the vacancy says about the company and the role\n\n```json\n"
             + json.dumps(head, ensure_ascii=False, indent=1) + "\n```\n")

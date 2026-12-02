@@ -478,6 +478,16 @@ def test_company_quotes_must_be_verbatim():
     assert "We are the leading platform" in review_letter_pack(letter, ctx())
 
 
+def test_reviewer_sees_relocation_only_when_the_letter_mentions_it():
+    from cvtailor.letter import review_letter_pack
+    letter = clean_letter(LetterAi.model_validate(letter_dict()))
+    assert "candidate_relocation" not in review_letter_pack(letter, ctx())
+    moved = clean_letter(LetterAi.model_validate(letter_dict(relocation={"mentioned": True, "reason": "onsite"})))
+    pack = review_letter_pack(moved, ctx())
+    assert '"based_in": "Berlin"' in pack and '"statement": "open to relocation"' in pack
+    assert "candidate_relocation" not in review_letter_pack(moved, ctx(profile=Profile()))
+
+
 def test_run_and_letter_take_why(env, monkeypatch, capsys):
     import cvtailor.cli as cli
     LetterDocs(env.client)
