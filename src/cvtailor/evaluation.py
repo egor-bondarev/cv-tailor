@@ -321,6 +321,8 @@ def prepare(case: Case, step: str, run_dir: Path) -> RunState:
                      step=step, folder_id=FOLDER_ID, copy_id=COPY_ID, copy_name="eval copy")
     if step != "route":
         state.resume_id = state.forced_resume = case.resume_id
+        cfg = next(c for c in resumes_of(case) if c.id == case.resume_id)
+        (run_dir / "resume_cfg.json").write_text(cfg.model_dump_json(indent=1))  # for the eval judge
     state.save()
     return state
 
@@ -563,6 +565,9 @@ def aggregate(rows: list[dict]) -> dict[tuple[str, str], dict]:
             agg[m] = _mean([r.get(m) for r in rs])
             if m in ("partial", "unsupported", "gap_recall", "gap_precision", "flagged"):
                 agg[m + "_sd"] = _spread([r.get(m) for r in rs])
+        if step == "tailor" and any(r.get("judge") for r in rs):  # after `cvtailor eval judge`
+            for m in ("judge_ops", "judge_harmful", "judge_plan"):
+                agg[m] = _mean([r.get(m) for r in rs])
         if step in ("tailor", "letter"):  # reviewer verdicts are averaged over reviewed runs only
             agg["unreviewed"] = sum(r.get("reviewed") is False for r in rs)
         far = [r for r in rs if r.get("class") == "far"]

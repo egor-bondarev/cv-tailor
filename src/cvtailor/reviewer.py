@@ -14,6 +14,8 @@ import time
 from dataclasses import dataclass
 from typing import Callable
 
+from pydantic import BaseModel
+
 from cvtailor.checks import parse_json_text
 from cvtailor.config import Config
 from cvtailor.executors import MODEL_FLAGS, PRESETS, Output, build_command, error_tail, invocation, parse_output
@@ -66,20 +68,30 @@ def run_review(
 ) -> tuple[Review | None, str]:
     """Never raises. Runs in an empty temp dir so the reviewer cannot read repository files. A failed call (timeout,
     error exit, unreadable answer) is retried once after `RETRY_PAUSE_S`; a missing command is not."""
+    review, status = run_json(spec, prompt, pack, Review, timeout_s, run)
+    if review is None:
+        return None, status
+    wanted = set(op_ids)
+    return review.model_copy(update={"verdicts": [v for v in review.verdicts if v.op in wanted]}), status
+
+
+def run_json(spec: ReviewerSpec | list[str] | None, prompt: str, pack: str, model: type[BaseModel], timeout_s: int,
+             run: Callable = subprocess.run) -> tuple[BaseModel | None, str]:
+    """One JSON answer of a second-model tool (the reviewer, the eval judge), with one retry. Never raises."""
     if not spec:
         return None, "none: not configured"
     if isinstance(spec, list):
         spec = ReviewerSpec(spec[0], spec)
-    review, status = _review_once(spec, prompt, pack, op_ids, timeout_s, run)
-    if review is None and not status.startswith("none: cannot start"):
+    obj, status = _once(spec, prompt, pack, model, timeout_s, run)
+    if obj is None and not status.startswith("none: cannot start"):
         _sleep(RETRY_PAUSE_S)
-        review, status = _review_once(spec, prompt, pack, op_ids, timeout_s, run)
+        obj, status = _once(spec, prompt, pack, model, timeout_s, run)
         status += " (after a retry)"
-    return review, status
+    return obj, status
 
 
-def _review_once(spec: ReviewerSpec, prompt: str, pack: str, op_ids: list[int], timeout_s: int,
-                 run: Callable) -> tuple[Review | None, str]:
+def _once(spec: ReviewerSpec, prompt: str, pack: str, model: type[BaseModel], timeout_s: int,
+          run: Callable) -> tuple[BaseModel | None, str]:
     command, stdin = invocation(spec.command, prompt + "\n\n" + pack)
     try:
         with tempfile.TemporaryDirectory(prefix="cvtailor-review-") as cwd:
@@ -94,8 +106,7 @@ def _review_once(spec: ReviewerSpec, prompt: str, pack: str, op_ids: list[int], 
     out = parse_output(spec.output, proc.stdout or "")
     if out.error:
         return None, f"none: {command[0]}: {out.error[:120]}"
-    review, errors = parse_json_text(out.text, Review)
-    if review is None:
+    obj, errors = parse_json_text(out.text, model)
+    if obj is None:
         return None, f"none: unreadable answer ({errors[0].detail})"
-    wanted = set(op_ids)
-    return review.model_copy(update={"verdicts": [v for v in review.verdicts if v.op in wanted]}), spec.name
+    return obj, spec.name

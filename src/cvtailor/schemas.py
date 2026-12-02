@@ -97,6 +97,24 @@ class Review(_Strict):
     verdicts: list[Verdict]
 
 
+JudgeIssue = Literal["none", "off_target", "keyword_stuffing", "lost_specifics", "vague", "no_change", "worse_wording"]
+
+
+class JudgedOp(_Strict):
+    """The eval judge's view of one edit: does it make the resume a better answer to this vacancy (v2 V8)."""
+    op: int
+    score: int = Field(ge=0, le=3)  # 0 harms, 1 changes nothing that matters, 2 helps, 3 clearly helps
+    issue: JudgeIssue = "none"
+    comment: str = ""
+
+
+class Judgment(_Strict):
+    ops: list[JudgedOp]
+    plan_score: int = Field(ge=1, le=5)
+    missed: list[str] = []  # must-haves the resume could have answered better with these edits
+    comment: str = ""
+
+
 class LetterHook(_Strict):
     quote: str
     type: HookType
