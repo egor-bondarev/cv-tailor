@@ -80,7 +80,7 @@ def _http_error(status, body):
 def test_disabled_api_gets_the_enable_link():
     exc = _http_error(403, {"error": {"status": "PERMISSION_DENIED", "message": "docs.googleapis.com SERVICE_DISABLED",
                                       "details": [{"metadata": {"consumer": "projects/123"}}]}})
-    message, fix = steps._google_error(exc)
+    message, fix = steps.google_error(exc)
     assert "docs.googleapis.com" in message
     assert "https://console.cloud.google.com/apis/library/docs.googleapis.com?project=123" in fix
 
@@ -153,7 +153,11 @@ def test_setup_actions():
 def test_unfilled_resume_doc_id(repo):
     (repo / "resumes.yaml").write_text(yaml.safe_dump([{"id": "cv", "label": "SDET", "doc_id": "<google-doc-id>"}]))
     r = _by_step(steps.run_checks(repo, offline=True, which=_which))
-    assert r["resumes"].status == "fail" and "doc_id not filled in for cv" in r["resumes"].message
+    assert r["resumes"].status == "fail" and r["resumes"].question == steps.RESUME_QUESTION  # only the example's
+    (repo / "resumes.yaml").write_text(yaml.safe_dump([{"id": "cv", "label": "SDET", "doc_id": "doc-1"},
+                                                       {"id": "lead", "label": "Lead", "doc_id": "<google-doc-id>"}]))
+    r = _by_step(steps.run_checks(repo, offline=True, which=_which))
+    assert r["resumes"].status == "fail" and "doc_id not filled in for lead" in r["resumes"].message
 
 
 def test_setup_command_walks_a_fresh_repo(tmp_path, monkeypatch, capsys):
