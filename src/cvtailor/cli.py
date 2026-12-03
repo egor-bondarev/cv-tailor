@@ -868,17 +868,125 @@ def cmd_eval_calibrate_judge(repo: Path, results: str, judge: str, judge_model: 
     return 0
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="cvtailor")
+class _Help(argparse.HelpFormatter):
+    """Wraps a one-paragraph description; keeps text with line breaks (the examples) as written."""
+
+    def _fill_text(self, text, width, indent):
+        return text if "\n" in text else super()._fill_text(text, width, indent)
+
+
+# Help of arguments that many commands share and define without one.
+ARG_HELP = {"repo": "repository root (default: the current directory)",
+            "run": "run folder under runs/ (default: the current run)",
+            "answer": "answer to the pending question: an option number or text",
+            "from_step": "rerun from this step"}
+
+# Order of `cvtailor --help`: setup first, then the work, then manual mode and the eval tools.
+COMMAND_ORDER = ("doctor", "setup", "login", "resumes", "facts", "profile", "run", "final", "letter", "revise",
+                 "init", "next", "eval")
+# (description, examples) of the commands whose parsers do not set them inline.
+HELP_DOCS = {
+    "login": ("Sign in to Google in the browser and save token.json (Docs and Drive access). Needs "
+              "credentials.json. An app in Testing mode signs you out after 7 days: run it again then.",
+              ["cvtailor login"]),
+    "resumes": ("Base resumes in resumes.yaml: add one from its Google Docs link, check the layout of all.", []),
+    "facts": ("The fact base (facts.json): draft it with the model, review it, verify, reject or edit facts, check "
+              "it against the resumes.", []),
+    "facts check": ("Validate facts.json: the schema, role and skill references, numbers in claims against the "
+                    "metrics, unresolved conflict notes. Unless --offline, also that every used_in quote is in the "
+                    "live resume and every number in a covered resume block is backed by a fact. Exit code 1 on "
+                    "any problem.", ["cvtailor facts check", "cvtailor facts check --offline"]),
+    "facts stats": (None, ["cvtailor facts stats"]),
+    "profile": ("Your profile for cover letters (profile.yaml): create it, check it, change the motivation list. "
+                "You write the contacts yourself.", []),
+    "profile init": (None, ["cvtailor profile init"]),
+    "profile check": (None, ["cvtailor profile check"]),
+    "profile motivation": ("The motivation list: what you look for in work, one concrete item each.", []),
+    "profile motivation remove": (None, ["cvtailor profile motivation remove product-vision"]),
+    "run": ("Tailor a resume to a vacancy: run the pipeline, calling the model set in config.yaml (ai.executor) "
+            "for every AI step, until it needs you. Start a run with --company (vacancy text on stdin) or --url; "
+            "without them it continues the current run. It stops on a question (answer with --answer), a "
+            "message, a Google sign-in, or the end with the run summary. Calls Google and the model; one call can "
+            "take several minutes. Writes the run folder under runs/.",
+            ["pbpaste | cvtailor run --company Acme", "cvtailor run --url https://jobs.example.com/123 --why 'I use "
+             "their product every day'", "cvtailor run --answer 2", "cvtailor run --json"]),
+    "final": ("After you accepted or rejected every suggestion in the resume copy and the letter in Google Docs: "
+              "check the copy (no suggestions left, numbers backed by facts, no role split across pages) and, when "
+              "it is clean, export the resume and the letter to PDF in the company folder. Exit code 0: clean; 1: "
+              "something to fix, printed.", ["cvtailor final", "cvtailor final --fix-layout"]),
+    "init": ("Manual mode, for when no scripted model call works: start a run without calling the model. The "
+             "vacancy text comes on stdin, or from the page with --url. Prints the run folder; `next` drives it.",
+             ["pbpaste | cvtailor init --company Acme", "cvtailor init --url https://jobs.example.com/123"]),
+    "next": ("Manual mode: advance the current run by its deterministic steps until it needs something, and print "
+             "that as one JSON action: ai (write the step's output file from its prompt and input files), "
+             "ask_user, say, auth or done. --answer answers a pending question; --from reruns from a step "
+             "(extract, route, copy, analyze, tailor, review, apply, comment, letter, report, or revise). Calls "
+             "Google. Exit code 1 when the run cannot be loaded.",
+             ["cvtailor next", "cvtailor next --answer 1", "cvtailor next --from tailor"]),
+    "eval": ("Eval set: freeze runs into cases, run steps with other models, compare results, judge the tailor "
+             "plans with a second model.", []),
+    "eval report": ("Print the summary of an `eval run` results folder; with --baseline, the difference to an "
+                    "earlier one. Reads files only.",
+                    ["cvtailor eval report eval/results/2026-12-01",
+                     "cvtailor eval report eval/results/2026-12-01 --baseline eval/results/2026-11-30"]),
+    "eval judge": ("Grade every tailor plan of an eval results folder with a second model (Codex by default): a "
+                   "0-3 score and an issue per edit, a 1-5 score per plan. Writes judge.json per run, adds judge_* "
+                   "columns to results.jsonl and summary.md, prints the token use. One judge call per plan.",
+                   ["cvtailor eval judge eval/results/2026-12-01",
+                    "cvtailor eval judge eval/results/2026-12-01 --judge claude --jobs 2"]),
+    "eval calibrate-judge": ("Check the judge on spoiled copies of the plans: one edit per plan is made vague, "
+                             "loses its specifics, stuffs keywords, goes off target or changes nothing, and the "
+                             "judge should score it 1 or less without scoring original edits 0. Writes "
+                             "judge-calibration.jsonl, judge-calibration-calls.jsonl and judge-calibration.md. Two "
+                             "judge calls per plan; --all-spoils spoils every way that fits.",
+                             ["cvtailor eval calibrate-judge eval/results/2026-12-01",
+                              "cvtailor eval calibrate-judge eval/results/2026-12-01 --all-spoils"]),
+}
+
+
+def walk_parsers(parser: argparse.ArgumentParser, path: tuple[str, ...] = ()):
+    """(command path, parser) for every command and subcommand, depth first."""
+    for action in parser._actions:
+        if isinstance(action, argparse._SubParsersAction):
+            for name, sp in action.choices.items():
+                yield path + (name,), sp
+                yield from walk_parsers(sp, path + (name,))
+
+
+def _apply_help_docs(parser: argparse.ArgumentParser) -> None:
+    for path, sp in walk_parsers(parser):
+        sp.formatter_class = _Help
+        for action in sp._actions:
+            if action.help is None and action.dest in ARG_HELP:
+                action.help = ARG_HELP[action.dest]
+        description, examples = HELP_DOCS.get(" ".join(path), (None, None))
+        if description:
+            sp.description = description
+        if examples:
+            sp.epilog = "examples:\n" + "\n".join(f"  {e}" for e in examples)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """The whole command line; `parser.groups` maps each top-level command to its parser."""
+    parser = argparse.ArgumentParser(
+        prog="cvtailor", formatter_class=_Help,
+        description="Tailor a Google Docs resume to a job posting with verified facts only, and write a cover "
+                    "letter for it.",
+        epilog="setup:   doctor, setup, login, resumes, facts, profile\n"
+               "work:    run, final, letter, revise\n"
+               "manual:  init, next (you write the AI steps yourself)\n"
+               "quality: eval\n\n"
+               "Start with `cvtailor setup`. `cvtailor <command> --help` describes each command; docs/cli.md has "
+               "them all.")
     parser.add_argument("--version", action="version", version=f"cvtailor {version('cvtailor')}")
-    sub = parser.add_subparsers(dest="group")
+    sub = parser.add_subparsers(dest="group", metavar="<command>")
     doc = sub.add_parser(
         "doctor", help="check the setup: model command, Google sign-in and access, resumes, facts, profile",
         description="Check every setup step and print ok / warn / fail with one line of what to do. "
                     "Exit code 0: no fail; 1: at least one fail. Reads the local files and, unless --offline, "
                     "Google (opens the output folder and every resume). Never opens a browser.",
         epilog="examples:\n  cvtailor doctor\n  cvtailor doctor --offline\n  cvtailor doctor --json",
-        formatter_class=argparse.RawDescriptionHelpFormatter)
+        formatter_class=_Help)
     doc.add_argument("--offline", action="store_true", help="skip the checks that call Google")
     doc.add_argument("--json", dest="as_json", action="store_true",
                      help="print a JSON list of {step, status, message, fix}")
@@ -891,7 +999,7 @@ def main(argv: list[str] | None = None) -> int:
                     "done (setup complete; lists warnings). After a run or user_action, call setup again. "
                     "Calls Google. Exit code 0.",
         epilog="examples:\n  cvtailor setup\n  cvtailor setup --json\n  cvtailor setup --step token",
-        formatter_class=argparse.RawDescriptionHelpFormatter)
+        formatter_class=_Help)
     stp.add_argument("--step", help="show this step even when it passes: python, config, model, credentials, "
                                     "token, folder, resumes, facts, profile, gitignore")
     stp.add_argument("--json", dest="as_json", action="store_true",
@@ -906,7 +1014,7 @@ def main(argv: list[str] | None = None) -> int:
                     "as config.yaml.bak-<time>. Exit code 0: written; 1: bad link or the folder fails the check.",
         epilog="examples:\n  cvtailor setup folder https://drive.google.com/drive/folders/1AbC...\n"
                "  cvtailor setup folder 1AbC...",
-        formatter_class=argparse.RawDescriptionHelpFormatter)
+        formatter_class=_Help)
     stp_folder.add_argument("link", help="the folder's Drive link, or its id")
     stp_folder.add_argument("--repo", default=".")
     stp_git = stp_sub.add_parser(
@@ -916,7 +1024,7 @@ def main(argv: list[str] | None = None) -> int:
                     ".gitignore. Tracked files are only reported, with the git command that untracks them. Exit "
                     "code 0: all private files are ignored and untracked.",
         epilog="examples:\n  cvtailor setup gitignore\n  cvtailor setup gitignore --fix",
-        formatter_class=argparse.RawDescriptionHelpFormatter)
+        formatter_class=_Help)
     stp_git.add_argument("--fix", action="store_true", help="append the missing lines to .gitignore")
     stp_git.add_argument("--repo", default=".")
     res = sub.add_parser("resumes", help="base resumes: add one from its link, check the layout")
@@ -930,7 +1038,7 @@ def main(argv: list[str] | None = None) -> int:
                     "(bad link, no access, a layout problem, a taken id).",
         epilog="examples:\n  cvtailor resumes add https://docs.google.com/document/d/1AbC.../edit\n"
                "  cvtailor resumes add 1AbC... --label 'QA Lead' --focus 'QA lead for a product team'",
-        formatter_class=argparse.RawDescriptionHelpFormatter)
+        formatter_class=_Help)
     res_add.add_argument("link", help="the document's Google Docs link, or its id")
     res_add.add_argument("--label", help="short name, used in the copy name (default: from the Subtitle)")
     res_add.add_argument("--id", dest="resume_id", help="id in resumes.yaml (default: the label as a slug)")
@@ -942,7 +1050,7 @@ def main(argv: list[str] | None = None) -> int:
         description="Read every resume in resumes.yaml (or one) and print what keeps it from being edited, in "
                     "Google Docs terms. Calls Google. Exit code 1 when a resume cannot be used.",
         epilog="examples:\n  cvtailor resumes check\n  cvtailor resumes check --id senior-sdet",
-        formatter_class=argparse.RawDescriptionHelpFormatter)
+        formatter_class=_Help)
     res_chk.add_argument("--id", dest="resume_id", help="check only this resume")
     res_chk.add_argument("--repo", default=".")
     prof = sub.add_parser("profile", help="your profile for cover letters: create, check, motivation")
@@ -965,15 +1073,15 @@ def main(argv: list[str] | None = None) -> int:
                     "motivation list (comments inside it are not kept); backs up the old file.",
         epilog="examples:\n  cvtailor profile motivation add --text 'Build test infrastructure other engineers rely "
                "on.'\n  cvtailor profile motivation add --id product-vision --text 'A company that knows what it "
-               "builds and why.'", formatter_class=argparse.RawDescriptionHelpFormatter)
+               "builds and why.'", formatter_class=_Help)
     p_add.add_argument("--text", required=True, help="one concrete item, one sentence")
     p_add.add_argument("--id", help="lowercase id with hyphens (default: from the first words of the text)")
     p_rm = p_mot_sub.add_parser("remove", help="remove one motivation item",
                                 description="Remove a motivation item by id; backs up the old file.")
-    p_rm.add_argument("id")
+    p_rm.add_argument("id", help="the motivation item's id (profile check lists them)")
     for sp in (p_init, p_check, p_add, p_rm):
         sp.add_argument("--repo", default=".")
-    facts = sub.add_parser("facts", help="fact base commands")
+    facts = sub.add_parser("facts", help="the fact base: build, review, verify, check")
     facts_sub = facts.add_subparsers(dest="command")
     check = facts_sub.add_parser("check", help="validate facts.json and its quotes against the resumes")
     check.add_argument("--offline", action="store_true", help="skip reading resumes from Google")
@@ -985,7 +1093,7 @@ def main(argv: list[str] | None = None) -> int:
         description="Print facts grouped by role: id, [ok] verified or [--] not, type, claim, then the resumes that "
                     "already say it, metrics and notes. Reads facts.json only.",
         epilog="examples:\n  cvtailor facts review --unverified\n  cvtailor facts review --role acme-senior-sdet",
-        formatter_class=argparse.RawDescriptionHelpFormatter)
+        formatter_class=_Help)
     f_rev.add_argument("--role", help="only this role id")
     f_rev.add_argument("--unverified", action="store_true", help="only facts not verified yet")
     f_ver = facts_sub.add_parser(
@@ -993,22 +1101,22 @@ def main(argv: list[str] | None = None) -> int:
         description="Mark facts verified; only verified facts are used for edits. Writes facts.json; the first change "
                     "of a day saves the old file as facts.json.bak-<date>.",
         epilog="examples:\n  cvtailor facts verify f-001 f-002 f-007\n  cvtailor facts verify f-003 --undo",
-        formatter_class=argparse.RawDescriptionHelpFormatter)
-    f_ver.add_argument("ids", nargs="+", metavar="ID")
+        formatter_class=_Help)
+    f_ver.add_argument("ids", nargs="+", metavar="ID", help="fact ids, e.g. f-001")
     f_ver.add_argument("--undo", action="store_true", help="mark them not verified instead")
     f_rej = facts_sub.add_parser(
         "reject", help="delete wrong facts",
         description="Delete facts and their evidence links; a skill whose only evidence goes is removed too. Writes "
                     "facts.json (backup as for verify).",
-        epilog="examples:\n  cvtailor facts reject f-012 f-013", formatter_class=argparse.RawDescriptionHelpFormatter)
-    f_rej.add_argument("ids", nargs="+", metavar="ID")
+        epilog="examples:\n  cvtailor facts reject f-012 f-013", formatter_class=_Help)
+    f_rej.add_argument("ids", nargs="+", metavar="ID", help="fact ids, e.g. f-012")
     f_edit = facts_sub.add_parser(
         "edit", help="change the wording of a fact",
         description="Replace a fact's claim. Refused when the new claim has a number the fact's metrics do not "
                     "hold. Writes facts.json (backup as for verify).",
         epilog="examples:\n  cvtailor facts edit f-004 --claim 'Mentored four QA engineers.' --verify",
-        formatter_class=argparse.RawDescriptionHelpFormatter)
-    f_edit.add_argument("id", metavar="ID")
+        formatter_class=_Help)
+    f_edit.add_argument("id", metavar="ID", help="the fact id, e.g. f-004")
     f_edit.add_argument("--claim", required=True, help="the new wording")
     f_edit.add_argument("--verify", action="store_true", help="also mark it verified")
     f_build = facts_sub.add_parser(
@@ -1021,7 +1129,7 @@ def main(argv: list[str] | None = None) -> int:
                     "backed up. Takes several minutes and calls the model once (twice on a failure).",
         epilog="examples:\n  cvtailor facts build\n  cvtailor facts build --extra ~/master-cv.pdf\n"
                "  cvtailor facts build --out /tmp/facts-draft.json",
-        formatter_class=argparse.RawDescriptionHelpFormatter)
+        formatter_class=_Help)
     f_build.add_argument("--extra", help="a master CV or LinkedIn export: .txt, .md or .pdf")
     f_build.add_argument("--out", help="write here instead of facts_path from config.yaml")
     f_build.add_argument("--force", action="store_true", help="replace a facts file that has verified facts")
@@ -1061,7 +1169,7 @@ def main(argv: list[str] | None = None) -> int:
                      help="do not export the resume and the cover letter to PDF after a clean check")
     let = sub.add_parser(
         "letter", help="write the cover letter of a run again: with requested changes, shorter, or within a limit",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
+        formatter_class=_Help,
         description=(
             "Rewrite the cover letter of a run (default: the current run) and update its Google Doc.\n"
             "The letter is first written by `cvtailor run` right after the resume edits; use this command\n"
@@ -1094,7 +1202,7 @@ def main(argv: list[str] | None = None) -> int:
     let.add_argument("--repo", default=".")
     rev = sub.add_parser(
         "revise", help="re-edit the tailored resume copy of a run from the candidate's requests",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
+        formatter_class=_Help,
         description=(
             "Plan and apply a new round of suggestions on the same resume copy (default: the current run).\n"
             "Accept or reject every suggestion in Google Docs first: the round starts from the copy's current\n"
@@ -1120,7 +1228,7 @@ def main(argv: list[str] | None = None) -> int:
     ev_sub = ev.add_subparsers(dest="command")
     ev_add = ev_sub.add_parser(
         "add", help="freeze finished runs into eval cases",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
+        formatter_class=_Help,
         description=(
             "Copy a finished run into an eval case: the vacancy, the resume copy as the run read it, the resume\n"
             "summaries for routing, and the run's extract and analyze outputs (reference inputs for later steps).\n"
@@ -1143,7 +1251,7 @@ def main(argv: list[str] | None = None) -> int:
     ev_add.add_argument("--repo", default=".")
     ev_run = ev_sub.add_parser(
         "run", help="run steps of the eval cases with chosen models and summarize",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
+        formatter_class=_Help,
         description=(
             "Run each chosen step on every case, once per model and repeat, on the frozen inputs: a step never\n"
             "sees another step's new output. Uses the scripted model calls and the second reviewer of\n"
@@ -1193,6 +1301,15 @@ def main(argv: list[str] | None = None) -> int:
     lgn = sub.add_parser("login", help="sign in to Google (opens a browser)")
     lgn.add_argument("--repo", default=".")
 
+    parser.groups = sub.choices
+    # shortcut: _choices_actions is argparse's private list behind the help listing; stable since 3.2
+    sub._choices_actions.sort(key=lambda a: COMMAND_ORDER.index(a.dest) if a.dest in COMMAND_ORDER else 99)
+    _apply_help_docs(parser)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     if args.group == "setup" and args.setup_command == "gitignore":
         return cmd_setup_gitignore(Path(args.repo), args.fix)
@@ -1202,7 +1319,7 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_setup(Path(args.repo), args.step, args.as_json)
     if args.group == "profile":
         if not args.command:
-            prof.print_help()
+            parser.groups["profile"].print_help()
             return 2
         return cmd_profile(Path(args.repo), args)
     if args.group == "resumes":
@@ -1210,7 +1327,7 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_resumes_add(Path(args.repo), args.link, args.label, args.resume_id, args.focus)
         if args.command == "check":
             return cmd_resumes_check(Path(args.repo), args.resume_id)
-        res.print_help()
+        parser.groups["resumes"].print_help()
         return 2
     if args.group == "doctor":
         return cmd_doctor(Path(args.repo), args.offline, args.as_json)
@@ -1263,7 +1380,7 @@ def main(argv: list[str] | None = None) -> int:
                                       args.timeout)
             return cmd_eval_calibrate_judge(Path(args.repo), args.results, args.judge, args.judge_model, args.jobs,
                                             args.timeout, args.all_spoils)
-        ev.print_help()
+        parser.groups["eval"].print_help()
         return 2
     if args.group == "login":
         login(Path(args.repo))
