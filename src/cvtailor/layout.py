@@ -83,14 +83,20 @@ def units(doc: dict) -> list[Unit]:
 
 def paragraph_pages(doc: dict, pages: list[str]) -> dict[int, tuple[int, int]]:
     """Paragraph start index -> (first page, last page), 0-based; paragraphs not found in the PDF are left out."""
-    stream, bounds = "", []
-    for text in pages:
-        stream += _norm(text)
-        bounds.append(len(stream))
+    bounds, spans = _spans(doc, pages)
 
     def page_of(pos: int) -> int:
         return next(i for i, end in enumerate(bounds) if pos < end)
 
+    return {start: (page_of(a), page_of(b)) for start, (a, b) in spans.items()}
+
+
+def _spans(doc: dict, pages: list[str]) -> tuple[list[int], dict[int, tuple[int, int]]]:
+    """Where pages end in the normalized PDF text, and paragraph start index -> (first, last) position in it."""
+    stream, bounds = "", []
+    for text in pages:
+        stream += _norm(text)
+        bounds.append(len(stream))
     out: dict[int, tuple[int, int]] = {}
     cursor = 0
     for p in paragraphs(load_doc(doc)):
@@ -108,9 +114,12 @@ def paragraph_pages(doc: dict, pages: list[str]) -> dict[int, tuple[int, int]]:
             if end < 0:
                 continue
             end += len(tail) - 1
-        out[p.start] = (page_of(start), page_of(end))
+        out[p.start] = (start, end)
         cursor = end + 1
-    return out
+    return bounds, out
+
+
+MIN_STARTS_AT = 2 / 3  # a role that starts higher on its page is not moved: over a third of the page would stay empty
 
 
 @dataclass
@@ -119,9 +128,20 @@ class Split:
     first_page: int
     last_page: int
     starts_page: bool  # the role already starts a page: it is longer than one page and cannot be fixed
+    starts_at: float = 1.0  # where the role starts on its first page: 0 the top, 1 the bottom
+
+    def fixable(self) -> str:
+        """Why moving the role to the next page would not help ("" when it would)."""
+        if self.starts_page:
+            return "it already starts a page and is longer than one page"
+        if self.starts_at < MIN_STARTS_AT:
+            return (f"it starts {self.starts_at:.0%} down page {self.first_page + 1}, so moving it would leave the rest "
+                    "of that page empty; it stays, shorten the role if the split matters")
+        return ""
 
 
 def find_split(doc: dict, pages: list[str]) -> Split | None:
+    bounds, spans = _spans(doc, pages)
     where = paragraph_pages(doc, pages)
     order = [p.start for p in paragraphs(load_doc(doc)) if p.start in where]
     for u in units(doc):
@@ -136,7 +156,9 @@ def find_split(doc: dict, pages: list[str]) -> Split | None:
         starts_page = u.paras[0].raw.get("paragraphStyle", {}).get("pageBreakBefore") is True or (
             i > 0 and where[order[i - 1]][1] < first
         )
-        return Split(u, first, last, starts_page)
+        top = bounds[first - 1] if first else 0
+        starts_at = (spans[head][0] - top) / max(bounds[first] - top, 1)
+        return Split(u, first, last, starts_page, starts_at)
     return None
 
 
@@ -188,7 +210,8 @@ class LayoutResult:
         if self.fixed:
             parts.append("Layout fixed: " + "; ".join(self.fixed) + ".")
         if self.problem:
-            parts.append(f"Layout: {self.problem}.")
+            where = f"{self.split} is split across pages {self.pages}: " if self.split else ""
+            parts.append(f"Layout: {where}{self.problem}.")
         elif self.split:
             hint = "" if fix else "; run `cvtailor final --fix-layout` to move it to the next page"
             parts.append(f"Layout: {self.split} is split across pages {self.pages}{hint}.")
@@ -206,10 +229,8 @@ def check_layout(client: LayoutClient, doc_id: str, fix: bool, max_rounds: int =
         if split is None:
             return res
         res.split, res.pages = split.unit.label, f"{split.first_page + 1}-{split.last_page + 1}"
-        if not fix:
-            return res
-        if split.starts_page:
-            res.problem = f"{split.unit.label} already starts a page and is longer than one page"
+        res.problem = split.fixable()
+        if not fix or res.problem:
             return res
         requests, notes = fix_requests(doc, split.unit)
         body = {"requests": requests}
