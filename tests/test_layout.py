@@ -155,3 +155,25 @@ def test_page_break_style_is_not_compared():
     b = paragraphs(resume(globex_break=False))
     globex = [i for i, p in enumerate(a) if p.body_text == "Globex | Berlin"][0]
     assert snapshot(a[globex]) == snapshot(b[globex])
+
+
+TOP_SPLIT = ["Summary text. EXPERIENCE Acme | Remote Payments platform. Senior SDET | 2023 - now ● Built the API test "
+             "framework.",
+             "● Cut the regression run time. QA Engineer | 2020 - 2023 Automated the release checks. Wrote the load "
+             "tests. Globex | Berlin QA | 2018 - 2020 Tested the mobile app. EDUCATION BSc Computer Science"]
+
+
+def test_split_low_on_the_page_is_fixable():
+    split = find_split(resume(), SPLIT)
+    assert split.starts_at > 2 / 3 and split.fixable() == ""
+
+
+def test_role_high_on_the_page_is_not_moved(monkeypatch):
+    split = find_split(resume(), TOP_SPLIT)
+    assert split.first_page == 0 and split.starts_at < 2 / 3 and "down page 1" in split.fixable()
+    monkeypatch.setattr(layout, "pdf_pages", lambda pages: pages)
+    for fix in (True, False):  # no move, and no `--fix-layout` hint that would not help
+        client = FakeClient([TOP_SPLIT])
+        res = check_layout(client, "doc-1", fix=fix)
+        assert client.bodies == [] and res.problem
+        assert res.text(fix).startswith("Layout: Senior SDET (Acme) is split across pages 1-2: it starts ")

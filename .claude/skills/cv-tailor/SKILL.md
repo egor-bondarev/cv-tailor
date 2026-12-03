@@ -71,7 +71,7 @@ Then wait. The user reviews the suggestions and reads the letter.
 
   Ask whether any accepted edit is not backed by facts; if they name one, note it for the project owner.
 
-If the text says a role is split across pages, the PDFs were not exported. Ask the user whether to move that role to the next page.
+If the text suggests `--fix-layout`, a role is split across pages and the PDFs were not exported. Ask the user whether to move that role to the next page. (A split that moving would not fix, such as a role that starts high on its page, is only reported: the PDFs are exported as they are.)
 - On their yes, run `"$CVT" final --fix-layout`. It edits the copy directly (page breaks only, no text), reports what it moved, and exports the PDFs.
 - If they want to keep the layout, run `"$CVT" final --keep-layout`.
 
