@@ -161,7 +161,7 @@ def google_error(exc: Exception) -> tuple[str, str]:
         except (ValueError, KeyError, TypeError):
             pass
         link = f"https://console.cloud.google.com/apis/library/{api}" + (f"?project={project}" if project else "")
-        return f"{api} is not enabled in the Google Cloud project", f"enable it: {link}, then run doctor again"
+        return f"{api} is not enabled in the Google Cloud project", f"enable it: {link} (it takes a minute to apply)"
     status = getattr(getattr(exc, "resp", None), "status", None)
     if status in (403, 404):
         return f"no access (HTTP {status})", "share it with the account you signed in with, or fix the id"
@@ -216,21 +216,24 @@ def _resumes(ctx: Ctx) -> Result:
         return Result("resumes", "ok", f"{len(ctx.resume_cfgs)} in resumes.yaml (not opened: offline)")
     if ctx.client is None:
         return Result("resumes", "skip", "needs a working token")
-    problems, warnings = [], []
+    problems, warnings, fixes = [], [], []
     for r in ctx.resume_cfgs:
         try:
             layout = check_layout(ctx.client.get_doc(r.doc_id), r.editable_companies)
         except (HttpError, OSError) as exc:
-            problems.append(f"{r.id}: {google_error(exc)[0]}")
+            message, fix = google_error(exc)
+            problems.append(f"{r.id}: {message}")
+            fixes.append(fix)
             continue
+        if layout.problems:
+            fixes.append("fix the layout in Google Docs")
         problems += [f"{r.id}: {p}" for p in layout.problems]
         warnings += [f"{r.id}: {w}" for w in layout.warnings]
         if layout.parsed:
             ctx.resumes[r.id] = layout.parsed
     if problems:
         return Result("resumes", "fail", "; ".join(problems),
-                      "fix it in Google Docs or share the document with your account, then cvtailor resumes check",
-                      "cvtailor resumes check")
+                      "; ".join(dict.fromkeys(fixes)) + ", then cvtailor resumes check", "cvtailor resumes check")
     if warnings:
         return Result("resumes", "warn", "; ".join(warnings), "fix it in Google Docs, then cvtailor resumes check")
     return Result("resumes", "ok", f"{len(ctx.resume_cfgs)} resumes open and parse")
@@ -249,7 +252,9 @@ def _facts(ctx: Ctx) -> Result:
     except FactsError as exc:
         return Result("facts", "fail", str(exc), "fix the file, then cvtailor facts check",
                       "cvtailor facts check")
-    report = check_facts(facts, ctx.resumes or None)
+    # a resume that did not open is the resumes step's problem: its quotes are not "unknown resume" here
+    unread = bool(ctx.resume_cfgs) and len(ctx.resumes) < len(ctx.resume_cfgs)
+    report = check_facts(facts, ctx.resumes or None, partial=unread)
     s = report.stats
     summary = f"{s['facts']} facts, {s['verified']} verified"
     if report.problems:
@@ -395,7 +400,7 @@ def set_output_folder(repo: Path, folder_id: str) -> str:
 
 
 # Steps the user settles even when a command exists: `login` waits for the user to sign in.
-USER_STEPS = {"token", "facts"}  # facts: the user decides which facts are true
+USER_STEPS = {"token", "resumes", "facts"}  # resumes: only the user can share a doc or fix it; facts: the user decides which are true
 FIRST_RUN = ("Setup is complete. Paste a vacancy or a link to it into the cv-tailor skill, or run "
              "`cvtailor run --url <vacancy link>`.")
 
