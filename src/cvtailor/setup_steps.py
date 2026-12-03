@@ -7,11 +7,13 @@ what to do. A check never prints a secret: credentials.json and token.json are r
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import socket
 import subprocess
 import sys
 from dataclasses import asdict, dataclass, field
+from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
@@ -36,6 +38,7 @@ class Result:
     message: str
     fix: str = ""  # what to do, for a person
     command: str = ""  # the shell command that fixes or diagnoses it, when there is one
+    question: str = ""  # asked first when the command needs the user's answer, put in place of {answer}
 
 
 @dataclass
@@ -57,19 +60,23 @@ def _python(ctx: Ctx) -> Result:
     return Result("python", "ok", f"Python {v.major}.{v.minor}.{v.micro}")
 
 
+FOLDER_QUESTION = ("Which Google Drive folder should the tailored copies go to? Paste its link "
+                   "(open the folder in Drive and copy the address).")
+
+
 def _config(ctx: Ctx) -> Result:
+    ask = dict(command="cvtailor setup folder {answer}", question=FOLDER_QUESTION)
     if not (ctx.repo / "config.yaml").exists():
-        return Result("config", "fail", "config.yaml not found", "copy config.example.yaml, then set output_folder_id",
-                      "cp -n config.example.yaml config.yaml")
+        return Result("config", "fail", "config.yaml not found",
+                      "cvtailor setup folder <Drive folder link> creates it from config.example.yaml", **ask)
     try:
         ctx.cfg = load_config(ctx.repo)
     except ConfigError as exc:
-        return Result("config", "fail", str(exc), "cp config.example.yaml config.yaml, then set output_folder_id",
-                      "cp -n config.example.yaml config.yaml")
+        return Result("config", "fail", str(exc), "fix config.yaml; config.example.yaml shows every field")
     if ctx.cfg.output_folder_id.startswith("<"):
         ctx.cfg = None
         return Result("config", "fail", "output_folder_id is still the placeholder",
-                      "set output_folder_id in config.yaml to the id at the end of the Drive folder URL")
+                      "cvtailor setup folder <Drive folder link>", **ask)
     return Result("config", "ok", "config.yaml")
 
 
@@ -163,19 +170,22 @@ def _folder(ctx: Ctx) -> Result:
         return Result("folder", "skip", "offline")
     if ctx.client is None:
         return Result("folder", "skip", "needs config.yaml" if ctx.cfg is None else "needs a working token")
-    folder_id = ctx.cfg.output_folder_id
+    return check_folder(ctx.client, ctx.cfg.output_folder_id)
+
+
+def check_folder(client: GoogleClient, folder_id: str) -> Result:
     try:
-        meta = ctx.client._call(ctx.client.drive.files().get(
+        meta = client._call(client.drive.files().get(
             fileId=folder_id, fields="name,mimeType,capabilities/canAddChildren", supportsAllDrives=True))
     except (HttpError, OSError) as exc:
         message, fix = _google_error(exc)
         return Result("folder", "fail", f"output folder: {message}", fix)
     if meta.get("mimeType") != "application/vnd.google-apps.folder":
         return Result("folder", "fail", f"{meta.get('name')!r} is not a folder",
-                      "set output_folder_id to a Drive folder id")
+                      "give the link of a Drive folder: cvtailor setup folder <Drive folder link>")
     if not meta.get("capabilities", {}).get("canAddChildren"):
         return Result("folder", "fail", f"cannot add files to {meta.get('name')!r}",
-                      "pick a folder you own or can edit")
+                      "pick a folder you own or can edit: cvtailor setup folder <Drive folder link>")
     return Result("folder", "ok", f"output folder {meta.get('name')!r}")
 
 
@@ -296,6 +306,42 @@ def run_checks(repo: Path, offline: bool = False, which: Callable[[str], str | N
         socket.setdefaulttimeout(previous)
 
 
+def folder_id_from(link: str) -> str | None:
+    """The folder id from a Drive folder link (…/folders/<id>, …?id=<id>) or a bare id; None if there is none."""
+    link = link.strip()
+    m = re.search(r"/folders/([\w-]+)", link) or re.search(r"[?&]id=([\w-]+)", link) \
+        or re.fullmatch(r"([\w-]{10,})", link)
+    return m.group(1) if m else None
+
+
+def backup(path: Path) -> Path:
+    """Copy a file to <name>.bak-<time> before it is changed; returns the copy."""
+    copy = path.with_name(f"{path.name}.bak-{datetime.now():%Y%m%d-%H%M%S}")
+    shutil.copy2(path, copy)
+    return copy
+
+
+def set_output_folder(repo: Path, folder_id: str) -> str:
+    """Write output_folder_id into config.yaml, keeping its comments; creates the file from the example. Says what
+    it did."""
+    path = repo / "config.yaml"
+    if not path.exists():
+        shutil.copyfile(repo / "config.example.yaml", path)
+        made = "created config.yaml from config.example.yaml"
+    else:
+        made = ""
+    text = path.read_text()
+    line = f'output_folder_id: "{folder_id}"'
+    new, n = re.subn(r"(?m)^output_folder_id:.*$", line, text, count=1)
+    if n == 0:
+        new = f"{line}\n{text}"
+    if new == text:
+        return made or "config.yaml already has this folder"
+    saved = "" if made else f"; the old file is {backup(path).name}"
+    path.write_text(new)
+    return (made + "; " if made else "") + f"set output_folder_id{saved}"
+
+
 # Steps fixed in a browser or by hand even when a command exists: `login` waits for the user to sign in.
 USER_STEPS = {"token"}
 FIRST_RUN = ("Setup is complete. Paste a vacancy or a link to it into the cv-tailor skill, or run "
@@ -303,8 +349,9 @@ FIRST_RUN = ("Setup is complete. Paste a vacancy or a link to it into the cv-tai
 
 
 def next_setup_action(results: list[Result], step: str | None = None) -> dict:
-    """The one thing to do next, like `cvtailor next`: `run` (a command to run now), `user_action` (what the user
-    does, with a command when one helps), or `done`. With `step`, that step's state even when it is ok."""
+    """The one thing to do next, like `cvtailor next`: `run` (a command to run now), `ask_user` (ask `question`, then
+    run `command` with the answer in place of {answer}), `user_action` (what the user does, with a command when one
+    helps), or `done`. With `step`, that step's state even when it is ok."""
     if step:
         target = next((r for r in results if r.step == step), None)
         if target is None:
@@ -317,9 +364,14 @@ def next_setup_action(results: list[Result], step: str | None = None) -> dict:
         if target is None:
             warnings = [f"{r.step}: {r.message} -> {r.fix}" for r in results if r.status == "warn"]
             return {"action": "done", "step": "all", "text": FIRST_RUN, "warnings": warnings}
-    kind = "run" if target.command and target.step not in USER_STEPS else "user_action"
+    if target.question:
+        kind = "ask_user"
+    else:
+        kind = "run" if target.command and target.step not in USER_STEPS else "user_action"
     fix = target.fix[:1].upper() + target.fix[1:]
     act = {"action": kind, "step": target.step, "text": f"{target.message}. {fix}".rstrip(". ")}
+    if target.question:
+        act["question"] = target.question
     if target.command:
         act["command"] = target.command
     act["then"] = "cvtailor setup"
