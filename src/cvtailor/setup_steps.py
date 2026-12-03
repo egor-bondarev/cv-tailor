@@ -22,9 +22,8 @@ from googleapiclient.errors import HttpError
 from cvtailor.config import Config, ConfigError, ResumeConfig, load_config, load_resumes
 from cvtailor.facts import FactsError, check_facts, load_facts
 from cvtailor.google_api import SCOPES, AuthRequired, GoogleClient
-from cvtailor.models import ParseError
-from cvtailor.parse import parse_resume
 from cvtailor.profile import load_profile
+from cvtailor.resumes import check_layout
 
 NETWORK_TIMEOUT_S = 20
 MIN_PYTHON = (3, 11)
@@ -145,7 +144,7 @@ def _token(ctx: Ctx) -> Result:
     return Result("token", "ok", "token refreshes")
 
 
-def _google_error(exc: Exception) -> tuple[str, str]:
+def google_error(exc: Exception) -> tuple[str, str]:
     """A message and a fix for a failed Google call; a disabled API gets the link to enable it."""
     content = (getattr(exc, "content", b"") or b"").decode("utf-8", "replace")
     if "accessNotConfigured" in content or "SERVICE_DISABLED" in content:
@@ -178,7 +177,7 @@ def check_folder(client: GoogleClient, folder_id: str) -> Result:
         meta = client._call(client.drive.files().get(
             fileId=folder_id, fields="name,mimeType,capabilities/canAddChildren", supportsAllDrives=True))
     except (HttpError, OSError) as exc:
-        message, fix = _google_error(exc)
+        message, fix = google_error(exc)
         return Result("folder", "fail", f"output folder: {message}", fix)
     if meta.get("mimeType") != "application/vnd.google-apps.folder":
         return Result("folder", "fail", f"{meta.get('name')!r} is not a folder",
@@ -189,18 +188,22 @@ def check_folder(client: GoogleClient, folder_id: str) -> Result:
     return Result("folder", "ok", f"output folder {meta.get('name')!r}")
 
 
+RESUME_QUESTION = ("Paste the link of a base resume in Google Docs (one per target role; you can add more "
+                   "later with `cvtailor resumes add`).")
+
+
 def _resumes(ctx: Ctx) -> Result:
+    ask = dict(command="cvtailor resumes add {answer}", question=RESUME_QUESTION)
     if not (ctx.repo / "resumes.yaml").exists():
-        return Result("resumes", "fail", "resumes.yaml not found", "copy resumes.example.yaml, then add your resumes",
-                      "cp -n resumes.example.yaml resumes.yaml")
+        return Result("resumes", "fail", "resumes.yaml not found", "cvtailor resumes add <Google Doc link>", **ask)
     try:
         ctx.resume_cfgs = load_resumes(ctx.repo)
     except ConfigError as exc:
-        return Result("resumes", "fail", str(exc), "cp resumes.example.yaml resumes.yaml, then add your resumes",
-                      "cp -n resumes.example.yaml resumes.yaml")
-    if not ctx.resume_cfgs:
-        return Result("resumes", "fail", "resumes.yaml lists no resumes", "add at least one resume to resumes.yaml")
+        return Result("resumes", "fail", str(exc), "fix resumes.yaml; resumes.example.yaml shows every field")
     unfilled = [r.id for r in ctx.resume_cfgs if r.doc_id.startswith("<")]
+    if not ctx.resume_cfgs or len(unfilled) == len(ctx.resume_cfgs):
+        return Result("resumes", "fail", "resumes.yaml lists no resumes", "cvtailor resumes add <Google Doc link>",
+                      **ask)
     if unfilled:
         return Result("resumes", "fail", f"doc_id not filled in for {', '.join(unfilled)}",
                       "set doc_id in resumes.yaml to the part of the Google Doc URL between /d/ and /edit, "
@@ -209,18 +212,23 @@ def _resumes(ctx: Ctx) -> Result:
         return Result("resumes", "ok", f"{len(ctx.resume_cfgs)} in resumes.yaml (not opened: offline)")
     if ctx.client is None:
         return Result("resumes", "skip", "needs a working token")
-    problems = []
+    problems, warnings = [], []
     for r in ctx.resume_cfgs:
         try:
-            ctx.resumes[r.id] = parse_resume(ctx.client.get_doc(r.doc_id), r.editable_companies)
-        except ParseError as exc:
-            problems.append(f"{r.id}: layout: {exc}")
+            layout = check_layout(ctx.client.get_doc(r.doc_id), r.editable_companies)
         except (HttpError, OSError) as exc:
-            problems.append(f"{r.id}: {_google_error(exc)[0]}")
+            problems.append(f"{r.id}: {google_error(exc)[0]}")
+            continue
+        problems += [f"{r.id}: {p}" for p in layout.problems]
+        warnings += [f"{r.id}: {w}" for w in layout.warnings]
+        if layout.parsed:
+            ctx.resumes[r.id] = layout.parsed
     if problems:
         return Result("resumes", "fail", "; ".join(problems),
-                      "fix the layout in Google Docs (H1 sections, H2 company, H3 role, bulleted lists) "
-                      "or the access, then run doctor again")
+                      "fix it in Google Docs or share the document with your account, then cvtailor resumes check",
+                      "cvtailor resumes check")
+    if warnings:
+        return Result("resumes", "warn", "; ".join(warnings), "fix it in Google Docs, then cvtailor resumes check")
     return Result("resumes", "ok", f"{len(ctx.resume_cfgs)} resumes open and parse")
 
 

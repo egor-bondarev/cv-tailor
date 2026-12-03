@@ -1,4 +1,4 @@
-"""cvtailor command line: doctor, setup, facts check, init, next, run, letter, revise, final, eval, login."""
+"""cvtailor command line: doctor, setup, resumes, facts check, init, next, run, letter, revise, final, eval, login."""
 
 from __future__ import annotations
 
@@ -111,6 +111,114 @@ def cmd_setup_folder(repo: Path, link: str) -> int:
     print(set_output_folder(repo, folder_id))
     print(checked)
     return 0
+
+
+def _google_for_docs(repo: Path, doc_ids: set[str]) -> GoogleClient | None:
+    """A client that may read these documents, without opening a browser; None (and a message) when not signed in."""
+    import socket
+    from cvtailor.setup_steps import NETWORK_TIMEOUT_S
+    socket.setdefaulttimeout(NETWORK_TIMEOUT_S)
+    try:
+        folder = load_config(repo).output_folder_id
+    except ConfigError:
+        folder = ""
+    try:
+        return GoogleClient.from_token(repo, doc_ids, folder)
+    except AuthRequired as exc:
+        print(f"ERROR: {exc}. Sign in first: cvtailor login")
+    except OSError as exc:
+        print(f"ERROR: cannot reach Google ({exc})")
+    return None
+
+
+def _read_layout(client: GoogleClient, doc_id: str, editable_companies=None):
+    """(layout, error message) for one document."""
+    from googleapiclient.errors import HttpError
+    from cvtailor.resumes import check_layout
+    from cvtailor.setup_steps import google_error
+    try:
+        return check_layout(client.get_doc(doc_id), editable_companies), None
+    except (HttpError, OSError) as exc:
+        message, fix = google_error(exc)
+        return None, f"{message} -> {fix}"
+
+
+def _print_layout(name: str, layout) -> None:
+    print(f"{name}: " + ("cannot be used" if layout.problems else layout.summary))
+    for p in layout.problems:
+        print(f"  problem: {p}")
+    for w in layout.warnings:
+        print(f"  warning: {w}")
+
+
+def cmd_resumes_add(repo: Path, link: str, label: str | None, resume_id: str | None, focus: str | None) -> int:
+    import yaml
+    from cvtailor.resumes import add_entry, doc_id_from, new_entry, read_entries
+    from cvtailor.setup_steps import backup
+    doc_id = doc_id_from(link)
+    if not doc_id:
+        print(f"ERROR: no document id in {link!r}: paste the address of the resume as Google Docs shows it, "
+              "https://docs.google.com/document/d/<id>/edit")
+        return 1
+    path = repo / "resumes.yaml"
+    try:
+        entries = [e for e in read_entries(path) if not str(e.get("doc_id", "")).startswith("<")]
+    except yaml.YAMLError as exc:  # say so rather than append to a broken file
+        print(f"ERROR: resumes.yaml cannot be read ({exc}); fix it first")
+        return 1
+    known = next((e.get("id") for e in entries if e.get("doc_id") == doc_id), None)
+    if known:
+        print(f"ERROR: this document is already in resumes.yaml as {known!r}")
+        return 1
+    client = _google_for_docs(repo, {doc_id})
+    if client is None:
+        return 1
+    layout, error = _read_layout(client, doc_id)
+    if error:
+        print(f"ERROR: {error}")
+        return 1
+    _print_layout("resume", layout)
+    if layout.problems:
+        print("Not added: fix the problems in Google Docs, then run the command again.")
+        return 1
+    try:
+        entry = new_entry(doc_id, layout.parsed, label, resume_id, focus)
+    except ValueError as exc:
+        print(f"ERROR: {exc}")
+        return 1
+    if any(e.get("id") == entry["id"] for e in entries):
+        print(f"ERROR: id {entry['id']!r} is taken in resumes.yaml: pass another with --id")
+        return 1
+    print(add_entry(path, entry, backup))
+    print(f"id {entry['id']}, label {entry['label']!r}, target role {entry['target_role']!r}; "
+          "change them in resumes.yaml if you like")
+    return 0
+
+
+def cmd_resumes_check(repo: Path, resume_id: str | None) -> int:
+    try:
+        resumes = load_resumes(repo)
+    except ConfigError as exc:
+        print(f"ERROR: {exc}")
+        return 1
+    if resume_id:
+        resumes = [r for r in resumes if r.id == resume_id]
+        if not resumes:
+            print(f"ERROR: no resume {resume_id!r} in resumes.yaml")
+            return 1
+    client = _google_for_docs(repo, {r.doc_id for r in resumes})
+    if client is None:
+        return 1
+    failed = False
+    for r in resumes:
+        layout, error = _read_layout(client, r.doc_id, r.editable_companies)
+        if error:
+            print(f"{r.id}: {error}")
+            failed = True
+            continue
+        _print_layout(r.id, layout)
+        failed |= bool(layout.problems)
+    return 1 if failed else 0
 
 
 def _deps(repo: Path):
@@ -619,6 +727,32 @@ def main(argv: list[str] | None = None) -> int:
         formatter_class=argparse.RawDescriptionHelpFormatter)
     stp_folder.add_argument("link", help="the folder's Drive link, or its id")
     stp_folder.add_argument("--repo", default=".")
+    res = sub.add_parser("resumes", help="base resumes: add one from its link, check the layout")
+    res_sub = res.add_subparsers(dest="command")
+    res_add = res_sub.add_parser(
+        "add", help="add a base resume to resumes.yaml from its Google Docs link",
+        description="Read the document (you must be signed in), check its layout, and add it to resumes.yaml. "
+                    "The label defaults to the Subtitle (the headline under your name) up to '|', the id to the label "
+                    "as a slug, the target role to the whole Subtitle. Keeps the file's comments, replaces a file "
+                    "that holds only the example's entries, backs up the old file. Exit code 0: added; 1: not added "
+                    "(bad link, no access, a layout problem, a taken id).",
+        epilog="examples:\n  cvtailor resumes add https://docs.google.com/document/d/1AbC.../edit\n"
+               "  cvtailor resumes add 1AbC... --label 'QA Lead' --focus 'QA lead for a product team'",
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    res_add.add_argument("link", help="the document's Google Docs link, or its id")
+    res_add.add_argument("--label", help="short name, used in the copy name (default: from the Subtitle)")
+    res_add.add_argument("--id", dest="resume_id", help="id in resumes.yaml (default: the label as a slug)")
+    res_add.add_argument("--focus", help="the role this resume targets, for picking a resume per vacancy "
+                                         "(default: the Subtitle)")
+    res_add.add_argument("--repo", default=".")
+    res_chk = res_sub.add_parser(
+        "check", help="check the layout of the resumes in resumes.yaml",
+        description="Read every resume in resumes.yaml (or one) and print what keeps it from being edited, in "
+                    "Google Docs terms. Calls Google. Exit code 1 when a resume cannot be used.",
+        epilog="examples:\n  cvtailor resumes check\n  cvtailor resumes check --id senior-sdet",
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    res_chk.add_argument("--id", dest="resume_id", help="check only this resume")
+    res_chk.add_argument("--repo", default=".")
     facts = sub.add_parser("facts", help="fact base commands")
     facts_sub = facts.add_subparsers(dest="command")
     check = facts_sub.add_parser("check", help="validate facts.json and its quotes against the resumes")
@@ -794,6 +928,13 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_setup_folder(Path(args.repo), args.link)
     if args.group == "setup":
         return cmd_setup(Path(args.repo), args.step, args.as_json)
+    if args.group == "resumes":
+        if args.command == "add":
+            return cmd_resumes_add(Path(args.repo), args.link, args.label, args.resume_id, args.focus)
+        if args.command == "check":
+            return cmd_resumes_check(Path(args.repo), args.resume_id)
+        res.print_help()
+        return 2
     if args.group == "doctor":
         return cmd_doctor(Path(args.repo), args.offline, args.as_json)
     if args.group == "facts" and getattr(args, "command", None) == "check":
