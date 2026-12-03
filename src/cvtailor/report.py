@@ -34,6 +34,10 @@ class ReportData(BaseModel):
     letter_text: str = ""
 
 
+LETTER_NEXT = ('Read the letter; say what to change, or "ok" when both are ready: `cvtailor final` checks them '
+               "and exports both to PDF.")
+
+
 def letter_lines(r: dict | None) -> list[str]:
     """What the chat summary says about the cover letter."""
     if not r:
@@ -152,7 +156,7 @@ def summary_txt(d: ReportData) -> str:
     lines += letter_lines(d.letter)
     lines.append("Accept or reject every suggestion in Google Docs before sending the resume.")
     if d.letter and d.letter.get("ok"):
-        lines.append("Read the letter; say what to change, or \"ok\" to run the final check and export both to PDF.")
+        lines.append(LETTER_NEXT)
     return "\n".join(lines) + "\n"
 
 

@@ -13,6 +13,7 @@ from cvtailor.docmodel import (
     paragraphs,
     snapshot,
     styles_in_range,
+    suggestions_where,
     tables,
     utf16_len,
 )
@@ -114,7 +115,7 @@ def final_check(
     final_doc = load_doc(final_doc)
     pending = has_suggestions(final_doc)
     if pending:
-        return VerifyReport(ok=False, problems=[f"unresolved suggestions: {pending[:3]}"])
+        return VerifyReport(ok=False, problems=[f"unresolved suggestions in {suggestions_where(final_doc, pending)}"])
     try:
         final = parse_resume(final_doc, editable_companies)
     except ParseError as exc:

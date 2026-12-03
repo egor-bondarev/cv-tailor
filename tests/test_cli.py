@@ -262,3 +262,20 @@ def test_export_pdfs_uploads_then_replaces(tmp_path):
     assert "Jane Doe. Resume - Senior SDET.pdf" in text
     cli.export_pdfs(client, state, deps)
     assert [u[2] for u in client.uploads[2:]] == ["pdf-1", "pdf-2"]
+
+
+def test_run_answer_without_a_question_is_refused(repo, monkeypatch, capsys):
+    import io
+    from cvtailor.state import RunState
+    _setup_run_repo(repo)
+    monkeypatch.setattr("sys.stdin", io.StringIO("We need an SDET"))
+    cli.main(["init", "--company", "Acme", "--repo", str(repo)])
+    run_dir = repo / "runs" / (repo / "runs" / ".current").read_text()
+    state = RunState.load(run_dir)
+    state.step = "done"
+    state.save()
+    capsys.readouterr()
+    assert cli.main(["run", "--answer", "ok", "--json", "--repo", str(repo)]) == 1
+    act = json.loads(capsys.readouterr().out)
+    assert "not waiting for an answer" in act["text"] and "`cvtailor final`" in act["text"]
+    assert RunState.load(run_dir).step == "done"  # nothing moved

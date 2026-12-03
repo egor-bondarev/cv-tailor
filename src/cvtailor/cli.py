@@ -525,6 +525,16 @@ def cmd_run(repo: Path, company: str | None, resume: str | None, run: str | None
         act = Action(action="say", step="config", text=f"ERROR: {exc}")
         _print_action(act) if as_json else print(act.text)
         return 1
+    if answer is not None and not from_step and not (company or url):
+        from cvtailor.state import RunState
+        state = RunState.load(run_dir)
+        if state.question is None:  # only a pending question takes an answer; anything else would just move on
+            act = Action(action="say", step=state.step, text=(
+                f"ERROR: the run is not waiting for an answer (step: {state.step}). After the run summary: "
+                "`cvtailor final` checks the resume and the letter and exports them to PDF, `cvtailor revise` "
+                "changes the resume, `cvtailor letter` changes the letter."))
+            _print_action(act) if as_json else print(act.text)
+            return 1
     interactive = not as_json and not non_interactive and sys.stdin.isatty()
     act = run_until_stop(run_dir, deps, answer=answer, from_step=from_step,
                          ask=_ask_terminal if interactive else None, auto_answer=non_interactive,
@@ -579,11 +589,11 @@ def cmd_letter(repo: Path, run: str | None, feedback: str | None, mode: str | No
     if act.step == "report" and act.action == "say" and result.exists():
         # a rewrite only changes the letter: show its part of the summary, not the resume's again
         import json
-        from cvtailor.report import letter_lines
+        from cvtailor.report import LETTER_NEXT, letter_lines
         from cvtailor.state import tool_notes
         r = json.loads(result.read_text())
         notes = [f"Note: {n}" for n in tool_notes(RunState.load(run_dir).notes)]
-        tail = ['Read the letter; say what to change, or "ok" to run the final check and export both to PDF.']
+        tail = [LETTER_NEXT]
         act = act.model_copy(update={"text": "\n".join(letter_lines(r) + notes + (tail if r.get("ok") else []))
                                      + "\n"})
     if as_json:

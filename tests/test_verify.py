@@ -125,7 +125,8 @@ def test_final_detects_text_suggestion(before, resume):
     final = doc(*applied_elements())
     final["body"]["content"][2]["paragraph"]["elements"][0]["textRun"]["suggestedInsertionIds"] = ["s1"]
     report = final_check(before, final, resume, ONLY_ACME)
-    assert not report.ok and "unresolved suggestions" in report.problems[0]
+    assert not report.ok and report.problems[0].startswith("unresolved suggestions in 1 place: '")
+    assert "body.content" not in report.problems[0]  # a paragraph a person can find, not a JSON path
 
 
 def test_final_detects_style_suggestion(before, resume):
@@ -176,3 +177,17 @@ def test_final_ok_with_nested_bullet_after_insert_and_delete():
     j = next(k for k, e in enumerate(after) if _t(e) == "Built plugin three.")
     after.insert(j + 1, para("Inserted.", list_id="L1"))
     assert final_check(before, doc(*after), resume, ONLY_ACME).ok
+
+
+def test_suggestions_where_names_paragraphs():
+    from cvtailor.docmodel import has_suggestions, suggestions_where
+    final = doc(*applied_elements())
+    content = final["body"]["content"]
+    texted = [i for i, el in enumerate(content) if "paragraph" in el][:5]
+    for i in texted:
+        content[i]["paragraph"]["elements"][0]["textRun"]["suggestedInsertionIds"] = ["s"]
+        content[i]["paragraph"]["elements"][0]["textRun"]["suggestedTextStyleChanges"] = {"s": {}}
+    final["suggestedDocumentStyleChanges"] = {"s": {}}
+    text = suggestions_where(final, has_suggestions(final))
+    assert text.startswith("6 places: '") and text.endswith(" and 3 more")
+    assert suggestions_where(final, ["suggestedDocumentStyleChanges"]) == "1 place: the document style"
