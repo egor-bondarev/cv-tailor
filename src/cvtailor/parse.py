@@ -5,7 +5,8 @@ from __future__ import annotations
 import hashlib
 from collections import defaultdict
 
-from cvtailor.docmodel import Paragraph, TableInfo, has_suggestions, iter_elements, load_doc, utf16_len
+from cvtailor.docmodel import (Paragraph, TableInfo, has_suggestions, iter_elements, load_doc, suggestions_where,
+                               utf16_len)
 from cvtailor.models import Block, ParsedResume, ParseError
 from cvtailor.naming import slug
 
@@ -151,7 +152,7 @@ def parse_resume(doc: dict, editable_companies: list[str] | dict[str, int]) -> P
     doc = load_doc(doc)
     pending = has_suggestions(doc)
     if pending:
-        raise ParseError(f"document has pending suggestions, resolve them first: {pending[:3]}")
+        raise ParseError(f"document has pending suggestions, resolve them first: {suggestions_where(doc, pending)}")
     parser = _Parser(editable_companies)
     elements = iter_elements(doc)
     for el in elements:

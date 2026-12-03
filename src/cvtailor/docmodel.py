@@ -234,3 +234,20 @@ def has_suggestions(doc: dict) -> list[str]:
 
     walk(doc, "")
     return found
+
+
+def suggestions_where(doc: dict, paths: list[str], shown: int = 3) -> str:
+    """Where the suggestions `has_suggestions` found are, for a person: the paragraphs they sit in."""
+    places: list[str] = []
+    for path in paths:
+        if not path.startswith("body.content["):
+            place = "the document style"
+        else:
+            el = doc["body"]["content"][int(path[len("body.content["):path.index("]")])]
+            text = "".join(e.get("textRun", {}).get("content", "")
+                           for e in el.get("paragraph", {}).get("elements", [])).strip()
+            place = repr(text[:50] + ("…" if len(text) > 50 else "")) if text else "a table or an empty paragraph"
+        if place not in places:
+            places.append(place)
+    more = f" and {len(places) - shown} more" if len(places) > shown else ""
+    return f"{len(places)} {'place' if len(places) == 1 else 'places'}: {', '.join(places[:shown])}{more}"
