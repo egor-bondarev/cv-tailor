@@ -257,6 +257,67 @@ def cmd_facts_edit(repo: Path, args) -> int:
     return 0
 
 
+def cmd_facts_build(repo: Path, extra: str | None, out: str | None, force: bool, timeout: int) -> int:
+    import json
+    from cvtailor import facts_build as fb
+    from cvtailor.setup_steps import backup
+    try:
+        cfg = load_config(repo)
+        resume_cfgs = load_resumes(repo)
+        master = fb.read_extra(Path(extra)) if extra else None
+    except (ConfigError, OSError) as exc:
+        print(f"ERROR: {exc}")
+        return 1
+    target = Path(out) if out else repo / cfg.facts_path
+    if target.exists() and not force:
+        try:
+            verified = sum(1 for f in json.loads(target.read_text()).get("facts", []) if f.get("verified"))
+        except ValueError:
+            verified = 0
+        if verified:
+            print(f"ERROR: {target} has {verified} verified facts; a new draft would start the review over. "
+                  "Pass --force to replace it (the old file is kept as a backup), or --out to write elsewhere.")
+            return 1
+    client = _google_for_docs(repo, {r.doc_id for r in resume_cfgs})
+    if client is None:
+        return 1
+    resumes = {}
+    for r in resume_cfgs:
+        layout, error = _read_layout(client, r.doc_id, r.editable_companies)
+        if error or layout.problems:
+            print(f"ERROR: {r.id}: {error or layout.problems[0]}")
+            return 1
+        resumes[r.id] = layout.parsed
+    spec, _ = fb.executor(cfg)
+    print(f"Drafting facts from {len(resumes)} resumes" + (f" and {extra}" if extra else "")
+          + f" with {spec.name} ({cfg.ai.model_for(fb.STEP) or 'its default model'}); this takes several minutes.",
+          file=sys.stderr)
+    built = fb.build(repo, cfg, resumes, master, timeout)
+    if built.data is None:
+        print(f"ERROR: no draft: {built.status}. If the answer was cut off, the inputs are too long for one call.")
+        return 1
+    saved = backup(target).name if target.exists() else ""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(built.data, ensure_ascii=False, indent=2) + "\n")
+    report = target.with_name("facts_report.md")
+    report.write_text(built.report.strip() + "\n")
+    d = built.data
+    print(f"wrote {target}: {len(d['roles'])} roles, {len(d['facts'])} facts (all unverified), {len(d['skills'])} "
+          f"skills" + (f"; the old file is {saved}" if saved else ""))
+    print(f"report with conflicts and questions: {report}")
+    if built.cleaned:
+        print(f"removed {len(built.cleaned)} links the program could disprove, first: {built.cleaned[0]}")
+    for p in built.problems[:10]:
+        print(f"problem: {p}")
+    if len(built.problems) > 10:
+        print(f"... {len(built.problems) - 10} more: cvtailor facts check")
+    u = built.usage
+    if u.get("output_tokens") is not None:
+        print(f"model output: {u['output_tokens']:,} tokens" + (f", cost ${u['cost_usd']:.2f}" if u.get("cost_usd") else ""))
+    print("Next: read the report, then review the facts: cvtailor facts review --unverified")
+    return 0
+
+
 def _deps(repo: Path):
     from cvtailor.state import Deps
     cfg = load_config(repo)
@@ -827,7 +888,22 @@ def main(argv: list[str] | None = None) -> int:
     f_edit.add_argument("id", metavar="ID")
     f_edit.add_argument("--claim", required=True, help="the new wording")
     f_edit.add_argument("--verify", action="store_true", help="also mark it verified")
-    for sp in (f_stats, f_rev, f_ver, f_rej, f_edit):
+    f_build = facts_sub.add_parser(
+        "build", help="draft facts.json with a model from your resumes (and a master CV file)",
+        description="Read every resume in resumes.yaml (you must be signed in) and, with --extra, a master CV or a "
+                    "LinkedIn export (.txt, .md or .pdf), and ask the model of the tailor step to draft facts.json "
+                    "by prompts/build_facts.md. Every fact is unverified. Links the program can disprove (quotes not "
+                    "in the resume, unknown skills) are removed; claims are never changed. Writes facts_report.md "
+                    "next to it. Refuses to replace a file with verified facts without --force; a replaced file is "
+                    "backed up. Takes several minutes and calls the model once (twice on a failure).",
+        epilog="examples:\n  cvtailor facts build\n  cvtailor facts build --extra ~/master-cv.pdf\n"
+               "  cvtailor facts build --out /tmp/facts-draft.json",
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    f_build.add_argument("--extra", help="a master CV or LinkedIn export: .txt, .md or .pdf")
+    f_build.add_argument("--out", help="write here instead of facts_path from config.yaml")
+    f_build.add_argument("--force", action="store_true", help="replace a facts file that has verified facts")
+    f_build.add_argument("--timeout", type=int, default=900, help="seconds for the model call (default 900)")
+    for sp in (f_stats, f_rev, f_ver, f_rej, f_edit, f_build):
         sp.add_argument("--repo", default=".")
 
     init = sub.add_parser("init", help="start a run; vacancy text on stdin or --url")
@@ -1010,6 +1086,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_doctor(Path(args.repo), args.offline, args.as_json)
     if args.group == "facts" and getattr(args, "command", None) == "check":
         return cmd_facts_check(Path(args.repo), args.offline)
+    if args.group == "facts" and getattr(args, "command", None) == "build":
+        return cmd_facts_build(Path(args.repo), args.extra, args.out, args.force, args.timeout)
     if args.group == "facts" and getattr(args, "command", None):
         return cmd_facts_edit(Path(args.repo), args)
     if args.group == "init":

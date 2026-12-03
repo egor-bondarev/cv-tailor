@@ -240,7 +240,8 @@ def _facts(ctx: Ctx) -> Result:
         facts = load_facts(path)
     except FileNotFoundError:
         return Result("facts", "fail", f"{ctx.cfg.facts_path} not found",
-                      "build it from your resumes with prompts/build_facts.md")
+                      "draft it with the model from your resumes (several minutes); add --extra <file> if you have "
+                      "a master CV or a LinkedIn export", "cvtailor facts build")
     except FactsError as exc:
         return Result("facts", "fail", str(exc), "fix the file, then cvtailor facts check",
                       "cvtailor facts check")
