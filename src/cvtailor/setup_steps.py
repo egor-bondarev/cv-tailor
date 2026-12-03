@@ -250,8 +250,13 @@ def _facts(ctx: Ctx) -> Result:
     if report.problems:
         return Result("facts", "fail", f"{summary}; {len(report.problems)} problems, first: {report.problems[0]}",
                       "fix the facts it lists", "cvtailor facts check")
+    review = "review them role by role, then cvtailor facts verify / reject / edit"
     if not s["verified"]:
-        return Result("facts", "warn", f"{summary}: runs use only verified facts", "verify the facts")
+        return Result("facts", "fail", f"{summary}: runs use only verified facts, so they cannot edit anything",
+                      review, "cvtailor facts review --unverified")
+    if s["verified"] < s["facts"]:
+        return Result("facts", "warn", f"{summary}: {s['facts'] - s['verified']} wait for review and are not used",
+                      review, "cvtailor facts review --unverified")
     return Result("facts", "ok", summary)
 
 
@@ -350,8 +355,8 @@ def set_output_folder(repo: Path, folder_id: str) -> str:
     return (made + "; " if made else "") + f"set output_folder_id{saved}"
 
 
-# Steps fixed in a browser or by hand even when a command exists: `login` waits for the user to sign in.
-USER_STEPS = {"token"}
+# Steps the user settles even when a command exists: `login` waits for the user to sign in.
+USER_STEPS = {"token", "facts"}  # facts: the user decides which facts are true
 FIRST_RUN = ("Setup is complete. Paste a vacancy or a link to it into the cv-tailor skill, or run "
              "`cvtailor run --url <vacancy link>`.")
 
