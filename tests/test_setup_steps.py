@@ -23,7 +23,7 @@ def repo(tmp_path):
     (tmp_path / "credentials.json").write_text(json.dumps(
         {"installed": {"client_id": "id", "client_secret": "s", "token_uri": "https://t", "project_id": "p"}}))
     (tmp_path / "token.json").write_text(json.dumps({"scopes": steps.SCOPES}))
-    (tmp_path / "profile.yaml").write_text(yaml.safe_dump({"contacts": {"name": "Mira"}}))
+    (tmp_path / "profile.yaml").write_text(yaml.safe_dump({"contacts": {"name": "Mira"}, "motivation": [{"id": "platform", "text": "Build platforms."}]}))
     (tmp_path / ".gitignore").write_text("credentials.json\ntoken.json\nconfig.yaml\nresumes.yaml\nprofile.yaml\n"
                                          "runs/\nfacts.json\n")
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)

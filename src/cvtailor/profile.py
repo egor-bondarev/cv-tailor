@@ -5,6 +5,7 @@ Contacts stay local: Python puts them in the letter header, they never go to a m
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -79,3 +80,65 @@ def load_profile(path: Path) -> Profile | None:
         raise ConfigError(f"{path.name}: {'.'.join(map(str, err['loc']))}: {err['msg']}") from None
     except yaml.YAMLError as exc:
         raise ConfigError(f"{path.name}: not valid YAML ({exc})") from None
+
+
+# --- editing from the command line (v2 V9) -----------------------------------------------------------------------
+
+def init_text(example: str) -> str:
+    """profile.yaml for a new user: the example's comments, with its sample contacts, motivation and relocation
+    taken out, so a letter is never signed with the example's name."""
+    text = re.sub(r'(?m)^(  (?:name|email|phone|linkedin):).*$', r'\1 ""', example)
+    text = re.sub(r"(?m)\A# Copy to profile\.yaml \(git-ignored\) and fill in\.", "# Your profile (git-ignored).", text)
+    text = _replace_block(text, "motivation", "motivation: []\n")
+    lines = _block_span(text, "relocation")
+    if lines:
+        start, end = lines
+        rows = text.splitlines(keepends=True)
+        text = "".join(rows[:start] + ["# " + r if r.strip() else r for r in rows[start:end]] + rows[end:])
+    return text
+
+
+def _block_span(text: str, key: str) -> tuple[int, int] | None:
+    """Line range of a top-level key and its indented body (up to the next line at column 0 that is not blank)."""
+    rows = text.splitlines(keepends=True)
+    start = next((i for i, r in enumerate(rows) if re.match(rf"{key}\s*:", r)), None)
+    if start is None:
+        return None
+    end = start + 1
+    while end < len(rows) and (not rows[end].strip() or rows[end][0] in " \t"):
+        end += 1
+    while end > start + 1 and not rows[end - 1].strip():  # trailing blank lines belong to what follows
+        end -= 1
+    return start, end
+
+
+def _replace_block(text: str, key: str, block: str) -> str:
+    span = _block_span(text, key)
+    rows = text.splitlines(keepends=True)
+    if span is None:
+        return text + ("" if not text or text.endswith("\n") else "\n") + block
+    return "".join(rows[:span[0]] + [block] + rows[span[1]:])
+
+
+def _render_motivation(items: list[dict]) -> str:
+    if not items:
+        return "motivation: []\n"
+    return "motivation:\n" + "".join(
+        f"  - id: {m['id']}\n    text: {json.dumps(m['text'], ensure_ascii=False)}\n" for m in items)
+
+
+def set_motivation(text: str, items: list[dict]) -> str:
+    """The file with its motivation list replaced; everything else, comments included, stays. Validated."""
+    new = _replace_block(text, "motivation", _render_motivation(items))
+    try:
+        Profile.model_validate(yaml.safe_load(new) or {})
+    except ValidationError as exc:
+        err = exc.errors()[0]
+        raise ConfigError(f"{'.'.join(map(str, err['loc']))}: {err['msg']}") from None
+    return new
+
+
+def motivation_id(text: str) -> str:
+    """An id from the first words of the text: `platform-for-engineers`."""
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    return "-".join(words[:4]) or "item"
