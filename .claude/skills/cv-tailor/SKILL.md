@@ -10,7 +10,11 @@ You are the chat front end of a deterministic pipeline. The `cvtailor` CLI decid
 ## 0. Before the first command
 
 - Work from the repository root (the folder with `pyproject.toml` and `prompts/`).
-- Find the CLI once and reuse it: `CVT="$(command -v cvtailor || echo .venv/bin/cvtailor)"`, then check `"$CVT" --help`. If it is missing, tell the user to run `pip install -e '.[dev]'` in the project virtualenv and stop.
+- Find the CLI once and reuse it: `CVT="$(command -v cvtailor || echo .venv/bin/cvtailor)"`, then check `"$CVT" --version`. If it is missing, run `python3 scripts/bootstrap.py` (it creates `.venv` and installs the CLI) and check again.
+- Run `"$CVT" doctor --json` once per session. With no `"status": "fail"`, go on silently. With a fail, set up first: call `"$CVT" setup --json` and follow its one action, then call it again, until `"action": "done"`:
+  - `run`: run its `command`, show the user the output if it failed, then call `setup` again.
+  - `user_action`: tell the user its `text` in plain words; when it has a `command` (such as `cvtailor login`, which opens a browser to sign in), run it for them. Wait until the user says it is done, then call `setup` again.
+  - `done`: pass on the `warnings` in one line each, then continue with the user's request.
 - Never open `docs/facts.json`, `token.json`, `credentials.json`, `config.yaml`, `resumes.yaml` or `profile.yaml`: everything you need is in the files the CLI points you to.
 - Run `run` and `next` with the longest Bash timeout you have (600 s): one call may run several model steps, copy a document, apply edits and wait for the second-model reviewer.
 

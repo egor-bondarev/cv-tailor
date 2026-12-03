@@ -69,7 +69,7 @@ def test_missing_model_command(repo):
 def test_tracked_private_file(repo):
     subprocess.run(["git", "-C", str(repo), "add", "-f", "token.json"], check=True)
     r = _by_step(steps.run_checks(repo, offline=True, which=_which))
-    assert r["gitignore"].status == "fail" and "git rm --cached token.json" in r["gitignore"].fix
+    assert r["gitignore"].status == "fail" and r["gitignore"].command == "git rm --cached token.json"
 
 
 def _http_error(status, body):
@@ -125,3 +125,46 @@ def test_doctor_exit_code_and_json(repo, monkeypatch, capsys):
     (repo / "credentials.json").unlink()
     assert cli.main(["doctor", "--offline", "--repo", str(repo)]) == 1
     assert "-> create a Desktop OAuth client" in capsys.readouterr().out
+
+
+def _r(step, status, fix="", command=""):
+    return steps.Result(step, status, f"{step} is {status}", fix, command)
+
+
+def test_setup_actions():
+    ok = [_r("config", "ok"), _r("profile", "warn", "fill in profile.yaml")]
+    done = steps.next_setup_action(ok)
+    assert done["action"] == "done" and done["warnings"] == ["profile: profile is warn -> fill in profile.yaml"]
+
+    act = steps.next_setup_action([_r("config", "fail", "copy it", "cp -n config.example.yaml config.yaml"),
+                                   _r("facts", "fail", "fix", "cvtailor facts check")])
+    assert act == {"action": "run", "step": "config", "text": "config is fail. Copy it",
+                   "command": "cp -n config.example.yaml config.yaml", "then": "cvtailor setup"}
+    # login opens a browser: the user signs in, so it is never a plain `run`
+    login = steps.next_setup_action([_r("token", "fail", "cvtailor login", "cvtailor login")])
+    assert login["action"] == "user_action" and login["command"] == "cvtailor login"
+    assert steps.next_setup_action([_r("credentials", "fail", "download it")])["action"] == "user_action"
+
+    assert steps.next_setup_action(ok, "config") == {"action": "done", "step": "config", "text": "ok: config is ok"}
+    assert steps.next_setup_action(ok, "profile")["action"] == "user_action"  # a warn shown on request
+    assert "unknown step" in steps.next_setup_action(ok, "nope")["text"]
+
+
+def test_unfilled_resume_doc_id(repo):
+    (repo / "resumes.yaml").write_text(yaml.safe_dump([{"id": "cv", "label": "SDET", "doc_id": "<google-doc-id>"}]))
+    r = _by_step(steps.run_checks(repo, offline=True, which=_which))
+    assert r["resumes"].status == "fail" and "doc_id not filled in for cv" in r["resumes"].message
+
+
+def test_setup_command_walks_a_fresh_repo(tmp_path, monkeypatch, capsys):
+    """From an empty folder setup copies config.yaml first, then asks for the folder id."""
+    root = cli.Path(cli.__file__).resolve().parents[2]
+    (tmp_path / "config.example.yaml").write_text((root / "config.example.yaml").read_text())
+    monkeypatch.setattr(steps.shutil, "which", _which)
+    cli.main(["setup", "--json", "--repo", str(tmp_path)])
+    act = json.loads(capsys.readouterr().out)
+    assert act["action"] == "run" and act["command"] == "cp -n config.example.yaml config.yaml"
+    subprocess.run(act["command"].split(), cwd=tmp_path, check=True)
+    cli.main(["setup", "--json", "--repo", str(tmp_path)])
+    act = json.loads(capsys.readouterr().out)
+    assert act["action"] == "user_action" and "placeholder" in act["text"]
