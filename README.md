@@ -78,7 +78,7 @@ python3 scripts/bootstrap.py   # finds Python 3.11+, creates .venv, installs cvt
    cp resumes.example.yaml resumes.yaml
    ```
 
-   - `config.yaml`: `output_folder_id` is the Drive folder for tailored copies (the id at the end of the folder URL). Limits and the reviewer command have working defaults.
+   - `config.yaml`: `output_folder_id` is the Drive folder for tailored copies (the id at the end of the folder URL). `cvtailor setup folder <folder link>` writes it for you and checks that you can add files there. Limits and the reviewer command have working defaults.
    - `resumes.yaml`: one entry per base resume:
 
      | Field | Meaning |

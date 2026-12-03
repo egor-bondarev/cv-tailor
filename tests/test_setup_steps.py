@@ -157,14 +157,51 @@ def test_unfilled_resume_doc_id(repo):
 
 
 def test_setup_command_walks_a_fresh_repo(tmp_path, monkeypatch, capsys):
-    """From an empty folder setup copies config.yaml first, then asks for the folder id."""
+    """From an empty folder setup asks for the folder link; `setup folder` creates config.yaml with it."""
     root = cli.Path(cli.__file__).resolve().parents[2]
     (tmp_path / "config.example.yaml").write_text((root / "config.example.yaml").read_text())
     monkeypatch.setattr(steps.shutil, "which", _which)
     cli.main(["setup", "--json", "--repo", str(tmp_path)])
     act = json.loads(capsys.readouterr().out)
-    assert act["action"] == "run" and act["command"] == "cp -n config.example.yaml config.yaml"
-    subprocess.run(act["command"].split(), cwd=tmp_path, check=True)
+    assert act["action"] == "ask_user" and act["question"] == steps.FOLDER_QUESTION
+    assert act["command"] == "cvtailor setup folder {answer}"
+    link = "https://drive.google.com/drive/folders/1AbCdEfGhIjK_lm-no?usp=sharing"
+    assert cli.main(["setup", "folder", link, "--repo", str(tmp_path)]) == 0
+    out = capsys.readouterr().out
+    assert "created config.yaml" in out and "not checked yet" in out  # no token.json: checked later by doctor
+    text = (tmp_path / "config.yaml").read_text()
+    assert 'output_folder_id: "1AbCdEfGhIjK_lm-no"' in text and "# Copy to config.yaml" in text  # comments kept
     cli.main(["setup", "--json", "--repo", str(tmp_path)])
-    act = json.loads(capsys.readouterr().out)
-    assert act["action"] == "user_action" and "placeholder" in act["text"]
+    assert json.loads(capsys.readouterr().out)["step"] == "credentials"
+
+
+@pytest.mark.parametrize("link, folder_id", [
+    ("https://drive.google.com/drive/folders/1AbCdEfGhIjK?usp=sharing", "1AbCdEfGhIjK"),
+    ("https://drive.google.com/drive/u/0/folders/1AbCdEfGhIjK", "1AbCdEfGhIjK"),
+    ("https://drive.google.com/open?id=1AbCdEfGhIjK", "1AbCdEfGhIjK"),
+    (" 1AbCdEfGhIjK ", "1AbCdEfGhIjK"),
+    ("https://docs.google.com/document/d/", None),
+    ("my folder", None),
+])
+def test_folder_id_from(link, folder_id):
+    assert steps.folder_id_from(link) == folder_id
+
+
+def test_set_output_folder_backs_up_and_is_idempotent(repo):
+    (repo / "config.yaml").write_text('# mine\noutput_folder_id: "out"\nfacts_path: docs/facts.json\n')
+    assert steps.set_output_folder(repo, "out") == "config.yaml already has this folder"
+    assert not list(repo.glob("config.yaml.bak-*"))
+    said = steps.set_output_folder(repo, "new-folder")
+    backups = list(repo.glob("config.yaml.bak-*"))
+    assert len(backups) == 1 and backups[0].name in said and 'output_folder_id: "out"' in backups[0].read_text()
+    assert (repo / "config.yaml").read_text() == '# mine\noutput_folder_id: "new-folder"\nfacts_path: docs/facts.json\n'
+
+
+def test_setup_folder_refuses_a_bad_link_or_folder(repo, monkeypatch, capsys):
+    assert cli.main(["setup", "folder", "my folder", "--repo", str(repo)]) == 1
+    assert "no folder id" in capsys.readouterr().out
+    monkeypatch.setattr(cli.GoogleClient, "from_token", classmethod(lambda cls, *a: "client"))
+    monkeypatch.setattr(steps, "check_folder", lambda client, fid: steps.Result("folder", "fail", "not a folder", "x"))
+    before = (repo / "config.yaml").read_text()
+    assert cli.main(["setup", "folder", "1AbCdEfGhIjK", "--repo", str(repo)]) == 1
+    assert (repo / "config.yaml").read_text() == before  # a failed check writes nothing

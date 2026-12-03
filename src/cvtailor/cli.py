@@ -88,6 +88,31 @@ def cmd_setup(repo: Path, step: str | None, as_json: bool) -> int:
     return 0
 
 
+def cmd_setup_folder(repo: Path, link: str) -> int:
+    import socket
+    from cvtailor.setup_steps import NETWORK_TIMEOUT_S, check_folder, folder_id_from, set_output_folder
+    folder_id = folder_id_from(link)
+    if not folder_id:
+        print(f"ERROR: no folder id in {link!r}: paste the address of the folder as Drive shows it, "
+              "https://drive.google.com/drive/folders/<id>")
+        return 1
+    checked = "not checked yet: sign in first (cvtailor login); doctor checks it then"
+    if (repo / "token.json").exists():
+        socket.setdefaulttimeout(NETWORK_TIMEOUT_S)
+        try:
+            result = check_folder(GoogleClient.from_token(repo, set(), folder_id), folder_id)
+        except (AuthRequired, OSError) as exc:
+            checked = f"not checked ({exc}); doctor checks it after you sign in"
+        else:
+            if result.status != "ok":
+                print(f"ERROR: {result.message}. {result.fix}")
+                return 1
+            checked = f"checked: {result.message}, files can be added"
+    print(set_output_folder(repo, folder_id))
+    print(checked)
+    return 0
+
+
 def _deps(repo: Path):
     from cvtailor.state import Deps
     cfg = load_config(repo)
@@ -571,7 +596,8 @@ def main(argv: list[str] | None = None) -> int:
     stp = sub.add_parser(
         "setup", help="the next setup step to do, one at a time (uses the doctor checks)",
         description="Run the doctor checks and print the one next thing to do. Actions: run (a command to run "
-                    "now), user_action (something the user does, e.g. in a browser, with a command when one helps), "
+                    "now), ask_user (ask the question, then run the command with the answer in place of {answer}), "
+                    "user_action (something the user does, e.g. in a browser, with a command when one helps), "
                     "done (setup complete; lists warnings). After a run or user_action, call setup again. "
                     "Calls Google. Exit code 0.",
         epilog="examples:\n  cvtailor setup\n  cvtailor setup --json\n  cvtailor setup --step token",
@@ -579,8 +605,20 @@ def main(argv: list[str] | None = None) -> int:
     stp.add_argument("--step", help="show this step even when it passes: python, config, model, credentials, "
                                     "token, folder, resumes, facts, profile, gitignore")
     stp.add_argument("--json", dest="as_json", action="store_true",
-                     help='print {"action", "step", "text", "command"?, "then"?, "warnings"?}')
+                     help='print {"action", "step", "text", "question"?, "command"?, "then"?, "warnings"?}')
     stp.add_argument("--repo", default=".")
+    stp_sub = stp.add_subparsers(dest="setup_command")
+    stp_folder = stp_sub.add_parser(
+        "folder", help="set the Drive folder for tailored copies from its link",
+        description="Take the folder id from a Drive folder link, check that it is a folder you can add files to "
+                    "(when signed in to Google), and write it as output_folder_id in config.yaml. Creates config.yaml "
+                    "from config.example.yaml if it is missing; otherwise keeps its comments and saves the old file "
+                    "as config.yaml.bak-<time>. Exit code 0: written; 1: bad link or the folder fails the check.",
+        epilog="examples:\n  cvtailor setup folder https://drive.google.com/drive/folders/1AbC...\n"
+               "  cvtailor setup folder 1AbC...",
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    stp_folder.add_argument("link", help="the folder's Drive link, or its id")
+    stp_folder.add_argument("--repo", default=".")
     facts = sub.add_parser("facts", help="fact base commands")
     facts_sub = facts.add_subparsers(dest="command")
     check = facts_sub.add_parser("check", help="validate facts.json and its quotes against the resumes")
@@ -752,6 +790,8 @@ def main(argv: list[str] | None = None) -> int:
     lgn.add_argument("--repo", default=".")
 
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    if args.group == "setup" and args.setup_command == "folder":
+        return cmd_setup_folder(Path(args.repo), args.link)
     if args.group == "setup":
         return cmd_setup(Path(args.repo), args.step, args.as_json)
     if args.group == "doctor":
