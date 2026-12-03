@@ -231,3 +231,29 @@ def test_every_step_has_a_readme_section():
         assert f'<a id="setup-{step}"></a>' in readme, f"README has no section for setup step {step!r}"
     act = steps.next_setup_action([_r("token", "fail", "cvtailor login", "cvtailor login")])
     assert act["docs"] == "README.md#setup-token"
+
+
+class _Docs:
+    def __init__(self, error):
+        self.error = error
+
+    def get_doc(self, doc_id):
+        raise self.error
+
+
+@pytest.mark.parametrize("error, fix", [
+    (_http_error(404, {"error": {"message": "not found"}}), "share it with the account you signed in with"),
+    (_http_error(403, {"error": {"message": "docs.googleapis.com SERVICE_DISABLED"}}),
+     "enable it: https://console.cloud.google.com/apis/library/docs.googleapis.com"),
+])
+def test_unreadable_resume_waits_for_the_user(repo, error, fix):
+    ctx = steps.Ctx(repo, offline=False)
+    steps._config(ctx)
+    ctx.client = _Docs(error)
+    resumes = steps._resumes(ctx)
+    assert resumes.status == "fail" and resumes.fix.startswith(fix)
+    assert resumes.fix.endswith(", then cvtailor resumes check")
+    act = steps.next_setup_action([resumes])
+    assert act["action"] == "user_action"  # running `resumes check` again would not fix it: the agent would loop
+    facts = steps._facts(ctx)  # the unread resume is not reported again as an unknown one in every quote
+    assert facts.status == "ok", facts.message
