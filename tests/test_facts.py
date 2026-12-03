@@ -48,6 +48,17 @@ def test_numbers_in():
     assert numbers_in("from 42% to 17% across 120+ cases, 2.5M runs and 2 350K, ~10 minutes.") == [
         "42%", "17%", "120+", "2.5M", "2", "350K", "10"
     ]
+    assert numbers_in("Introduced k6 load tests with JUnit 5 for three teams.", ["JUnit 5", "k6"]) == []
+
+
+def test_tool_names_with_digits_are_not_numbers(resumes):
+    data = facts_data()
+    data["facts"][0]["claim"] = "Built plugin one with k6 and JUnit 5."
+    data["skills"] += [{"name": n, "aliases": [], "category": "Testing", "recency": "current", "evidence": ["f-001"]}
+                       for n in ("k6", "JUnit 5")]
+    assert check(data, resumes).problems == []
+    data["facts"][0]["claim"] = "Built plugin one with k6 for 5 teams."
+    assert check(data, resumes).problems == ["f-001: number '5' in claim is not in metrics"]
 
 
 def test_clean_data_has_no_problems(resumes):

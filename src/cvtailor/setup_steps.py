@@ -273,7 +273,7 @@ def _profile(ctx: Ctx) -> Result:
         return Result("profile", "fail", str(exc), f"fix {path.name}")
     if profile is None:
         return Result("profile", "warn", f"{path.name} not found: letters go without contacts and motivation",
-                      "create it, then write your name in it", "cvtailor profile init")
+                      "cvtailor profile init, then write your name under contacts", "cvtailor profile init")
     if not profile.contacts.name.strip():
         return Result("profile", "warn", "no name in contacts: the letter goes unsigned",
                       f"write your name under contacts in {path.name} yourself (contacts never go to a model)")
@@ -420,7 +420,7 @@ def next_setup_action(results: list[Result], step: str | None = None) -> dict:
         kind = "ask_user"
     else:
         kind = "run" if target.command and target.step not in USER_STEPS else "user_action"
-    fix = target.fix[:1].upper() + target.fix[1:]
+    fix = target.fix if target.fix.startswith("cvtailor ") else target.fix[:1].upper() + target.fix[1:]  # a command keeps its case
     act = {"action": kind, "step": target.step, "text": f"{target.message}. {fix}".rstrip(". ")}
     if target.question:
         act["question"] = target.question
