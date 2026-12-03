@@ -219,7 +219,7 @@ cvtailor eval calibrate-judge eval/results/<stamp>           # check the judge o
 
 ## Privacy
 
-- Your resumes, facts, configs, runs, and Google tokens are git-ignored. Check with `git status --ignored` before pushing a fork.
+- Your resumes, facts, configs, runs, Google tokens and the `*.bak-*` backups the commands make before changing them are git-ignored. `cvtailor setup gitignore` checks that (`--fix` adds missing lines); `git status --ignored` shows it before you push a fork.
 - The job posting, resume blocks, and verified facts are sent to the AI agent you use, to the tool set in `ai.executor` (Anthropic, OpenAI or Google), and to the reviewer in `second_reviewer`. Keep `facts.json` free of personal data. The prompt tells the model to leave it out.
 - From `profile.yaml`, only the motivation items and the relocation base are sent to the model. Contacts are written into the letter document by Python.
 - `credentials.json` and `token.json` give access to your whole Drive. Keep them local. You can revoke access at <https://myaccount.google.com/permissions>.

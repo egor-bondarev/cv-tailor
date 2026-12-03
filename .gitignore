@@ -5,6 +5,8 @@ token.json
 # Private data
 facts.json
 facts_report.md
+# backups that cvtailor makes before changing a private file
+*.bak-*
 config.yaml
 resumes.yaml
 profile.yaml
