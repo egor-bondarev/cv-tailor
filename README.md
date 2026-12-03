@@ -99,6 +99,13 @@ The parser expects a Google Doc with this structure (other layouts will fail lou
    - `motivation`: what you look for in work, one concrete item per entry with an `id`. The letter connects these items to what the company says about itself and never invents motivation beyond them.
    - `relocation`: your base city and a phrase such as `open to relocation`. It is mentioned only when the vacancy is in another city or country or restricts location.
 
+5. **Check the whole setup:**
+
+   ```bash
+   cvtailor doctor            # ok / warn / fail per step, with what to do; exit code 1 on any fail
+   cvtailor doctor --offline  # without calling Google
+   ```
+
 ## Usage
 
 **With Claude Code (recommended).** Open Claude Code in the repository root and paste a vacancy: "tailor my resume to this vacancy at Acme: …". The project skill [`.claude/skills/cv-tailor/SKILL.md`](.claude/skills/cv-tailor/SKILL.md) starts `cvtailor run`, which calls the model for every AI step itself (`claude -p`, a fresh small context per step); the chat only relays the resume question and shows the link to the copy. Review the suggestions (each has a comment with its reason and facts) in Google Docs, then say "done" and it runs the final check.
