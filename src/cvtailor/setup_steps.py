@@ -258,7 +258,7 @@ def _facts(ctx: Ctx) -> Result:
     s = report.stats
     summary = f"{s['facts']} facts, {s['verified']} verified"
     if report.problems:
-        return Result("facts", "fail", f"{summary}; {len(report.problems)} problems, first: {report.problems[0]}",
+        return Result("facts", "fail", f"{summary}; {len(report.problems)} problem{'s' * (len(report.problems) != 1)}, first: {report.problems[0]}",
                       "fix the facts it lists", "cvtailor facts check")
     review = "review them role by role, then cvtailor facts verify / reject / edit"
     if not s["verified"]:
