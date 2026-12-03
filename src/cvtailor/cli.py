@@ -58,7 +58,7 @@ def cmd_facts_check(repo: Path, offline: bool) -> int:
 
 
 def cmd_doctor(repo: Path, offline: bool, as_json: bool) -> int:
-    from cvtailor.setup_steps import STEPS, as_json as to_json, run_checks
+    from cvtailor.setup_steps import STEPS, as_json as to_json, readme_link, run_checks
     results = run_checks(repo, offline)
     if as_json:
         print(to_json(results))
@@ -67,7 +67,7 @@ def cmd_doctor(repo: Path, offline: bool, as_json: bool) -> int:
         for r in results:
             print(f"{r.status:<4}  {titles[r.step]:<20} {r.message}")
             if r.fix and r.status in ("warn", "fail"):
-                print(f"{'':<26} -> {r.fix}")
+                print(f"{'':<26} -> {r.fix} (see {readme_link(r.step)})")
     return 1 if any(r.status == "fail" for r in results) else 0
 
 
@@ -83,6 +83,8 @@ def cmd_setup(repo: Path, step: str | None, as_json: bool) -> int:
             print(f"warn: {w}")
         if act.get("command"):
             print(f"{'Run' if act['action'] == 'run' else 'Then run'}: {act['command']}")
+        if act.get("docs"):
+            print(f"By hand: {act['docs']}")
         if act.get("then"):
             print(f"After that: {act['then']}")
     return 0
@@ -1003,7 +1005,8 @@ def build_parser() -> argparse.ArgumentParser:
     stp.add_argument("--step", help="show this step even when it passes: python, config, model, credentials, "
                                     "token, folder, resumes, facts, profile, gitignore")
     stp.add_argument("--json", dest="as_json", action="store_true",
-                     help='print {"action", "step", "text", "question"?, "command"?, "then"?, "warnings"?}')
+                     help='print {"action", "step", "text", "question"?, "command"?, "then"?, "docs"?, '
+                          '"warnings"?}')
     stp.add_argument("--repo", default=".")
     stp_sub = stp.add_subparsers(dest="setup_command")
     stp_folder = stp_sub.add_parser(

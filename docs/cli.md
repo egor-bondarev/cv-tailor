@@ -78,7 +78,7 @@ options:
   -h, --help          show this help message and exit
   --step STEP         show this step even when it passes: python, config, model, credentials,
                       token, folder, resumes, facts, profile, gitignore
-  --json              print {"action", "step", "text", "question"?, "command"?, "then"?,
+  --json              print {"action", "step", "text", "question"?, "command"?, "then"?, "docs"?,
                       "warnings"?}
   --repo REPO         repository root (default: the current directory)
 
