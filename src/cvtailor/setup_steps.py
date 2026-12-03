@@ -340,6 +340,11 @@ STEPS: list[tuple[str, str, Callable[[Ctx], Result]]] = [
 ]
 
 
+def readme_link(step: str) -> str:
+    """The README section of a step: the same path by hand."""
+    return f"README.md#setup-{step}"
+
+
 def run_checks(repo: Path, offline: bool = False, which: Callable[[str], str | None] | None = None) -> list[Result]:
     ctx = Ctx(repo, offline, which or shutil.which)
     previous = socket.getdefaulttimeout()
@@ -422,6 +427,7 @@ def next_setup_action(results: list[Result], step: str | None = None) -> dict:
     if target.command:
         act["command"] = target.command
     act["then"] = "cvtailor setup"
+    act["docs"] = readme_link(target.step)
     return act
 
 
