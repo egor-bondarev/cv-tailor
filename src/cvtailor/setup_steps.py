@@ -34,7 +34,8 @@ class Result:
     step: str
     status: str  # ok | warn | fail | skip
     message: str
-    fix: str = ""
+    fix: str = ""  # what to do, for a person
+    command: str = ""  # the shell command that fixes or diagnoses it, when there is one
 
 
 @dataclass
@@ -57,10 +58,14 @@ def _python(ctx: Ctx) -> Result:
 
 
 def _config(ctx: Ctx) -> Result:
+    if not (ctx.repo / "config.yaml").exists():
+        return Result("config", "fail", "config.yaml not found", "copy config.example.yaml, then set output_folder_id",
+                      "cp -n config.example.yaml config.yaml")
     try:
         ctx.cfg = load_config(ctx.repo)
     except ConfigError as exc:
-        return Result("config", "fail", str(exc), "cp config.example.yaml config.yaml, then set output_folder_id")
+        return Result("config", "fail", str(exc), "cp config.example.yaml config.yaml, then set output_folder_id",
+                      "cp -n config.example.yaml config.yaml")
     if ctx.cfg.output_folder_id.startswith("<"):
         ctx.cfg = None
         return Result("config", "fail", "output_folder_id is still the placeholder",
@@ -106,13 +111,13 @@ def _credentials(ctx: Ctx) -> Result:
 def _token(ctx: Ctx) -> Result:
     path = ctx.repo / "token.json"
     if not path.exists():
-        return Result("token", "fail", "not signed in to Google", "cvtailor login")
+        return Result("token", "fail", "not signed in to Google", "cvtailor login", "cvtailor login")
     try:
         scopes = set(json.loads(path.read_text()).get("scopes") or [])
     except (json.JSONDecodeError, UnicodeDecodeError):
-        return Result("token", "fail", "token.json is broken", "cvtailor login")
+        return Result("token", "fail", "token.json is broken", "cvtailor login", "cvtailor login")
     if scopes and not set(SCOPES) <= scopes:
-        return Result("token", "fail", "token lacks the Docs or Drive scope", "cvtailor login")
+        return Result("token", "fail", "token lacks the Docs or Drive scope", "cvtailor login", "cvtailor login")
     if ctx.offline:
         return Result("token", "ok", "token.json present (not refreshed: offline)")
     if ctx.cfg is None:
@@ -126,8 +131,8 @@ def _token(ctx: Ctx) -> Result:
     except AuthRequired as exc:
         if "invalid_grant" in str(exc):  # an app in Testing mode gets a refresh token for 7 days
             return Result("token", "fail", "sign-in expired or revoked (Testing-mode apps sign out after 7 days)",
-                          "cvtailor login")
-        return Result("token", "fail", str(exc), "cvtailor login")
+                          "cvtailor login", "cvtailor login")
+        return Result("token", "fail", str(exc), "cvtailor login", "cvtailor login")
     except OSError as exc:
         return Result("token", "fail", f"cannot reach Google ({exc})", "check the network, then run doctor again")
     return Result("token", "ok", "token refreshes")
@@ -175,12 +180,21 @@ def _folder(ctx: Ctx) -> Result:
 
 
 def _resumes(ctx: Ctx) -> Result:
+    if not (ctx.repo / "resumes.yaml").exists():
+        return Result("resumes", "fail", "resumes.yaml not found", "copy resumes.example.yaml, then add your resumes",
+                      "cp -n resumes.example.yaml resumes.yaml")
     try:
         ctx.resume_cfgs = load_resumes(ctx.repo)
     except ConfigError as exc:
-        return Result("resumes", "fail", str(exc), "cp resumes.example.yaml resumes.yaml, then add your resumes")
+        return Result("resumes", "fail", str(exc), "cp resumes.example.yaml resumes.yaml, then add your resumes",
+                      "cp -n resumes.example.yaml resumes.yaml")
     if not ctx.resume_cfgs:
         return Result("resumes", "fail", "resumes.yaml lists no resumes", "add at least one resume to resumes.yaml")
+    unfilled = [r.id for r in ctx.resume_cfgs if r.doc_id.startswith("<")]
+    if unfilled:
+        return Result("resumes", "fail", f"doc_id not filled in for {', '.join(unfilled)}",
+                      "set doc_id in resumes.yaml to the part of the Google Doc URL between /d/ and /edit, "
+                      "or remove the entries you do not use")
     if ctx.offline:
         return Result("resumes", "ok", f"{len(ctx.resume_cfgs)} in resumes.yaml (not opened: offline)")
     if ctx.client is None:
@@ -210,13 +224,14 @@ def _facts(ctx: Ctx) -> Result:
         return Result("facts", "fail", f"{ctx.cfg.facts_path} not found",
                       "build it from your resumes with prompts/build_facts.md")
     except FactsError as exc:
-        return Result("facts", "fail", str(exc), "fix the file, then cvtailor facts check")
+        return Result("facts", "fail", str(exc), "fix the file, then cvtailor facts check",
+                      "cvtailor facts check")
     report = check_facts(facts, ctx.resumes or None)
     s = report.stats
     summary = f"{s['facts']} facts, {s['verified']} verified"
     if report.problems:
         return Result("facts", "fail", f"{summary}; {len(report.problems)} problems, first: {report.problems[0]}",
-                      "cvtailor facts check")
+                      "fix the facts it lists", "cvtailor facts check")
     if not s["verified"]:
         return Result("facts", "warn", f"{summary}: runs use only verified facts", "verify the facts")
     return Result("facts", "ok", summary)
@@ -249,7 +264,7 @@ def _gitignore(ctx: Ctx) -> Result:
         return Result("gitignore", "skip", "git not found")
     if tracked:
         return Result("gitignore", "fail", f"private files tracked by git: {', '.join(tracked)}",
-                      f"git rm --cached {' '.join(tracked)}")
+                      "remove them from git (the files stay on disk)", f"git rm --cached {' '.join(tracked)}")
     if not_ignored:
         return Result("gitignore", "fail", f"not in .gitignore: {', '.join(not_ignored)}",
                       "add them to .gitignore")
@@ -279,6 +294,36 @@ def run_checks(repo: Path, offline: bool = False, which: Callable[[str], str | N
         return [check(ctx) for _, _, check in STEPS]
     finally:
         socket.setdefaulttimeout(previous)
+
+
+# Steps fixed in a browser or by hand even when a command exists: `login` waits for the user to sign in.
+USER_STEPS = {"token"}
+FIRST_RUN = ("Setup is complete. Paste a vacancy or a link to it into the cv-tailor skill, or run "
+             "`cvtailor run --url <vacancy link>`.")
+
+
+def next_setup_action(results: list[Result], step: str | None = None) -> dict:
+    """The one thing to do next, like `cvtailor next`: `run` (a command to run now), `user_action` (what the user
+    does, with a command when one helps), or `done`. With `step`, that step's state even when it is ok."""
+    if step:
+        target = next((r for r in results if r.step == step), None)
+        if target is None:
+            return {"action": "done", "step": step,
+                    "text": f"unknown step {step!r}; steps: {', '.join(s for s, _, _ in STEPS)}"}
+        if target.status in ("ok", "skip"):
+            return {"action": "done", "step": step, "text": f"{target.status}: {target.message}"}
+    else:
+        target = next((r for r in results if r.status == "fail"), None)
+        if target is None:
+            warnings = [f"{r.step}: {r.message} -> {r.fix}" for r in results if r.status == "warn"]
+            return {"action": "done", "step": "all", "text": FIRST_RUN, "warnings": warnings}
+    kind = "run" if target.command and target.step not in USER_STEPS else "user_action"
+    fix = target.fix[:1].upper() + target.fix[1:]
+    act = {"action": kind, "step": target.step, "text": f"{target.message}. {fix}".rstrip(". ")}
+    if target.command:
+        act["command"] = target.command
+    act["then"] = "cvtailor setup"
+    return act
 
 
 def as_json(results: list[Result]) -> str:

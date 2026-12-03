@@ -1,9 +1,10 @@
-"""cvtailor command line: doctor, facts check, init, next, run, letter, revise, final, eval, login."""
+"""cvtailor command line: doctor, setup, facts check, init, next, run, letter, revise, final, eval, login."""
 
 from __future__ import annotations
 
 import argparse
 import sys
+from importlib.metadata import version
 from pathlib import Path
 
 from cvtailor.config import Config, ConfigError, ResumeConfig, load_config, load_resumes
@@ -68,6 +69,23 @@ def cmd_doctor(repo: Path, offline: bool, as_json: bool) -> int:
             if r.fix and r.status in ("warn", "fail"):
                 print(f"{'':<26} -> {r.fix}")
     return 1 if any(r.status == "fail" for r in results) else 0
+
+
+def cmd_setup(repo: Path, step: str | None, as_json: bool) -> int:
+    import json
+    from cvtailor.setup_steps import next_setup_action, run_checks
+    act = next_setup_action(run_checks(repo), step)
+    if as_json:
+        print(json.dumps(act, ensure_ascii=False))
+    else:
+        print(act["text"])
+        for w in act.get("warnings", []):
+            print(f"warn: {w}")
+        if act.get("command"):
+            print(f"{'Run' if act['action'] == 'run' else 'Then run'}: {act['command']}")
+        if act.get("then"):
+            print(f"After that: {act['then']}")
+    return 0
 
 
 def _deps(repo: Path):
@@ -537,6 +555,7 @@ def cmd_eval_calibrate_judge(repo: Path, results: str, judge: str, judge_model: 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="cvtailor")
+    parser.add_argument("--version", action="version", version=f"cvtailor {version('cvtailor')}")
     sub = parser.add_subparsers(dest="group")
     doc = sub.add_parser(
         "doctor", help="check the setup: model command, Google sign-in and access, resumes, facts, profile",
@@ -549,6 +568,19 @@ def main(argv: list[str] | None = None) -> int:
     doc.add_argument("--json", dest="as_json", action="store_true",
                      help="print a JSON list of {step, status, message, fix}")
     doc.add_argument("--repo", default=".")
+    stp = sub.add_parser(
+        "setup", help="the next setup step to do, one at a time (uses the doctor checks)",
+        description="Run the doctor checks and print the one next thing to do. Actions: run (a command to run "
+                    "now), user_action (something the user does, e.g. in a browser, with a command when one helps), "
+                    "done (setup complete; lists warnings). After a run or user_action, call setup again. "
+                    "Calls Google. Exit code 0.",
+        epilog="examples:\n  cvtailor setup\n  cvtailor setup --json\n  cvtailor setup --step token",
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    stp.add_argument("--step", help="show this step even when it passes: python, config, model, credentials, "
+                                    "token, folder, resumes, facts, profile, gitignore")
+    stp.add_argument("--json", dest="as_json", action="store_true",
+                     help='print {"action", "step", "text", "command"?, "then"?, "warnings"?}')
+    stp.add_argument("--repo", default=".")
     facts = sub.add_parser("facts", help="fact base commands")
     facts_sub = facts.add_subparsers(dest="command")
     check = facts_sub.add_parser("check", help="validate facts.json and its quotes against the resumes")
@@ -720,6 +752,8 @@ def main(argv: list[str] | None = None) -> int:
     lgn.add_argument("--repo", default=".")
 
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    if args.group == "setup":
+        return cmd_setup(Path(args.repo), args.step, args.as_json)
     if args.group == "doctor":
         return cmd_doctor(Path(args.repo), args.offline, args.as_json)
     if args.group == "facts" and getattr(args, "command", None) == "check":

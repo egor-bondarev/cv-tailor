@@ -54,6 +54,15 @@ The parser expects a Google Doc with this structure (other layouts will fail lou
 
 ## Setup
 
+The quick path: create the environment, then let `setup` show one step at a time.
+
+```bash
+python3 scripts/bootstrap.py   # finds Python 3.11+, creates .venv, installs cvtailor; safe to run again
+.venv/bin/cvtailor setup       # the next thing to do; run it again after each step
+```
+
+`setup` runs the same checks as `cvtailor doctor` and stops at the first failing one. The steps below are the same path by hand.
+
 1. **Google OAuth.** Follow [docs/google-setup.md](docs/google-setup.md) to get `credentials.json`, then run the check script:
 
    ```bash
