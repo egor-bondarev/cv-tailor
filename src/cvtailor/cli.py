@@ -1,4 +1,4 @@
-"""cvtailor command line: facts check, init, next, run, letter, revise, final, eval, login."""
+"""cvtailor command line: doctor, facts check, init, next, run, letter, revise, final, eval, login."""
 
 from __future__ import annotations
 
@@ -54,6 +54,20 @@ def cmd_facts_check(repo: Path, offline: bool) -> int:
         print(f"problem: {p}")
     print("OK" if not problems else f"{len(problems)} problems")
     return 1 if problems else 0
+
+
+def cmd_doctor(repo: Path, offline: bool, as_json: bool) -> int:
+    from cvtailor.setup_steps import STEPS, as_json as to_json, run_checks
+    results = run_checks(repo, offline)
+    if as_json:
+        print(to_json(results))
+    else:
+        titles = {step: title for step, title, _ in STEPS}
+        for r in results:
+            print(f"{r.status:<4}  {titles[r.step]:<20} {r.message}")
+            if r.fix and r.status in ("warn", "fail"):
+                print(f"{'':<26} -> {r.fix}")
+    return 1 if any(r.status == "fail" for r in results) else 0
 
 
 def _deps(repo: Path):
@@ -524,6 +538,17 @@ def cmd_eval_calibrate_judge(repo: Path, results: str, judge: str, judge_model: 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="cvtailor")
     sub = parser.add_subparsers(dest="group")
+    doc = sub.add_parser(
+        "doctor", help="check the setup: model command, Google sign-in and access, resumes, facts, profile",
+        description="Check every setup step and print ok / warn / fail with one line of what to do. "
+                    "Exit code 0: no fail; 1: at least one fail. Reads the local files and, unless --offline, "
+                    "Google (opens the output folder and every resume). Never opens a browser.",
+        epilog="examples:\n  cvtailor doctor\n  cvtailor doctor --offline\n  cvtailor doctor --json",
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    doc.add_argument("--offline", action="store_true", help="skip the checks that call Google")
+    doc.add_argument("--json", dest="as_json", action="store_true",
+                     help="print a JSON list of {step, status, message, fix}")
+    doc.add_argument("--repo", default=".")
     facts = sub.add_parser("facts", help="fact base commands")
     facts_sub = facts.add_subparsers(dest="command")
     check = facts_sub.add_parser("check", help="validate facts.json and its quotes against the resumes")
@@ -695,6 +720,8 @@ def main(argv: list[str] | None = None) -> int:
     lgn.add_argument("--repo", default=".")
 
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    if args.group == "doctor":
+        return cmd_doctor(Path(args.repo), args.offline, args.as_json)
     if args.group == "facts" and getattr(args, "command", None) == "check":
         return cmd_facts_check(Path(args.repo), args.offline)
     if args.group == "init":
