@@ -11,9 +11,9 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from cvtailor.models import ParsedResume
+from cvtailor.numbers import metric_tokens, number_tokens, protected_names
 
 FactType = Literal["achievement", "responsibility", "built", "scope", "leadership", "recognition"]
-_NUMBER = re.compile(r"\d[\d.,]*[%+]?[KkMm]?")
 _UNRESOLVED = re.compile(r"Conflict:|UNRESOLVED")
 COVERABLE_KINDS = {"bullet", "intro"}
 
@@ -99,13 +99,15 @@ def load_facts(source: Path | str | dict) -> FactsFile:
         raise FactsError("facts.json does not match the schema:\n  " + "\n  ".join(lines)) from None
 
 
-def numbers_in(text: str) -> list[str]:
-    """Digit-bearing tokens as written (`42%`, `2.5M`, `120+`, `350K`)."""
-    return [m.group().rstrip(".,") for m in _NUMBER.finditer(text)]
+def numbers_in(text: str, protected: list[str] | tuple[str, ...] = ()) -> list[str]:
+    """Numbers written in digits (`42%`, `2.5M`, `120+`), not names like `k6`; number words stay text here."""
+    return [tok for tok in number_tokens(text, protected) if tok in text]
 
 
-def _metric_text(facts: list[Fact]) -> str:
-    return " | ".join(m.value for f in facts for m in f.metrics)
+def _metric_numbers(facts: list[Fact]) -> tuple[str, set[str]]:
+    """The metric values as one text (a claim's `2.5M` may sit inside `2.5M runs`) and as number tokens."""
+    values = [m.value for f in facts for m in f.metrics]
+    return " | ".join(values), metric_tokens(values)
 
 
 def check_facts(facts: FactsFile, resumes: dict[str, ParsedResume] | None, partial: bool = False) -> FactsReport:
@@ -116,6 +118,8 @@ def check_facts(facts: FactsFile, resumes: dict[str, ParsedResume] | None, parti
     id_set = set(ids)
     roles = {r.id for r in facts.roles}
     skill_names = {s.name for s in facts.skills} | {a for s in facts.skills for a in s.aliases}
+    # names with digits (`k6`, `JUnit 5`, `ISO 27001`) are not quantities, as in the edit checks
+    protected = protected_names(sorted(skill_names), [b.text for r in (resumes or {}).values() for b in r.blocks])
 
     for fid, n in Counter(ids).items():
         if n > 1:
@@ -126,9 +130,9 @@ def check_facts(facts: FactsFile, resumes: dict[str, ParsedResume] | None, parti
         for s in f.skills:
             if s not in skill_names:
                 problems.append(f"{f.id}: skill {s!r} is not in skills[]")
-        values = _metric_text([f])
-        for tok in numbers_in(f.claim):
-            if tok not in values:
+        text, tokens = _metric_numbers([f])
+        for tok in numbers_in(f.claim, protected):
+            if tok not in text and tok not in tokens:
                 problems.append(f"{f.id}: number {tok!r} in claim is not in metrics")
         if _UNRESOLVED.search(f.notes):
             problems.append(f"{f.id}: unresolved note: {f.notes[:60]!r}")
@@ -144,7 +148,7 @@ def check_facts(facts: FactsFile, resumes: dict[str, ParsedResume] | None, parti
         warnings.append(f"{len(unverified)} facts not verified (not used for edits): {', '.join(unverified[:20])}")
 
     if resumes is not None:
-        _check_against_resumes(facts, resumes, problems, warnings, partial)
+        _check_against_resumes(facts, resumes, problems, warnings, partial, protected)
 
     stats = {"facts": len(facts.facts), "verified": len(facts.facts) - len(unverified),
              "roles": len(facts.roles), "skills": len(facts.skills)}
@@ -152,7 +156,8 @@ def check_facts(facts: FactsFile, resumes: dict[str, ParsedResume] | None, parti
 
 
 def _check_against_resumes(
-    facts: FactsFile, resumes: dict[str, ParsedResume], problems: list[str], warnings: list[str], partial: bool = False
+    facts: FactsFile, resumes: dict[str, ParsedResume], problems: list[str], warnings: list[str], partial: bool = False,
+    protected: list[str] | tuple[str, ...] = (),
 ) -> None:
     covering: dict[tuple[str, str], list[Fact]] = {}
     for f in facts.facts:
@@ -176,9 +181,9 @@ def _check_against_resumes(
                 if b.editable and b.kind in COVERABLE_KINDS:
                     warnings.append(f"{rid}/{b.id}: editable block not covered by any fact: {b.text[:50]!r}")
                 continue
-            values = _metric_text(fs)
-            for tok in numbers_in(b.text):
-                if tok not in values:
+            text, tokens = _metric_numbers(fs)
+            for tok in numbers_in(b.text, protected):
+                if tok not in text and tok not in tokens:
                     problems.append(
                         f"{rid}/{b.id}: number {tok!r} not in metrics of covering facts {[f.id for f in fs]}"
                     )

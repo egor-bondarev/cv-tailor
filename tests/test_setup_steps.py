@@ -144,6 +144,7 @@ def test_setup_actions():
     # login opens a browser: the user signs in, so it is never a plain `run`
     login = steps.next_setup_action([_r("token", "fail", "cvtailor login", "cvtailor login")])
     assert login["action"] == "user_action" and login["command"] == "cvtailor login"
+    assert login["text"].endswith(". cvtailor login")  # a command in the text keeps its case
     assert steps.next_setup_action([_r("credentials", "fail", "download it")])["action"] == "user_action"
 
     assert steps.next_setup_action(ok, "config") == {"action": "done", "step": "config", "text": "ok: config is ok"}
