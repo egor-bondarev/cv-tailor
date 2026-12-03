@@ -1,4 +1,4 @@
-"""cvtailor command line: doctor, setup, resumes, facts check, init, next, run, letter, revise, final, eval, login."""
+"""cvtailor command line: doctor, setup, resumes, profile, facts check, init, next, run, letter, revise, final, eval, login."""
 
 from __future__ import annotations
 
@@ -315,6 +315,66 @@ def cmd_facts_build(repo: Path, extra: str | None, out: str | None, force: bool,
     if u.get("output_tokens") is not None:
         print(f"model output: {u['output_tokens']:,} tokens" + (f", cost ${u['cost_usd']:.2f}" if u.get("cost_usd") else ""))
     print("Next: read the report, then review the facts: cvtailor facts review --unverified")
+    return 0
+
+
+def cmd_profile(repo: Path, args) -> int:
+    from cvtailor import profile as pf
+    from cvtailor.setup_steps import backup
+    try:
+        path = repo / load_config(repo).profile_path
+    except ConfigError:
+        path = repo / "profile.yaml"
+    if args.command == "init":
+        if path.exists():
+            print(f"{path.name} exists; nothing changed (cvtailor profile check shows what it holds)")
+            return 0
+        path.write_text(pf.init_text((repo / "profile.example.yaml").read_text()))
+        print(f"created {path.name}. Write your name under contacts yourself (it signs the letter; contacts stay "
+              "local and never go to a model), then add what you look for in work: "
+              "cvtailor profile motivation add --text '…'")
+        return 0
+    try:
+        profile = pf.load_profile(path)
+    except ConfigError as exc:
+        print(f"ERROR: {exc}")
+        return 1
+    if profile is None:
+        print(f"ERROR: {path.name} not found: cvtailor profile init")
+        return 1
+    if args.command == "check":
+        c = profile.contacts
+        filled = [k for k in ("name", "email", "phone", "linkedin") if getattr(c, k).strip()]
+        print(f"contacts filled: {', '.join(filled) or 'none'}")
+        print(f"motivation: {len(profile.motivation)} items" + "".join(f"\n  {m.id}: {m.text}" for m in profile.motivation))
+        print(f"relocation: {'base ' + profile.relocation.base if profile.relocation else 'not set'}")
+        if not c.name.strip():
+            print(f"warning: no name: the letter goes unsigned; write it in {path.name} under contacts")
+        if not profile.motivation:
+            print("warning: no motivation: the letter cannot say why this company")
+        return 0
+    items = [m.model_dump() for m in profile.motivation]
+    if args.mcommand == "add":
+        new_id = args.id or pf.motivation_id(args.text)
+        if any(m["id"] == new_id for m in items):
+            print(f"ERROR: motivation id {new_id!r} is taken: pass another with --id")
+            return 1
+        items.append({"id": new_id, "text": args.text.strip()})
+        said = f"added motivation {new_id!r}"
+    else:
+        if not any(m["id"] == args.id for m in items):
+            print(f"ERROR: no motivation {args.id!r}; ids: {', '.join(m['id'] for m in items) or 'none'}")
+            return 1
+        items = [m for m in items if m["id"] != args.id]
+        said = f"removed motivation {args.id!r}"
+    try:
+        text = pf.set_motivation(path.read_text(), items)
+    except ConfigError as exc:
+        print(f"ERROR: {exc}")
+        return 1
+    saved = backup(path).name
+    path.write_text(text)
+    print(f"{said}; the old file is {saved}")
     return 0
 
 
@@ -850,6 +910,34 @@ def main(argv: list[str] | None = None) -> int:
         formatter_class=argparse.RawDescriptionHelpFormatter)
     res_chk.add_argument("--id", dest="resume_id", help="check only this resume")
     res_chk.add_argument("--repo", default=".")
+    prof = sub.add_parser("profile", help="your profile for cover letters: create, check, motivation")
+    prof_sub = prof.add_subparsers(dest="command")
+    p_init = prof_sub.add_parser(
+        "init", help="create profile.yaml with empty contacts",
+        description="Create profile.yaml from profile.example.yaml with its comments, but without the example's "
+                    "contacts, motivation and relocation. Does nothing when the file exists. Write the contacts "
+                    "yourself: they stay local and never go to a model.")
+    p_check = prof_sub.add_parser(
+        "check", help="show what profile.yaml holds",
+        description="Validate profile.yaml and print which contacts are filled (not their values), the motivation "
+                    "items and the relocation base. Exit code 1 when the file is missing or invalid.")
+    p_mot = prof_sub.add_parser("motivation", help="add or remove what you look for in work")
+    p_mot_sub = p_mot.add_subparsers(dest="mcommand", required=True)
+    p_add = p_mot_sub.add_parser(
+        "add", help="add one motivation item",
+        description="Add one concrete thing you look for in work. The letter connects these items to what a "
+                    "company says about itself and never invents motivation beyond them. Rewrites only the "
+                    "motivation list (comments inside it are not kept); backs up the old file.",
+        epilog="examples:\n  cvtailor profile motivation add --text 'Build test infrastructure other engineers rely "
+               "on.'\n  cvtailor profile motivation add --id product-vision --text 'A company that knows what it "
+               "builds and why.'", formatter_class=argparse.RawDescriptionHelpFormatter)
+    p_add.add_argument("--text", required=True, help="one concrete item, one sentence")
+    p_add.add_argument("--id", help="lowercase id with hyphens (default: from the first words of the text)")
+    p_rm = p_mot_sub.add_parser("remove", help="remove one motivation item",
+                                description="Remove a motivation item by id; backs up the old file.")
+    p_rm.add_argument("id")
+    for sp in (p_init, p_check, p_add, p_rm):
+        sp.add_argument("--repo", default=".")
     facts = sub.add_parser("facts", help="fact base commands")
     facts_sub = facts.add_subparsers(dest="command")
     check = facts_sub.add_parser("check", help="validate facts.json and its quotes against the resumes")
@@ -1075,6 +1163,11 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_setup_folder(Path(args.repo), args.link)
     if args.group == "setup":
         return cmd_setup(Path(args.repo), args.step, args.as_json)
+    if args.group == "profile":
+        if not args.command:
+            prof.print_help()
+            return 2
+        return cmd_profile(Path(args.repo), args)
     if args.group == "resumes":
         if args.command == "add":
             return cmd_resumes_add(Path(args.repo), args.link, args.label, args.resume_id, args.focus)

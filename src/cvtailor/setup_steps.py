@@ -269,9 +269,16 @@ def _profile(ctx: Ctx) -> Result:
         return Result("profile", "fail", str(exc), f"fix {path.name}")
     if profile is None:
         return Result("profile", "warn", f"{path.name} not found: letters go without contacts and motivation",
-                      f"cp profile.example.yaml {path.name}, then fill it in")
+                      "create it, then write your name in it", "cvtailor profile init")
     if not profile.contacts.name.strip():
-        return Result("profile", "warn", "no name in contacts: the letter goes unsigned", f"fill in {path.name}")
+        return Result("profile", "warn", "no name in contacts: the letter goes unsigned",
+                      f"write your name under contacts in {path.name} yourself (contacts never go to a model)")
+    if not profile.motivation:
+        return Result("profile", "warn", "no motivation: the letter cannot say why this company",
+                      "add what you look for in work, one item each",
+                      "cvtailor profile motivation add --text {answer}",
+                      "What do you look for in work? One concrete thing per answer, e.g. 'Build test infrastructure "
+                      "other engineers rely on.' You can add more later.")
     return Result("profile", "ok", path.name)
 
 
@@ -330,7 +337,10 @@ def folder_id_from(link: str) -> str | None:
 
 def backup(path: Path) -> Path:
     """Copy a file to <name>.bak-<time> before it is changed; returns the copy."""
-    copy = path.with_name(f"{path.name}.bak-{datetime.now():%Y%m%d-%H%M%S}")
+    stamp = f"{path.name}.bak-{datetime.now():%Y%m%d-%H%M%S}"
+    copy, n = path.with_name(stamp), 2
+    while copy.exists():  # two changes in one second must not overwrite the first copy
+        copy, n = path.with_name(f"{stamp}-{n}"), n + 1
     shutil.copy2(path, copy)
     return copy
 

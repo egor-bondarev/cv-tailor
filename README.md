@@ -101,8 +101,12 @@ python3 scripts/bootstrap.py   # finds Python 3.11+, creates .venv, installs cvt
 4. **Profile for the cover letter** (optional, but without it the letter is unsigned and has no motivation):
 
    ```bash
-   cp profile.example.yaml profile.yaml
+   cvtailor profile init                                  # profile.yaml with the example's comments, no sample data
+   cvtailor profile motivation add --text 'Build test infrastructure other engineers rely on.'
+   cvtailor profile check                                 # which contacts are filled, motivation, relocation
    ```
+
+   Write the contacts into `profile.yaml` yourself: they stay local and never go to a model.
 
    - `contacts`: your name signs the letter; email, phone and LinkedIn go above it only with `cover_letter.header: true`. They stay local.
    - `motivation`: what you look for in work, one concrete item per entry with an `id`. The letter connects these items to what the company says about itself and never invents motivation beyond them.
