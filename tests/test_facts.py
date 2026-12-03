@@ -149,3 +149,12 @@ def test_check_partial_skips_other_resumes(resumes):
     data["facts"][0]["used_in"].append({"resume_id": "other", "quote": "x"})
     assert check_facts(load_facts(data), resumes, partial=True).problems == []
     assert check_facts(load_facts(data), resumes).problems
+
+
+def test_quote_miss_points_at_the_difference():
+    from cvtailor.facts import quote_miss
+    from types import SimpleNamespace
+    blocks = [SimpleNamespace(text="Raised automated coverage of payment API endpoints from 40% to 85%.")]
+    assert quote_miss("Raised automated coverage of payment API endpoints from 40% to 95%", blocks) == (
+        "it matches up to '…ent API endpoints from 40% to ', then the quote has '95%' and the resume '85%.'")
+    assert quote_miss("Something else entirely.", blocks) == "'Something else entirely.'"

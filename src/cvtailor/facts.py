@@ -104,6 +104,18 @@ def numbers_in(text: str, protected: list[str] | tuple[str, ...] = ()) -> list[s
     return [tok for tok in number_tokens(text, protected) if tok in text]
 
 
+def quote_miss(quote: str, blocks) -> str:
+    """Where a quote stops matching the resume: the longest start of it found in a block, and what follows in each."""
+    texts = [b.text for b in blocks]
+    k = next((k for k in range(len(quote) - 1, 0, -1) if any(quote[:k] in t for t in texts)), 0)
+    if k < 12:  # too little in common to point at a place
+        return repr(quote[:80] + ("…" if len(quote) > 80 else ""))
+    text = next(t for t in texts if quote[:k] in t)
+    at = text.index(quote[:k]) + k
+    matched = "…" * (k > 30) + quote[max(0, k - 30):k]
+    return f"it matches up to {matched!r}, then the quote has {quote[k:k + 30]!r} and the resume {text[at:at + 30]!r}"
+
+
 def _metric_numbers(facts: list[Fact]) -> tuple[str, set[str]]:
     """The metric values as one text (a claim's `2.5M` may sit inside `2.5M runs`) and as number tokens."""
     values = [m.value for f in facts for m in f.metrics]
@@ -170,7 +182,7 @@ def _check_against_resumes(
                 continue
             hits = [b for b in resume.blocks if u.quote in b.text]
             if not hits:
-                problems.append(f"{f.id}: quote not found in {u.resume_id}: {u.quote[:60]!r}")
+                problems.append(f"{f.id}: quote not found in {u.resume_id}: {quote_miss(u.quote, resume.blocks)}")
             for b in hits:
                 covering.setdefault((u.resume_id, b.id), []).append(f)
 

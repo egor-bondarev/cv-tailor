@@ -53,7 +53,7 @@ def cmd_facts_check(repo: Path, offline: bool) -> int:
         print(f"warning: {w}")
     for p in problems:
         print(f"problem: {p}")
-    print("OK" if not problems else f"{len(problems)} problems")
+    print("OK" if not problems else f"{len(problems)} problem{'s' * (len(problems) != 1)}")
     return 1 if problems else 0
 
 
