@@ -27,7 +27,11 @@ from cvtailor.resumes import check_layout
 
 NETWORK_TIMEOUT_S = 20
 MIN_PYTHON = (3, 11)
-PRIVATE_FILES = ("credentials.json", "token.json", "config.yaml", "resumes.yaml", "profile.yaml", "runs/")
+# (a path to test, the .gitignore line that covers it): the files that hold secrets or private data. Backups of
+# them (<name>.bak-<time>, made by the commands that change them) hold the same data.
+PRIVATE = (("credentials.json", "credentials.json"), ("token.json", "token.json"), ("config.yaml", "config.yaml"),
+           ("resumes.yaml", "resumes.yaml"), ("profile.yaml", "profile.yaml"), ("runs/", "runs/"),
+           ("facts_report.md", "facts_report.md"), ("config.yaml.bak-0", "*.bak-*"))
 
 
 @dataclass
@@ -282,23 +286,42 @@ def _profile(ctx: Ctx) -> Result:
     return Result("profile", "ok", path.name)
 
 
-def _gitignore(ctx: Ctx) -> Result:
-    files = list(PRIVATE_FILES) + ([ctx.cfg.facts_path] if ctx.cfg else [])
-    git = ["git", "-C", str(ctx.repo)]
+def gitignore_state(repo: Path, cfg: Config | None) -> tuple[list[str], list[str]] | str:
+    """(.gitignore lines missing, private files tracked by git), or why it cannot be checked."""
+    paths = (cfg.facts_path, cfg.profile_path) if cfg else \
+        (Config.model_fields["facts_path"].default, Config.model_fields["profile_path"].default)
+    private = list(PRIVATE) + [(p, p) for p in paths]
+    git = ["git", "-C", str(repo)]
     try:
         if subprocess.run(git + ["rev-parse"], capture_output=True).returncode != 0:
-            return Result("gitignore", "skip", "not a git repository")
-        not_ignored = [f for f in files
-                       if subprocess.run(git + ["check-ignore", "-q", "--no-index", f]).returncode != 0]
-        tracked = subprocess.run(git + ["ls-files", "--", *files], capture_output=True, text=True).stdout.split()
+            return "not a git repository"
+        missing = list(dict.fromkeys(line for path, line in private if subprocess.run(
+            git + ["check-ignore", "-q", "--no-index", path]).returncode != 0))
+        tracked = subprocess.run(git + ["ls-files", "--", *{line for _, line in private}],
+                                 capture_output=True, text=True).stdout.split()
     except OSError:
-        return Result("gitignore", "skip", "git not found")
+        return "git not found"
+    return missing, tracked
+
+
+def fix_gitignore(repo: Path, lines: list[str]) -> None:
+    path = repo / ".gitignore"
+    text = path.read_text() if path.exists() else ""
+    block = "\n# Private data of cv-tailor (added by `cvtailor setup gitignore --fix`)\n" + "\n".join(lines) + "\n"
+    path.write_text(text + ("\n" if text and not text.endswith("\n") else "") + block)
+
+
+def _gitignore(ctx: Ctx) -> Result:
+    state = gitignore_state(ctx.repo, ctx.cfg)
+    if isinstance(state, str):
+        return Result("gitignore", "skip", state)
+    missing, tracked = state
     if tracked:
         return Result("gitignore", "fail", f"private files tracked by git: {', '.join(tracked)}",
                       "remove them from git (the files stay on disk)", f"git rm --cached {' '.join(tracked)}")
-    if not_ignored:
-        return Result("gitignore", "fail", f"not in .gitignore: {', '.join(not_ignored)}",
-                      "add them to .gitignore")
+    if missing:
+        return Result("gitignore", "fail", f"not in .gitignore: {', '.join(missing)}",
+                      "add them to .gitignore", "cvtailor setup gitignore --fix")
     return Result("gitignore", "ok", "private files are ignored")
 
 

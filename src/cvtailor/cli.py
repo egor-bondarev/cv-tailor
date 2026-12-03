@@ -88,6 +88,31 @@ def cmd_setup(repo: Path, step: str | None, as_json: bool) -> int:
     return 0
 
 
+def cmd_setup_gitignore(repo: Path, fix: bool) -> int:
+    from cvtailor.setup_steps import fix_gitignore, gitignore_state
+    try:
+        cfg = load_config(repo)
+    except ConfigError:
+        cfg = None
+    state = gitignore_state(repo, cfg)
+    if isinstance(state, str):
+        print(f"ERROR: {state}")
+        return 1
+    missing, tracked = state
+    if missing and fix:
+        fix_gitignore(repo, missing)
+        print(f"added to .gitignore: {', '.join(missing)}")
+        missing = []
+    elif missing:
+        print(f"not in .gitignore: {', '.join(missing)} (add them with --fix)")
+    if tracked:
+        print(f"tracked by git: {', '.join(tracked)}; remove them from git, the files stay on disk: "
+              f"git rm --cached {' '.join(tracked)}")
+    if not missing and not tracked:
+        print("private files are ignored and not tracked")
+    return 1 if missing or tracked else 0
+
+
 def cmd_setup_folder(repo: Path, link: str) -> int:
     import socket
     from cvtailor.setup_steps import NETWORK_TIMEOUT_S, check_folder, folder_id_from, set_output_folder
@@ -884,6 +909,16 @@ def main(argv: list[str] | None = None) -> int:
         formatter_class=argparse.RawDescriptionHelpFormatter)
     stp_folder.add_argument("link", help="the folder's Drive link, or its id")
     stp_folder.add_argument("--repo", default=".")
+    stp_git = stp_sub.add_parser(
+        "gitignore", help="check that private files stay out of git",
+        description="Check that credentials, the token, configs, the profile, the facts, runs and the backups of "
+                    "them are in .gitignore and not tracked by git. With --fix, append the missing lines to "
+                    ".gitignore. Tracked files are only reported, with the git command that untracks them. Exit "
+                    "code 0: all private files are ignored and untracked.",
+        epilog="examples:\n  cvtailor setup gitignore\n  cvtailor setup gitignore --fix",
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    stp_git.add_argument("--fix", action="store_true", help="append the missing lines to .gitignore")
+    stp_git.add_argument("--repo", default=".")
     res = sub.add_parser("resumes", help="base resumes: add one from its link, check the layout")
     res_sub = res.add_subparsers(dest="command")
     res_add = res_sub.add_parser(
@@ -1159,6 +1194,8 @@ def main(argv: list[str] | None = None) -> int:
     lgn.add_argument("--repo", default=".")
 
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    if args.group == "setup" and args.setup_command == "gitignore":
+        return cmd_setup_gitignore(Path(args.repo), args.fix)
     if args.group == "setup" and args.setup_command == "folder":
         return cmd_setup_folder(Path(args.repo), args.link)
     if args.group == "setup":

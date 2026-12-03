@@ -25,7 +25,7 @@ def repo(tmp_path):
     (tmp_path / "token.json").write_text(json.dumps({"scopes": steps.SCOPES}))
     (tmp_path / "profile.yaml").write_text(yaml.safe_dump({"contacts": {"name": "Mira"}, "motivation": [{"id": "platform", "text": "Build platforms."}]}))
     (tmp_path / ".gitignore").write_text("credentials.json\ntoken.json\nconfig.yaml\nresumes.yaml\nprofile.yaml\n"
-                                         "runs/\nfacts.json\n")
+                                         "runs/\nfacts.json\nfacts_report.md\n*.bak-*\n")
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
     return tmp_path
 
@@ -209,3 +209,15 @@ def test_setup_folder_refuses_a_bad_link_or_folder(repo, monkeypatch, capsys):
     before = (repo / "config.yaml").read_text()
     assert cli.main(["setup", "folder", "1AbCdEfGhIjK", "--repo", str(repo)]) == 1
     assert (repo / "config.yaml").read_text() == before  # a failed check writes nothing
+
+
+def test_backups_must_be_ignored_and_fix_adds_them(repo, capsys):
+    (repo / ".gitignore").write_text("credentials.json\ntoken.json\nconfig.yaml\nresumes.yaml\nprofile.yaml\nruns/\n")
+    r = _by_step(steps.run_checks(repo, offline=True, which=_which))
+    assert r["gitignore"].status == "fail" and r["gitignore"].command == "cvtailor setup gitignore --fix"
+    assert "*.bak-*" in r["gitignore"].message and "facts_report.md" in r["gitignore"].message
+    assert cli.main(["setup", "gitignore", "--repo", str(repo)]) == 1  # without --fix: only reported
+    assert cli.main(["setup", "gitignore", "--fix", "--repo", str(repo)]) == 0
+    assert "added to .gitignore: facts_report.md, *.bak-*, docs/facts.json" in capsys.readouterr().out
+    assert cli.main(["setup", "gitignore", "--repo", str(repo)]) == 0
+    assert _by_step(steps.run_checks(repo, offline=True, which=_which))["gitignore"].status == "ok"
