@@ -90,7 +90,7 @@ python3 scripts/bootstrap.py   # finds Python 3.11+, creates .venv, installs cvt
      | `editable_companies` | edit priority of employers (Heading 2, as a slug: `Acme Analytics` → `acme-analytics`). Listed employers are priority 1 (main edits); later ones get 2, 3, … and at most one edit each; a map like `{acme: 1, globex: 0}` sets priorities explicitly (0 = read-only). Older roles without facts stay read-only |
      | `role_map` | optional; only if `cvtailor facts check` or a run reports that a role heading cannot be matched to a `facts.json` role: `acme/senior-sdet: acme-senior-sdet` |
 
-3. **Fact base.** Build `docs/facts.json` from your master CV with [prompts/build_facts.md](prompts/build_facts.md). Read every fact and set `verified: true` on the correct ones. Only verified facts are ever used. The schema is shown in [facts.example.json](facts.example.json). Then check it against your resumes:
+3. **Fact base.** Build `docs/facts.json` from your master CV with [prompts/build_facts.md](prompts/build_facts.md). Read every fact and mark the correct ones verified. Only verified facts are ever used. The CLI does the bookkeeping: `cvtailor facts review --unverified [--role ID]` lists facts compactly per role, `facts verify ID…`, `facts reject ID…` and `facts edit ID --claim '…'` change the file (the first change of a day backs it up), `facts stats` shows progress per role. The schema is shown in [facts.example.json](facts.example.json). Then check it against your resumes:
 
    ```bash
    pip install -e '.[dev]'

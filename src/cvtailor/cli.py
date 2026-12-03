@@ -221,6 +221,42 @@ def cmd_resumes_check(repo: Path, resume_id: str | None) -> int:
     return 1 if failed else 0
 
 
+def cmd_facts_edit(repo: Path, args) -> int:
+    """facts stats / review / verify / reject / edit."""
+    from cvtailor import facts_edit as fe
+    try:
+        path = repo / load_config(repo).facts_path
+        data = fe.read(path)
+    except (ConfigError, FileNotFoundError, ValueError) as exc:
+        print(f"ERROR: {exc}")
+        return 1
+    try:
+        if args.command == "stats":
+            print("\n".join(fe.stats(data)))
+            return 0
+        if args.command == "review":
+            print("\n".join(fe.review(data, args.role, args.unverified)))
+            return 0
+        if args.command == "verify":
+            said = f"{fe.verify(data, args.ids, not args.undo)} facts marked {'unverified' if args.undo else 'verified'}"
+        elif args.command == "reject":
+            dropped = fe.reject(data, args.ids)
+            said = f"deleted {len(args.ids)} facts" + (
+                f"; removed skills left without evidence: {', '.join(dropped)}" if dropped else "")
+        else:
+            fe.edit_claim(data, args.id, args.claim)
+            said = f"{args.id}: claim changed" + ("" if args.verify else f"; verify it with `cvtailor facts verify {args.id}`")
+            if args.verify:
+                fe.verify(data, [args.id])
+                said += " and verified"
+        made = fe.write(path, data)
+    except (fe.EditError, FactsError) as exc:
+        print(f"ERROR: {exc}")
+        return 1
+    print(said + (f" (today's first change: the old file is {made})" if made else ""))
+    return 0
+
+
 def _deps(repo: Path):
     from cvtailor.state import Deps
     cfg = load_config(repo)
@@ -758,6 +794,41 @@ def main(argv: list[str] | None = None) -> int:
     check = facts_sub.add_parser("check", help="validate facts.json and its quotes against the resumes")
     check.add_argument("--offline", action="store_true", help="skip reading resumes from Google")
     check.add_argument("--repo", default=".", help="repository root (default: current directory)")
+    f_stats = facts_sub.add_parser("stats", help="how many facts are verified, per role",
+                                   description="Count verified facts per role. Reads facts.json only.")
+    f_rev = facts_sub.add_parser(
+        "review", help="list facts compactly, per role, for checking",
+        description="Print facts grouped by role: id, [ok] verified or [--] not, type, claim, then the resumes that "
+                    "already say it, metrics and notes. Reads facts.json only.",
+        epilog="examples:\n  cvtailor facts review --unverified\n  cvtailor facts review --role acme-senior-sdet",
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    f_rev.add_argument("--role", help="only this role id")
+    f_rev.add_argument("--unverified", action="store_true", help="only facts not verified yet")
+    f_ver = facts_sub.add_parser(
+        "verify", help="mark facts as verified (true and correct)",
+        description="Mark facts verified; only verified facts are used for edits. Writes facts.json; the first change "
+                    "of a day saves the old file as facts.json.bak-<date>.",
+        epilog="examples:\n  cvtailor facts verify f-001 f-002 f-007\n  cvtailor facts verify f-003 --undo",
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    f_ver.add_argument("ids", nargs="+", metavar="ID")
+    f_ver.add_argument("--undo", action="store_true", help="mark them not verified instead")
+    f_rej = facts_sub.add_parser(
+        "reject", help="delete wrong facts",
+        description="Delete facts and their evidence links; a skill whose only evidence goes is removed too. Writes "
+                    "facts.json (backup as for verify).",
+        epilog="examples:\n  cvtailor facts reject f-012 f-013", formatter_class=argparse.RawDescriptionHelpFormatter)
+    f_rej.add_argument("ids", nargs="+", metavar="ID")
+    f_edit = facts_sub.add_parser(
+        "edit", help="change the wording of a fact",
+        description="Replace a fact's claim. Refused when the new claim has a number the fact's metrics do not "
+                    "hold. Writes facts.json (backup as for verify).",
+        epilog="examples:\n  cvtailor facts edit f-004 --claim 'Mentored four QA engineers.' --verify",
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    f_edit.add_argument("id", metavar="ID")
+    f_edit.add_argument("--claim", required=True, help="the new wording")
+    f_edit.add_argument("--verify", action="store_true", help="also mark it verified")
+    for sp in (f_stats, f_rev, f_ver, f_rej, f_edit):
+        sp.add_argument("--repo", default=".")
 
     init = sub.add_parser("init", help="start a run; vacancy text on stdin or --url")
     init.add_argument("--company", help="required unless the --url page names the company")
@@ -939,6 +1010,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_doctor(Path(args.repo), args.offline, args.as_json)
     if args.group == "facts" and getattr(args, "command", None) == "check":
         return cmd_facts_check(Path(args.repo), args.offline)
+    if args.group == "facts" and getattr(args, "command", None):
+        return cmd_facts_edit(Path(args.repo), args)
     if args.group == "init":
         if not args.company and not args.url:
             parser.error("init needs --company or --url")
