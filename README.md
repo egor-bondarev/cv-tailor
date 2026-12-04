@@ -142,7 +142,12 @@ cvtailor facts reject f-003                    # the wrong ones
 cvtailor facts edit f-004 --claim '…' --verify # reworded
 cvtailor facts stats                           # progress per role
 cvtailor facts check                           # schema, numbers, quotes against the live resumes
+cvtailor facts link f-001 --resume <id> --quote '…'   # tie a fact to a paragraph (approximate quote is fine)
+cvtailor facts metric f-001 --value '40 engineers' --meaning '…'
+cvtailor facts skill 'Test strategy' --basic   # or --evidence f-002, or --remove
 ```
+
+Only broken links block a run (a quote not in the resume, an unknown role). Your resume is your own text: a number no fact backs, or a skill without evidence, is a warning. The run keeps it as written; it only cannot use it in an edit until `facts metric`, `facts link` or `facts skill` backs it.
 
 `facts build` reads your resumes and, with `--extra`, a master CV or LinkedIn export (`.txt`, `.md`, `.pdf`), using [prompts/build_facts.md](prompts/build_facts.md); you can also give that prompt to any model by hand. Read the report first: it lists conflicts between sources and questions. Only verified facts are ever used. The first change of a day backs the file up. The schema is in [facts.example.json](facts.example.json).
 

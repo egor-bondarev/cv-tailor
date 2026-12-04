@@ -264,15 +264,39 @@ def cmd_facts_edit(repo: Path, args) -> int:
         if args.command == "review":
             print("\n".join(fe.review(data, args.role, args.unverified)))
             return 0
-        if args.command == "verify":
+        if args.command == "link":
+            if args.remove:
+                said = f"{args.id}: removed {fe.unlink(data, args.id, args.resume, args.quote)} link(s) to {args.resume}"
+            else:
+                quote = _exact_quote(repo, args.resume, args.quote)
+                if quote is None:
+                    return 1
+                added = fe.link(data, args.id, args.resume, quote)
+                said = (f"{args.id}: linked to {args.resume}: {quote[:80]!r}" if added
+                        else f"{args.id} already has this link; nothing changed")
+                if not added:
+                    print(said)
+                    return 0
+        elif args.command == "metric":
+            if args.remove:
+                fe.remove_metric(data, args.id, args.remove)
+                said = f"{args.id}: removed metric {args.remove!r}"
+            else:
+                fe.add_metric(data, args.id, args.value or "", args.meaning or "")
+                said = f"{args.id}: added metric {args.value!r}"
+        elif args.command == "skill":
+            said = fe.set_skill(data, args.name, True if args.basic else False if args.not_basic else None,
+                                args.evidence or [], args.remove)
+        elif args.command == "verify":
             said = f"{fe.verify(data, args.ids, not args.undo)} facts marked {'unverified' if args.undo else 'verified'}"
         elif args.command == "reject":
             dropped = fe.reject(data, args.ids)
             said = f"deleted {len(args.ids)} facts" + (
                 f"; removed skills left without evidence: {', '.join(dropped)}" if dropped else "")
         else:
-            fe.edit_claim(data, args.id, args.claim)
+            warned = fe.edit_claim(data, args.id, args.claim)
             said = f"{args.id}: claim changed" + ("" if args.verify else f"; verify it with `cvtailor facts verify {args.id}`")
+            said += "".join(f"\nwarning: {w}" for w in warned)
             if args.verify:
                 fe.verify(data, [args.id])
                 said += " and verified"
@@ -282,6 +306,34 @@ def cmd_facts_edit(repo: Path, args) -> int:
         return 1
     print(said + (f" (today's first change: the old file is {made})" if made else ""))
     return 0
+
+
+def _exact_quote(repo: Path, resume_id: str, quote: str | None) -> str | None:
+    """The exact paragraph text an approximate quote stands for, read from the resume; None (and a message) if not."""
+    from cvtailor import facts_edit as fe
+    if not quote:
+        print("ERROR: give the paragraph text with --quote (approximate is fine)")
+        return None
+    try:
+        rc = next((r for r in load_resumes(repo) if r.id == resume_id), None)
+    except ConfigError as exc:
+        print(f"ERROR: {exc}")
+        return None
+    if rc is None:
+        print(f"ERROR: no resume {resume_id!r} in resumes.yaml")
+        return None
+    client = _google_for_docs(repo, {rc.doc_id})
+    if client is None:
+        return None
+    layout, error = _read_layout(client, rc.doc_id, rc.editable_companies)
+    if error or not layout.parsed:
+        print(f"ERROR: {resume_id}: {error or layout.problems[0]}")
+        return None
+    try:
+        return fe.find_paragraph(layout.parsed.blocks, quote)
+    except fe.EditError as exc:
+        print(f"ERROR: {exc}")
+        return None
 
 
 def cmd_facts_build(repo: Path, extra: str | None, out: str | None, force: bool, timeout: int) -> int:
@@ -334,6 +386,8 @@ def cmd_facts_build(repo: Path, extra: str | None, out: str | None, force: bool,
     print(f"report with conflicts and questions: {report}")
     if built.cleaned:
         print(f"removed {len(built.cleaned)} links the program could disprove, first: {built.cleaned[0]}")
+    for w in built.warnings[:10]:
+        print(f"warning: {w}")
     for p in built.problems[:10]:
         print(f"problem: {p}")
     if len(built.problems) > 10:
@@ -1142,8 +1196,8 @@ def build_parser() -> argparse.ArgumentParser:
     f_rej.add_argument("ids", nargs="+", metavar="ID", help="fact ids, e.g. f-012")
     f_edit = facts_sub.add_parser(
         "edit", help="change the wording of a fact",
-        description="Replace a fact's claim. Refused when the new claim has a number the fact's metrics do not "
-                    "hold. Writes facts.json (backup as for verify).",
+        description="Replace a fact's claim. A number the fact's metrics do not hold is kept, with a warning: edits "
+                    "cannot use it until `facts metric` adds it. Writes facts.json (backup as for verify).",
         epilog="examples:\n  cvtailor facts edit f-004 --claim 'Mentored four QA engineers.' --verify",
         formatter_class=_Help)
     f_edit.add_argument("id", metavar="ID", help="the fact id, e.g. f-004")
@@ -1164,7 +1218,46 @@ def build_parser() -> argparse.ArgumentParser:
     f_build.add_argument("--out", help="write here instead of facts_path from config.yaml")
     f_build.add_argument("--force", action="store_true", help="replace a facts file that has verified facts")
     f_build.add_argument("--timeout", type=int, default=900, help="seconds for the model call (default 900)")
-    for sp in (f_stats, f_rev, f_ver, f_rej, f_edit, f_build):
+    f_link = facts_sub.add_parser(
+        "link", help="tie a fact to the resume paragraph that states it",
+        description="Add a used_in link: the fact backs this paragraph of the resume (its numbers, and what edits "
+                    "may keep). The quote may be approximate: the command reads the resume (you must be signed in), "
+                    "finds the paragraph it matches clearly and stores that paragraph's exact text; when no paragraph "
+                    "matches clearly, it shows the closest two and changes nothing. With --remove it drops the fact's "
+                    "links to that resume (only the one with --quote, when given) without reading the resume. Writes "
+                    "facts.json (backup as for verify).",
+        epilog="examples:\n  cvtailor facts link f-001 --resume senior-sdet --quote 'shared test platform used by 40 "
+               "engineers'\n  cvtailor facts link f-020 --resume senior-sdet --remove", formatter_class=_Help)
+    f_link.add_argument("id", metavar="ID", help="the fact id, e.g. f-001")
+    f_link.add_argument("--resume", required=True, help="the resume id from resumes.yaml")
+    f_link.add_argument("--quote", help="the paragraph text, or a part of it; approximate is fine")
+    f_link.add_argument("--remove", action="store_true", help="remove the link instead of adding one")
+    f_metric = facts_sub.add_parser(
+        "metric", help="add or remove a number a fact states",
+        description="Add a metric to a fact, so edits may use its number. Its numbers must already be in the fact's "
+                    "claim or one of its quotes: change the claim first otherwise. --remove drops a metric by its "
+                    "value. Writes facts.json (backup as for verify).",
+        epilog="examples:\n  cvtailor facts metric f-001 --value '40 engineers' --meaning 'engineers who use the "
+               "platform'\n  cvtailor facts metric f-001 --remove '40 engineers'", formatter_class=_Help)
+    f_metric.add_argument("id", metavar="ID", help="the fact id, e.g. f-001")
+    f_metric.add_argument("--value", help="the number with its unit, as the fact states it")
+    f_metric.add_argument("--meaning", help="what the number counts")
+    f_metric.add_argument("--remove", metavar="VALUE", help="remove the metric with this value instead")
+    f_skill = facts_sub.add_parser(
+        "skill", help="mark a skill basic, give it evidence, or remove it",
+        description="Change one skill of the skills list. A skill with neither evidence nor `basic` stays in your "
+                    "resumes as written, but no edit adds it to one: --basic says you stand behind it without a "
+                    "fact to show (test design, everyday tools), --evidence ties it to facts that show it. --remove "
+                    "drops a skill that is wrong, with its mentions in facts. Writes facts.json (backup as for "
+                    "verify).",
+        epilog="examples:\n  cvtailor facts skill 'Test strategy' --basic\n  cvtailor facts skill k6 --evidence f-009"
+               "\n  cvtailor facts skill BrowserStack --remove", formatter_class=_Help)
+    f_skill.add_argument("name", help="the skill's name or one of its aliases")
+    f_skill.add_argument("--basic", action="store_true", help="mark it basic: no evidence needed")
+    f_skill.add_argument("--not-basic", action="store_true", help="drop the basic mark")
+    f_skill.add_argument("--evidence", nargs="+", metavar="ID", help="fact ids that show the skill")
+    f_skill.add_argument("--remove", action="store_true", help="remove the skill")
+    for sp in (f_stats, f_rev, f_ver, f_rej, f_edit, f_link, f_metric, f_skill, f_build):
         sp.add_argument("--repo", default=".")
 
     init = sub.add_parser("init", help="start a run; vacancy text on stdin or --url")

@@ -15,7 +15,7 @@ from typing import Callable
 
 from cvtailor.config import Config
 from cvtailor.executors import SYSTEM_PROMPT
-from cvtailor.facts import FactsFile, check_facts, load_facts
+from cvtailor.facts import FactsFile, check_facts, load_facts, quote_found
 from cvtailor.models import ParsedResume
 from cvtailor.reviewer import ReviewerSpec, run_json
 
@@ -38,6 +38,7 @@ class Built:
     usage: dict = field(default_factory=dict)
     cleaned: list[str] = field(default_factory=list)  # what the cleaning removed
     problems: list[str] = field(default_factory=list)  # what is left for the person
+    warnings: list[str] = field(default_factory=list)  # what edits cannot use until the person backs it
 
 
 def prompt(repo: Path) -> str:
@@ -72,7 +73,8 @@ def clean(data: dict, resumes: dict[str, ParsedResume]) -> list[str]:
                                                                  for a in s.get("aliases", [])}
     for f in data.get("facts", []):
         f["verified"] = False
-        kept = [u for u in f.get("used_in", []) if any(u.get("quote", "") in t for t in texts.get(u.get("resume_id"), []))]
+        kept = [u for u in f.get("used_in", [])
+                if any(quote_found(u.get("quote", ""), t) for t in texts.get(u.get("resume_id"), []))]
         if len(kept) < len(f.get("used_in", [])):
             out.append(f"{f['id']}: {len(f['used_in']) - len(kept)} quotes not found in the resume")
             f["used_in"] = kept
@@ -106,6 +108,8 @@ def build(repo: Path, cfg: Config, resumes: dict[str, ParsedResume], master: str
     data = obj.model_dump()
     built.report = str(data.pop("report", "") or "")
     built.cleaned = clean(data, resumes)
-    built.problems = check_facts(load_facts(data), resumes).problems
+    report = check_facts(load_facts(data), resumes)
+    built.problems = report.problems
+    built.warnings = [w for w in report.warnings if "facts not verified" not in w]  # a fresh draft: all are
     built.data = data
     return built
