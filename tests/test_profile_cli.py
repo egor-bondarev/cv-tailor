@@ -54,3 +54,24 @@ def test_profile_commands(tmp_path, capsys):
     assert "contacts filled: none" in out and "motivation: 1 items" in out and "no name" in out
     assert cli.main(["profile", "motivation", "remove", "build-platforms-people-rely", *repo]) == 0
     assert len(list(tmp_path.glob("profile.yaml.bak-*"))) == 2  # two changes, two copies, even in one second
+
+
+def test_set_name_changes_only_that_line():
+    text = '# top\ncontacts:\n  name: ""\n  email: "a@b.c"\n\n# what I want\nmotivation: []\n'
+    new = pf.set_name(text, "  Mira   Santos ")
+    assert new == text.replace('name: ""', 'name: "Mira Santos"')
+    assert 'contacts:\n  name: "Mira"\n  email: x' in pf.set_name("contacts:\n  email: x\n", "Mira")
+    assert pf.set_name("motivation: []\n", "Mira").endswith('contacts:\n  name: "Mira"\n')
+    with pytest.raises(ConfigError, match="empty"):
+        pf.set_name(text, " ")
+    with pytest.raises(ConfigError, match="one line"):
+        pf.set_name("contacts: {email: x}\n", "Mira")
+
+
+def test_profile_name_command(tmp_path, capsys):
+    (tmp_path / "profile.example.yaml").write_text(EXAMPLE)
+    repo = ["--repo", str(tmp_path)]
+    assert cli.main(["profile", "init", *repo]) == 0
+    assert cli.main(["profile", "name", "Mira Santos", *repo]) == 0
+    assert pf.load_profile(tmp_path / "profile.yaml").contacts.name == "Mira Santos"
+    assert len(list(tmp_path.glob("profile.yaml.bak-*"))) == 1

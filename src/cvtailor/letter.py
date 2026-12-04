@@ -366,9 +366,9 @@ def _role(vacancy: Vacancy) -> str:
 
 
 def letter_doc_name(profile: Profile | None, vacancy: Vacancy, company: str, existing: set[str]) -> str:
-    """`<Name>. Cover Letter - <Role>` (Notion rule); without a name in the profile the company goes in."""
+    """`Cover Letter - <Role> - <Name>`; without a name in the profile the company goes in its place."""
     name = profile.contacts.name.strip() if profile else ""
-    base = f"{name}. Cover Letter - {_role(vacancy)}" if name else f"Cover Letter - {_role(vacancy)} - {company}"
+    base = f"Cover Letter - {_role(vacancy)} - {name or company}"
     if base not in existing:
         return base
     n = 2
@@ -380,9 +380,9 @@ def letter_doc_name(profile: Profile | None, vacancy: Vacancy, company: str, exi
 def pdf_names(profile: Profile | None, vacancy: Vacancy, resume_doc: str, letter_doc: str | None) -> dict[str, str]:
     name = profile.contacts.name.strip() if profile else ""
     if name:
-        out = {"resume": f"{name}. Resume - {_role(vacancy)}.pdf"}
+        out = {"resume": f"CV - {_role(vacancy)} - {name}.pdf"}
         if letter_doc:
-            out["letter"] = f"{name}. Cover Letter - {_role(vacancy)}.pdf"
+            out["letter"] = f"Cover Letter - {_role(vacancy)} - {name}.pdf"
         return out
     out = {"resume": f"{resume_doc}.pdf"}
     if letter_doc:

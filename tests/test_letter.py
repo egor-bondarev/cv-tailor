@@ -176,11 +176,11 @@ def test_letter_fact_ids_prefers_covered_must_haves():
 
 
 def test_doc_and_pdf_names():
-    assert letter_doc_name(PROFILE, VAC, "Acme", set()) == "Jane Doe. Cover Letter - Senior SDET"
-    assert letter_doc_name(PROFILE, VAC, "Acme", {"Jane Doe. Cover Letter - Senior SDET"}).endswith("(2)")
+    assert letter_doc_name(PROFILE, VAC, "Acme", set()) == "Cover Letter - Senior SDET - Jane Doe"
+    assert letter_doc_name(PROFILE, VAC, "Acme", {"Cover Letter - Senior SDET - Jane Doe"}).endswith("(2)")
     assert letter_doc_name(None, VAC, "Acme", set()) == "Cover Letter - Senior SDET - Acme"
-    assert pdf_names(PROFILE, VAC, "copy", "letter") == {"resume": "Jane Doe. Resume - Senior SDET.pdf",
-                                                        "letter": "Jane Doe. Cover Letter - Senior SDET.pdf"}
+    assert pdf_names(PROFILE, VAC, "copy", "letter") == {"resume": "CV - Senior SDET - Jane Doe.pdf",
+                                                        "letter": "Cover Letter - Senior SDET - Jane Doe.pdf"}
     assert pdf_names(None, VAC, "SDET - Acme", None) == {"resume": "SDET - Acme.pdf"}
 
 
@@ -263,7 +263,7 @@ def test_letter_step_writes_doc_and_summary(env):
     assert a.action == "say" and a.step == "report"
     assert "Cover letter: https://docs.google.com/document/d/letter-1/edit" in a.text
     assert "Hook: strong mission" in a.text and "Motivation used: platform-for-engineers" in a.text
-    assert docs.created == ["Jane Doe. Cover Letter - SDET"]
+    assert docs.created == ["Cover Letter - SDET - Jane Doe"]
     assert docs.text.startswith("Dear Acme team,") and docs.text.endswith("Kind regards,\nJane Doe")
     run = Path(state.run_dir)
     assert json.loads((run / "letter_result.json").read_text())["ok"]
@@ -327,7 +327,7 @@ def test_revision_rewrites_the_same_doc_unless_edited_by_hand(env):
     d["paragraphs"][1]["text"] += FILL * 3
     write(a, d)
     a = step(state, deps)
-    assert a.action == "say" and docs.created == ["Jane Doe. Cover Letter - SDET"]
+    assert a.action == "say" and docs.created == ["Cover Letter - SDET - Jane Doe"]
     # an edit by hand changes the revision: the next rewrite keeps that document and writes a new one
     docs.docs["letter-1"]["revisionId"] = "edited-by-hand"
     a = step(state, deps, from_step="letter")

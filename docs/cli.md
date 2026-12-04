@@ -15,7 +15,7 @@ positional arguments:
     login     sign in to Google (opens a browser)
     resumes   base resumes: add one from its link, check the layout
     facts     the fact base: build, review, verify, check
-    profile   your profile for cover letters: create, check, motivation
+    profile   your profile for cover letters: create, check, name, motivation
     run       run the pipeline, calling the model for every AI step, until it needs you
     final     check the copy after you resolved all suggestions in Google Docs
     letter    write the cover letter of a run again: with requested changes, shorter, or within a
@@ -195,15 +195,16 @@ examples:
 ## cvtailor profile
 
 ```text
-usage: cvtailor profile [-h] {init,check,motivation} ...
+usage: cvtailor profile [-h] {init,check,name,motivation} ...
 
 Your profile for cover letters (profile.yaml): create it, check it, change the motivation list.
 You write the contacts yourself.
 
 positional arguments:
-  {init,check,motivation}
+  {init,check,name,motivation}
     init                create profile.yaml with empty contacts
     check               show what profile.yaml holds
+    name                set the name that signs your letters
     motivation          add or remove what you look for in work
 
 options:
@@ -241,6 +242,26 @@ options:
 
 examples:
   cvtailor profile check
+```
+
+## cvtailor profile name
+
+```text
+usage: cvtailor profile name [-h] [--repo REPO] name
+
+Set contacts.name in profile.yaml: it signs the cover letter and goes into the PDF file names (CV
+- <role> - <name>). Changes only that line; backs up the old file. The name stays local and never
+goes to a model.
+
+positional arguments:
+  name         your full name, as it should appear under the letter
+
+options:
+  -h, --help   show this help message and exit
+  --repo REPO  repository root (default: the current directory)
+
+examples:
+  cvtailor profile name 'Jane Doe'
 ```
 
 ## cvtailor profile motivation

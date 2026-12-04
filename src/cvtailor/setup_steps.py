@@ -278,10 +278,10 @@ def _profile(ctx: Ctx) -> Result:
         return Result("profile", "fail", str(exc), f"fix {path.name}")
     if profile is None:
         return Result("profile", "warn", f"{path.name} not found: letters go without contacts and motivation",
-                      "cvtailor profile init, then write your name under contacts", "cvtailor profile init")
+                      "cvtailor profile init, then cvtailor profile name '<your name>'", "cvtailor profile init")
     if not profile.contacts.name.strip():
         return Result("profile", "warn", "no name in contacts: the letter goes unsigned",
-                      f"write your name under contacts in {path.name} yourself (contacts never go to a model)")
+                      "cvtailor profile name '<your name>' (contacts never go to a model)")
     if not profile.motivation:
         return Result("profile", "warn", "no motivation: the letter cannot say why this company",
                       "add what you look for in work, one item each",

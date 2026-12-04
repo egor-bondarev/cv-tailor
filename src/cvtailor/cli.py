@@ -357,8 +357,8 @@ def cmd_profile(repo: Path, args) -> int:
             print(f"{path.name} exists; nothing changed (cvtailor profile check shows what it holds)")
             return 0
         path.write_text(pf.init_text((repo / "profile.example.yaml").read_text()))
-        print(f"created {path.name}. Write your name under contacts yourself (it signs the letter; contacts stay "
-              "local and never go to a model), then add what you look for in work: "
+        print(f"created {path.name}. Set the name that signs your letters: cvtailor profile name '<your name>' "
+              "(contacts stay local and never go to a model), then add what you look for in work: "
               "cvtailor profile motivation add --text '…'")
         return 0
     try:
@@ -376,9 +376,19 @@ def cmd_profile(repo: Path, args) -> int:
         print(f"motivation: {len(profile.motivation)} items" + "".join(f"\n  {m.id}: {m.text}" for m in profile.motivation))
         print(f"relocation: {'base ' + profile.relocation.base if profile.relocation else 'not set'}")
         if not c.name.strip():
-            print(f"warning: no name: the letter goes unsigned; write it in {path.name} under contacts")
+            print("warning: no name: the letter goes unsigned; set it with cvtailor profile name '<your name>'")
         if not profile.motivation:
             print("warning: no motivation: the letter cannot say why this company")
+        return 0
+    if args.command == "name":
+        try:
+            text = pf.set_name(path.read_text(), args.name)
+        except ConfigError as exc:
+            print(f"ERROR: {exc}")
+            return 1
+        saved = backup(path).name
+        path.write_text(text)
+        print(f"set the name that signs your letters and names the PDFs; the old file is {saved}")
         return 0
     items = [m.model_dump() for m in profile.motivation]
     if args.mcommand == "add":
@@ -1066,7 +1076,7 @@ def build_parser() -> argparse.ArgumentParser:
         formatter_class=_Help)
     res_chk.add_argument("--id", dest="resume_id", help="check only this resume")
     res_chk.add_argument("--repo", default=".")
-    prof = sub.add_parser("profile", help="your profile for cover letters: create, check, motivation")
+    prof = sub.add_parser("profile", help="your profile for cover letters: create, check, name, motivation")
     prof_sub = prof.add_subparsers(dest="command")
     p_init = prof_sub.add_parser(
         "init", help="create profile.yaml with empty contacts",
@@ -1077,6 +1087,13 @@ def build_parser() -> argparse.ArgumentParser:
         "check", help="show what profile.yaml holds",
         description="Validate profile.yaml and print which contacts are filled (not their values), the motivation "
                     "items and the relocation base. Exit code 1 when the file is missing or invalid.")
+    p_name = prof_sub.add_parser(
+        "name", help="set the name that signs your letters",
+        description="Set contacts.name in profile.yaml: it signs the cover letter and goes into the PDF file names "
+                    "(CV - <role> - <name>). Changes only that line; backs up the old file. The name stays local "
+                    "and never goes to a model.",
+        epilog="examples:\n  cvtailor profile name 'Jane Doe'", formatter_class=_Help)
+    p_name.add_argument("name", help="your full name, as it should appear under the letter")
     p_mot = prof_sub.add_parser("motivation", help="add or remove what you look for in work")
     p_mot_sub = p_mot.add_subparsers(dest="mcommand", required=True)
     p_add = p_mot_sub.add_parser(
@@ -1092,7 +1109,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_rm = p_mot_sub.add_parser("remove", help="remove one motivation item",
                                 description="Remove a motivation item by id; backs up the old file.")
     p_rm.add_argument("id", help="the motivation item's id (profile check lists them)")
-    for sp in (p_init, p_check, p_add, p_rm):
+    for sp in (p_init, p_check, p_name, p_add, p_rm):
         sp.add_argument("--repo", default=".")
     facts = sub.add_parser("facts", help="the fact base: build, review, verify, check")
     facts_sub = facts.add_subparsers(dest="command")
