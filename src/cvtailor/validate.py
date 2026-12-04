@@ -10,7 +10,7 @@ from cvtailor.checks import CheckError
 from cvtailor.config import Limits
 from cvtailor.facts import COVERABLE_KINDS, Fact, FactsFile, coverage, role_map, verified_facts
 from cvtailor.models import Block, BuildError, Op, ParsedResume
-from cvtailor.numbers import metric_tokens, number_tokens, protected_names
+from cvtailor.numbers import metric_tokens, num_key, number_tokens, protected_names, same_numbers
 from cvtailor.requests import check_ops
 
 BULLET_KINDS = {"bullet", "intro"}
@@ -202,8 +202,9 @@ def _per_op(op: Op, ctx: PlanContext) -> list[CheckError]:
         allowed = metric_tokens([m.value for f in ev for m in f.metrics])
         if op.op == "replace":
             allowed |= set(number_tokens(b.text, ctx.protected))
+        allowed = same_numbers(allowed)
         for tok in number_tokens(op.new_text, ctx.protected):
-            if tok not in allowed:
+            if num_key(tok) not in allowed:
                 err("numbers", f"number {tok!r} is not a metric of evidence {op.evidence or '[]'}")
     if op.op == "replace_skills":
         for d in _check_skills(op, b, ctx):

@@ -29,6 +29,18 @@ def test_load_config_missing_file(tmp_path):
         load_config(tmp_path)
 
 
+def test_broken_yaml_names_the_file_and_line(repo):
+    (repo / "resumes.yaml").write_text("- id: cv\n  label: [SDET\n")
+    with pytest.raises(ConfigError, match=r"resumes.yaml is not valid YAML at line \d+"):
+        load_resumes(repo)
+    assert cli.main(["resumes", "check", "--repo", str(repo)]) == 1
+
+
+def test_run_folder_relative_to_the_repo(repo, monkeypatch, tmp_path_factory):
+    monkeypatch.chdir(tmp_path_factory.mktemp("elsewhere"))
+    assert cli._run_dir(repo, "runs/r1") == (repo / "runs" / "r1").resolve()
+
+
 def test_load_resumes(repo):
     [r] = load_resumes(repo)
     assert r.id == "cv" and r.editable_companies == ["acme"]

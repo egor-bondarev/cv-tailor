@@ -18,7 +18,7 @@ from pydantic import BaseModel
 from cvtailor.checks import (
     CheckError, check_analysis, check_route, check_vacancy, load_ai_json, parse_plan_ops,
 )
-from cvtailor.config import Config, ConfigError, ResumeConfig
+from cvtailor.config import Config, ConfigError, ResumeConfig, resume_by_id
 from cvtailor.docmodel import has_suggestions, load_doc
 from cvtailor.facts import COVERABLE_KINDS, FactsFile, RoleMapError, check_facts
 from cvtailor.google_api import AuthRequired, GoogleClient
@@ -247,7 +247,7 @@ class Runner:
         return self._client
 
     def resume_cfg(self) -> ResumeConfig:
-        return next(r for r in self.d.resumes if r.id == self.s.resume_id)
+        return resume_by_id(self.d.resumes, self.s.resume_id)
 
     def read(self, name: str):
         return json.loads((self.run / name).read_text())
@@ -915,6 +915,9 @@ class Runner:
             self.s.blocked = blk.text
             self.s.save()
             return Action(action="say", step=self.s.step, text=blk.text)
+        except ConfigError as exc:  # the user fixes the config; the next call goes on by itself
+            self.s.save()
+            return Action(action="say", step=self.s.step, text=f"ERROR: {exc}")
         except Exception as exc:  # keep the one-JSON-line contract; the step will be retried
             self.s.save()
             return Action(action="say", step=self.s.step,

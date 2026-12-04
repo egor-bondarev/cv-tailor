@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 from cvtailor.checks import CheckError
 from cvtailor.facts import FactsFile, verified_facts
-from cvtailor.numbers import metric_tokens, number_tokens, protected_names
+from cvtailor.numbers import metric_tokens, num_key, number_tokens, protected_names, same_numbers
 from cvtailor.profile import Profile
 from cvtailor.schemas import Analysis, LetterAi, Vacancy
 
@@ -213,8 +213,9 @@ def check_letter(letter: LetterAi, ctx: LetterContext) -> tuple[list[CheckError]
         allowed |= {t for f in cited for t in number_tokens(f.claim, ctx.protected)}
         if letter.hook and p.part == "intro":
             allowed |= set(number_tokens(letter.hook.quote, ctx.protected))
+        allowed = same_numbers(allowed)
         for tok in number_tokens(p.text, ctx.protected):
-            if tok not in allowed:
+            if num_key(tok) not in allowed:
                 err("numbers", f"paragraph {i}: number {tok!r} is not in its facts {p.facts or '[]'} "
                                "(claims and metrics) or in the resume summary", i)
     cited_all = {f for p in letter.paragraphs for f in p.facts}

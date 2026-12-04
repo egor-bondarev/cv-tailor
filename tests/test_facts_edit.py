@@ -161,3 +161,10 @@ def test_link_metric_skill_commands(tmp_path, monkeypatch, capsys):
     assert cli.main(["facts", "skill", "Git", "--evidence", "f-003", *repo]) == 0
     assert cli.main(["facts", "link", "f-003", "--resume", "cv", "--remove", *repo]) == 0
     assert "removed 2 link(s) to cv" in capsys.readouterr().out.splitlines()[-1]
+
+
+def test_metric_matches_the_number_written_another_way():
+    d = _data()
+    d["facts"][2]["claim"] = "Own the QA platform used by 1,000 engineers in a five-person team."
+    fe.add_metric(d, "f-003", "1000 engineers", "platform users")
+    fe.add_metric(d, "f-003", "5 people", "team size")

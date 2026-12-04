@@ -577,3 +577,14 @@ def test_comments_can_be_disabled(env):
     write(a, GOOD_OPS)
     a = step(state, deps)
     assert a.action == "say" and env.client.comments == [] and "comment" not in a.text
+
+
+def test_resume_gone_from_config_says_so_and_goes_on_once_back(env):
+    deps = env.make()
+    state = start(env, deps)
+    write(step(state, deps), VAC)
+    write(step(state, deps), analysis())  # the copy is made: the run is tied to resume 'cv'
+    other = env.make(resume_list=[ResumeConfig(id="cv2", label="QA", doc_id="doc-2")])
+    a = step(state, other)
+    assert a.action == "say" and "resume 'cv' of this run is not in resumes.yaml" in a.text
+    assert step(state, deps).action == "ai"  # not blocked: back in the config, the run goes on

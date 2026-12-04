@@ -198,7 +198,9 @@ def add_metric(data: dict, fact_id: str, value: str, meaning: str) -> None:
     if not nums:
         raise EditError(f"{value!r} has no number: a metric is a number with its unit")
     stated = " ".join([fact["claim"], *(u["quote"] for u in fact.get("used_in", []))])
-    missing = [n for n in nums if n not in stated]
+    from cvtailor.numbers import num_key, number_tokens, same_numbers
+    said = same_numbers(number_tokens(stated))
+    missing = [n for n in nums if num_key(n) not in said]
     if missing:
         raise EditError(f"{', '.join(missing)} is not in the claim or the quotes of {fact_id}: "
                         f"put it in the claim first (cvtailor facts edit {fact_id} --claim '…')")
