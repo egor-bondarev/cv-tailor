@@ -138,6 +138,33 @@ def set_motivation(text: str, items: list[dict]) -> str:
     return new
 
 
+def set_name(text: str, name: str) -> str:
+    """The file with `contacts.name` set; every other line, comments included, stays. Validated."""
+    name = re.sub(r"\s+", " ", name).strip()
+    if not name:
+        raise ConfigError("the name is empty")
+    line = f"  name: {json.dumps(name, ensure_ascii=False)}\n"
+    span = _block_span(text, "contacts")
+    rows = text.splitlines(keepends=True)
+    if span is None:
+        new = text + ("" if not text or text.endswith("\n") else "\n") + "contacts:\n" + line
+    elif rows[span[0]].split(":", 1)[1].split("#")[0].strip():
+        raise ConfigError("contacts is written on one line; write the name in the file by hand")
+    else:
+        at = next((i for i in range(span[0] + 1, span[1]) if re.match(r"\s+name\s*:", rows[i])), None)
+        if at is None:
+            rows.insert(span[0] + 1, line)
+        else:
+            rows[at] = line
+        new = "".join(rows)
+    try:
+        Profile.model_validate(yaml.safe_load(new) or {})
+    except ValidationError as exc:
+        err = exc.errors()[0]
+        raise ConfigError(f"{'.'.join(map(str, err['loc']))}: {err['msg']}") from None
+    return new
+
+
 def motivation_id(text: str) -> str:
     """An id from the first words of the text: `platform-for-engineers`."""
     words = re.findall(r"[a-z0-9]+", text.lower())

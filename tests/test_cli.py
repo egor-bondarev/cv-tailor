@@ -256,10 +256,10 @@ def test_export_pdfs_uploads_then_replaces(tmp_path):
     deps = type("D", (), {"profile": Profile.model_validate({"contacts": {"name": "Jane Doe"}})})()
     client = Client()
     text = cli.export_pdfs(client, state, deps)
-    assert client.uploads == [("Jane Doe. Resume - Senior SDET.pdf", b"pdf of copy-1", None),
-                              ("Jane Doe. Cover Letter - Senior SDET.pdf", b"pdf of letter-1", None)]
+    assert client.uploads == [("CV - Senior SDET - Jane Doe.pdf", b"pdf of copy-1", None),
+                              ("Cover Letter - Senior SDET - Jane Doe.pdf", b"pdf of letter-1", None)]
     assert RunState.load(tmp_path).pdf_ids == {"resume": "pdf-1", "letter": "pdf-2"}
-    assert "Jane Doe. Resume - Senior SDET.pdf" in text
+    assert "CV - Senior SDET - Jane Doe.pdf" in text
     cli.export_pdfs(client, state, deps)
     assert [u[2] for u in client.uploads[2:]] == ["pdf-1", "pdf-2"]
 
