@@ -191,3 +191,9 @@ def test_suggestions_where_names_paragraphs():
     text = suggestions_where(final, has_suggestions(final))
     assert text.startswith("6 places: '") and text.endswith(" and 3 more")
     assert suggestions_where(final, ["suggestedDocumentStyleChanges"]) == "1 place: the document style"
+
+
+def test_final_ok_when_every_bullet_of_a_role_is_deleted(before, resume):
+    els = [e for e in resume_elements() if _t(e) not in ("Migrated tests.", "Built API tests.")]  # a role with no intro
+    report = final_check(before, doc(*els, revision="rev-2"), resume, ONLY_ACME)
+    assert report.ok, report.problems

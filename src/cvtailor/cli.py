@@ -7,7 +7,7 @@ import sys
 from importlib.metadata import version
 from pathlib import Path
 
-from cvtailor.config import Config, ConfigError, ResumeConfig, load_config, load_resumes
+from cvtailor.config import Config, ConfigError, ResumeConfig, load_config, load_resumes, resume_by_id
 from cvtailor.facts import FactsError, check_facts, load_facts
 from cvtailor.google_api import AuthRequired, GoogleClient, login
 from cvtailor.models import ParseError
@@ -482,8 +482,9 @@ def _deps(repo: Path):
 
 
 def _run_dir(repo: Path, run: str | None) -> Path:
-    if run:
-        return Path(run)
+    if run:  # relative to the current folder, or else to the repo
+        p = Path(run)
+        return (p if p.is_absolute() or p.exists() else repo / p).resolve()
     current = repo / "runs" / ".current"
     if not current.exists():
         raise ConfigError("no current run: start one with `cvtailor init`")
@@ -739,7 +740,11 @@ def cmd_final(repo: Path, run: str | None, fix_layout: bool = False, export: boo
                 if state.edit_round else "no copy with applied edits in this run yet")
         _print_action(Action(action="say", step="final", text=text))
         return 1
-    rc = next(r for r in deps.resumes if r.id == state.resume_id)
+    try:
+        rc = resume_by_id(deps.resumes, state.resume_id)
+    except ConfigError as exc:
+        _print_action(Action(action="say", step="final", text=f"ERROR: {exc}"))
+        return 1
     try:
         client = deps.client_factory()
         final_doc = client.get_doc(state.copy_id)

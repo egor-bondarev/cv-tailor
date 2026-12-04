@@ -19,6 +19,7 @@ def facts_v():
     d = data_with_roles()
     d["facts"].append(fact("f-010", "Cut flaky rate from 42% to 2% in two quarters.", metrics=["42%", "2%", "two quarters"]))
     d["facts"].append(fact("f-011", "Passed ISO 27001 audit.", skills=["Python"]))
+    d["facts"].append(fact("f-012", "Ran 1,000 tests a night for a 5-person team.", metrics=["1,000 tests", "5 people"]))
     d["skills"] += [
         {"name": "pytest", "aliases": [], "category": "T", "recency": "current", "evidence": ["f-006"]},
         {"name": "Go", "aliases": ["golang"], "category": "D", "recency": "previous", "evidence": ["f-001"]},
@@ -82,9 +83,11 @@ def test_summary_accepts_any_role():
     ("Cut flaky rate in two quarters from 42%.", True),
     ("Moved S3 and OAuth2 checks, passed ISO 27001 audit.", True),
     ("Cut flaky rate in one quarter.", True),
+    ("Ran 1000 tests nightly for a five-person team.", True),  # the same numbers written another way
+    ("Ran 2,000 tests nightly.", False),
 ])
 def test_numbers_rule_cases(text, ok):
-    errs = validate_ops([Op(id=1, op="replace", block=B1, new_text=text, evidence=["f-010", "f-011"])], ctx_for())
+    errs = validate_ops([Op(id=1, op="replace", block=B1, new_text=text, evidence=["f-010", "f-011", "f-012"])], ctx_for())
     assert ("numbers" not in rules(errs)) is ok, errs
 
 

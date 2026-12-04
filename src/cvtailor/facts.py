@@ -11,7 +11,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from cvtailor.models import ParsedResume
-from cvtailor.numbers import metric_tokens, number_tokens, protected_names
+from cvtailor.numbers import metric_tokens, num_key, number_tokens, protected_names, same_numbers
 
 FactType = Literal["achievement", "responsibility", "built", "scope", "leadership", "recognition"]
 _UNRESOLVED = re.compile(r"Conflict:|UNRESOLVED")
@@ -125,7 +125,7 @@ def quote_miss(quote: str, blocks) -> str:
 def _metric_numbers(facts: list[Fact]) -> tuple[str, set[str]]:
     """The metric values as one text (a claim's `2.5M` may sit inside `2.5M runs`) and as number tokens."""
     values = [m.value for f in facts for m in f.metrics]
-    return " | ".join(values), metric_tokens(values)
+    return " | ".join(values), same_numbers(metric_tokens(values))
 
 
 def check_facts(facts: FactsFile, resumes: dict[str, ParsedResume] | None, partial: bool = False) -> FactsReport:
@@ -150,7 +150,7 @@ def check_facts(facts: FactsFile, resumes: dict[str, ParsedResume] | None, parti
                 problems.append(f"{f.id}: skill {s!r} is not in skills[]")
         text, tokens = _metric_numbers([f])
         for tok in numbers_in(f.claim, protected):
-            if tok not in text and tok not in tokens:
+            if tok not in text and num_key(tok) not in tokens:
                 warnings.append(f"{f.id}: number {tok!r} in claim is not in metrics, so edits cannot use it: "
                                 f"cvtailor facts metric {f.id} --value '…' --meaning '…'")
         if _UNRESOLVED.search(f.notes):
@@ -204,7 +204,7 @@ def _check_against_resumes(
                 continue
             text, tokens = _metric_numbers(fs)
             for tok in numbers_in(b.text, protected):
-                if tok not in text and tok not in tokens:
+                if tok not in text and num_key(tok) not in tokens:
                     # the person's own text: it stays as written, only an edit cannot reuse the number
                     warnings.append(f"{rid}/{b.id}: number {tok!r} not in metrics of covering facts "
                                     f"{[f.id for f in fs]}: cvtailor facts metric or facts link backs it")

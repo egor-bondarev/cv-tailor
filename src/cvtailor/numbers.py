@@ -31,6 +31,16 @@ def number_tokens(text: str, protected: list[str] | tuple[str, ...] = ()) -> lis
     return out
 
 
+def num_key(tok: str) -> str:
+    """One form for the same number: `1,000` = `1000`, `5-person` = `5`, `12K` = `12k`."""
+    tok = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", tok.lower())
+    return re.sub(r"-[a-z]+$", "", tok)
+
+
+def same_numbers(tokens) -> set[str]:
+    return {num_key(t) for t in tokens}
+
+
 def metric_tokens(values: list[str]) -> set[str]:
     return {tok for v in values for tok in number_tokens(v)}
 

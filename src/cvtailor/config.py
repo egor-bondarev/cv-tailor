@@ -68,7 +68,20 @@ class ResumeConfig(BaseModel):
 def _read_yaml(path: Path):
     if not path.exists():
         raise ConfigError(f"{path.name} not found in {path.parent}: copy {path.stem}.example.yaml and fill it in")
-    return yaml.safe_load(path.read_text())
+    try:
+        return yaml.safe_load(path.read_text())
+    except yaml.YAMLError as exc:
+        mark = getattr(exc, "problem_mark", None)
+        where = f" at line {mark.line + 1}" if mark else ""
+        raise ConfigError(f"{path.name} is not valid YAML{where}: {getattr(exc, 'problem', None) or exc}") from None
+
+
+def resume_by_id(resumes: list[ResumeConfig], resume_id: str | None) -> ResumeConfig:
+    found = next((r for r in resumes if r.id == resume_id), None)
+    if found is None:
+        raise ConfigError(f"resume '{resume_id}' of this run is not in resumes.yaml any more: "
+                          "add it back with `cvtailor resumes add`, or start a new run")
+    return found
 
 
 def load_config(repo: Path) -> Config:
