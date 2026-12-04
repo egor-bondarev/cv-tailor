@@ -104,6 +104,12 @@ def numbers_in(text: str, protected: list[str] | tuple[str, ...] = ()) -> list[s
     return [tok for tok in number_tokens(text, protected) if tok in text]
 
 
+def quote_found(quote: str, text: str) -> bool:
+    """A quote is in a block up to typography: quotes, dashes, spaces and case (not a fuzzy match)."""
+    from cvtailor.letter import quote_in_text  # letter imports this module
+    return quote in text or quote_in_text(quote, text)
+
+
 def quote_miss(quote: str, blocks) -> str:
     """Where a quote stops matching the resume: the longest start of it found in a block, and what follows in each."""
     texts = [b.text for b in blocks]
@@ -145,15 +151,17 @@ def check_facts(facts: FactsFile, resumes: dict[str, ParsedResume] | None, parti
         text, tokens = _metric_numbers([f])
         for tok in numbers_in(f.claim, protected):
             if tok not in text and tok not in tokens:
-                problems.append(f"{f.id}: number {tok!r} in claim is not in metrics")
+                warnings.append(f"{f.id}: number {tok!r} in claim is not in metrics, so edits cannot use it: "
+                                f"cvtailor facts metric {f.id} --value '…' --meaning '…'")
         if _UNRESOLVED.search(f.notes):
             problems.append(f"{f.id}: unresolved note: {f.notes[:60]!r}")
     for s in facts.skills:
         for e in s.evidence:
             if e not in id_set:
                 problems.append(f"skill {s.name!r}: evidence {e} is not a fact id")
-        if not s.evidence and not s.basic:
-            problems.append(f"skill {s.name!r}: no evidence (mark everyday tools with basic: true)")
+        if not s.evidence and not s.basic:  # it stays where the resume has it; only adding it needs backing
+            warnings.append(f"skill {s.name!r}: no evidence, so no edit adds it to a resume: "
+                            f"cvtailor facts skill {s.name!r} --basic if you stand behind it")
 
     unverified = [f.id for f in facts.facts if not f.verified]
     if unverified:
@@ -180,9 +188,10 @@ def _check_against_resumes(
             if resume is None:
                 problems.append(f"{f.id}: used_in refers to unknown resume {u.resume_id!r}")
                 continue
-            hits = [b for b in resume.blocks if u.quote in b.text]
+            hits = [b for b in resume.blocks if quote_found(u.quote, b.text)]
             if not hits:
-                problems.append(f"{f.id}: quote not found in {u.resume_id}: {quote_miss(u.quote, resume.blocks)}")
+                problems.append(f"{f.id}: quote not found in {u.resume_id}: {quote_miss(u.quote, resume.blocks)}; "
+                                f"relink it: cvtailor facts link {f.id} --resume {u.resume_id} --quote '…'")
             for b in hits:
                 covering.setdefault((u.resume_id, b.id), []).append(f)
 
@@ -196,9 +205,9 @@ def _check_against_resumes(
             text, tokens = _metric_numbers(fs)
             for tok in numbers_in(b.text, protected):
                 if tok not in text and tok not in tokens:
-                    problems.append(
-                        f"{rid}/{b.id}: number {tok!r} not in metrics of covering facts {[f.id for f in fs]}"
-                    )
+                    # the person's own text: it stays as written, only an edit cannot reuse the number
+                    warnings.append(f"{rid}/{b.id}: number {tok!r} not in metrics of covering facts "
+                                    f"{[f.id for f in fs]}: cvtailor facts metric or facts link backs it")
 
 
 # --- indexes used by AI steps and validators (M3) -------------------------------
@@ -216,7 +225,7 @@ def coverage(facts: FactsFile, resume_id: str, resume: ParsedResume) -> dict[str
     blocks = [b for b in resume.blocks if b.kind in COVERABLE_KINDS]
     out: dict[str, list[str]] = {}
     for f in verified_facts(facts).values():
-        hits = [b.id for u in f.used_in if u.resume_id == resume_id for b in blocks if u.quote in b.text]
+        hits = [b.id for u in f.used_in if u.resume_id == resume_id for b in blocks if quote_found(u.quote, b.text)]
         if hits:
             out[f.id] = sorted(set(hits), key=hits.index)
     return out

@@ -74,7 +74,7 @@ def test_build_cleans_links_and_keeps_claims():
     assert d["roles"][0]["employer_description"] == "B2B"  # fields outside the schema are kept
     assert len(built.cleaned) == 3
     # the number with no metric is the person's to fix: reported, the claim untouched
-    assert any("number '3'" in p for p in built.problems) and "by 3 teams" in d["facts"][1]["claim"]
+    assert any("number '3'" in w for w in built.warnings) and "by 3 teams" in d["facts"][1]["claim"]
     assert built.usage["output_tokens"] == 800
     assert "Built plugin one." in run.messages[0] and "You are building" in run.messages[0]
 

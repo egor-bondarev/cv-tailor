@@ -58,7 +58,8 @@ def test_tool_names_with_digits_are_not_numbers(resumes):
                        for n in ("k6", "JUnit 5")]
     assert check(data, resumes).problems == []
     data["facts"][0]["claim"] = "Built plugin one with k6 for 5 teams."
-    assert check(data, resumes).problems == ["f-001: number '5' in claim is not in metrics"]
+    report = check(data, resumes)
+    assert report.problems == [] and any(w.startswith("f-001: number '5' in claim") for w in report.warnings)
 
 
 def test_clean_data_has_no_problems(resumes):
@@ -76,6 +77,18 @@ def test_load_facts_rejects_bad_schema(tmp_path):
         load_facts(path)
 
 
+@pytest.mark.parametrize("mutate, needle", [
+    (lambda d: d["facts"][0].update(claim="Built 9 plugins."), "number '9' in claim"),
+    (lambda d: d["skills"].append({"name": "Docker", "aliases": [], "category": "T", "recency": "current",
+                                   "evidence": []}), "skill 'Docker': no evidence"),
+])
+def test_unbacked_text_only_warns(resumes, mutate, needle):
+    data = facts_data()
+    mutate(data)
+    report = check(data, resumes)
+    assert report.problems == [] and any(needle in w for w in report.warnings), report.warnings
+
+
 @pytest.mark.parametrize(
     "mutate, needle",
     [
@@ -83,10 +96,8 @@ def test_load_facts_rejects_bad_schema(tmp_path):
         (lambda d: d["facts"][0].update(role_id="nope"), "unknown role"),
         (lambda d: d["skills"][0]["evidence"].append("f-999"), "f-999"),
         (lambda d: d["facts"][0]["skills"].append("Rust"), "Rust"),
-        (lambda d: d["facts"][0].update(claim="Built 9 plugins."), "9"),
         (lambda d: d["facts"][0]["used_in"].append({"resume_id": "other", "quote": "x"}), "unknown resume"),
         (lambda d: d["facts"][0]["used_in"][0].update(quote="Not in the resume."), "quote not found"),
-        (lambda d: d["skills"].append({"name": "Docker", "aliases": [], "category": "T", "recency": "current", "evidence": []}), "Docker"),
         (lambda d: d["facts"][0].update(notes="Conflict: a vs b"), "unresolved"),
     ],
 )
@@ -114,10 +125,11 @@ def test_resume_number_must_be_backed_by_covering_fact(resume_doc):
     data = facts_data()
     data["facts"][0]["used_in"][0]["quote"] = "Built plugin one"
     report = check(data, resumes)
-    assert any("'3'" in p and "exp.acme.senior-sdet.b01" in p for p in report.problems), report.problems
+    assert report.problems == []  # the person's own text never blocks a run
+    assert any("'3'" in w and "exp.acme.senior-sdet.b01" in w for w in report.warnings), report.warnings
     data["facts"][0]["metrics"] = [{"value": "3 teams", "meaning": "teams"}]
     data["facts"][0]["claim"] = "Built plugin one for 3 teams."
-    assert check(data, resumes).problems == []
+    assert not any("'3'" in w for w in check(data, resumes).warnings)
 
 
 def test_uncovered_editable_bullets_are_warnings(resumes):

@@ -321,13 +321,13 @@ examples:
 ## cvtailor facts
 
 ```text
-usage: cvtailor facts [-h] {check,stats,review,verify,reject,edit,build} ...
+usage: cvtailor facts [-h] {check,stats,review,verify,reject,edit,build,link,metric,skill} ...
 
 The fact base (facts.json): draft it with the model, review it, verify, reject or edit facts,
 check it against the resumes.
 
 positional arguments:
-  {check,stats,review,verify,reject,edit,build}
+  {check,stats,review,verify,reject,edit,build,link,metric,skill}
     check               validate facts.json and its quotes against the resumes
     stats               how many facts are verified, per role
     review              list facts compactly, per role, for checking
@@ -335,6 +335,9 @@ positional arguments:
     reject              delete wrong facts
     edit                change the wording of a fact
     build               draft facts.json with a model from your resumes (and a master CV file)
+    link                tie a fact to the resume paragraph that states it
+    metric              add or remove a number a fact states
+    skill               mark a skill basic, give it evidence, or remove it
 
 options:
   -h, --help            show this help message and exit
@@ -438,8 +441,8 @@ examples:
 ```text
 usage: cvtailor facts edit [-h] --claim CLAIM [--verify] [--repo REPO] ID
 
-Replace a fact's claim. Refused when the new claim has a number the fact's metrics do not hold.
-Writes facts.json (backup as for verify).
+Replace a fact's claim. A number the fact's metrics do not hold is kept, with a warning: edits
+cannot use it until `facts metric` adds it. Writes facts.json (backup as for verify).
 
 positional arguments:
   ID             the fact id, e.g. f-004
@@ -479,6 +482,89 @@ examples:
   cvtailor facts build
   cvtailor facts build --extra ~/master-cv.pdf
   cvtailor facts build --out /tmp/facts-draft.json
+```
+
+## cvtailor facts link
+
+```text
+usage: cvtailor facts link [-h] --resume RESUME [--quote QUOTE] [--remove] [--repo REPO] ID
+
+Add a used_in link: the fact backs this paragraph of the resume (its numbers, and what edits may
+keep). The quote may be approximate: the command reads the resume (you must be signed in), finds
+the paragraph it matches clearly and stores that paragraph's exact text; when no paragraph matches
+clearly, it shows the closest two and changes nothing. With --remove it drops the fact's links to
+that resume (only the one with --quote, when given) without reading the resume. Writes facts.json
+(backup as for verify).
+
+positional arguments:
+  ID               the fact id, e.g. f-001
+
+options:
+  -h, --help       show this help message and exit
+  --resume RESUME  the resume id from resumes.yaml
+  --quote QUOTE    the paragraph text, or a part of it; approximate is fine
+  --remove         remove the link instead of adding one
+  --repo REPO      repository root (default: the current directory)
+
+examples:
+  cvtailor facts link f-001 --resume senior-sdet --quote 'shared test platform used by 40 engineers'
+  cvtailor facts link f-020 --resume senior-sdet --remove
+```
+
+## cvtailor facts metric
+
+```text
+usage: cvtailor facts metric [-h] [--value VALUE] [--meaning MEANING] [--remove VALUE]
+                             [--repo REPO]
+                             ID
+
+Add a metric to a fact, so edits may use its number. Its numbers must already be in the fact's
+claim or one of its quotes: change the claim first otherwise. --remove drops a metric by its
+value. Writes facts.json (backup as for verify).
+
+positional arguments:
+  ID                 the fact id, e.g. f-001
+
+options:
+  -h, --help         show this help message and exit
+  --value VALUE      the number with its unit, as the fact states it
+  --meaning MEANING  what the number counts
+  --remove VALUE     remove the metric with this value instead
+  --repo REPO        repository root (default: the current directory)
+
+examples:
+  cvtailor facts metric f-001 --value '40 engineers' --meaning 'engineers who use the platform'
+  cvtailor facts metric f-001 --remove '40 engineers'
+```
+
+## cvtailor facts skill
+
+```text
+usage: cvtailor facts skill [-h] [--basic] [--not-basic] [--evidence ID [ID ...]] [--remove]
+                            [--repo REPO]
+                            name
+
+Change one skill of the skills list. A skill with neither evidence nor `basic` stays in your
+resumes as written, but no edit adds it to one: --basic says you stand behind it without a fact to
+show (test design, everyday tools), --evidence ties it to facts that show it. --remove drops a
+skill that is wrong, with its mentions in facts. Writes facts.json (backup as for verify).
+
+positional arguments:
+  name                  the skill's name or one of its aliases
+
+options:
+  -h, --help            show this help message and exit
+  --basic               mark it basic: no evidence needed
+  --not-basic           drop the basic mark
+  --evidence ID [ID ...]
+                        fact ids that show the skill
+  --remove              remove the skill
+  --repo REPO           repository root (default: the current directory)
+
+examples:
+  cvtailor facts skill 'Test strategy' --basic
+  cvtailor facts skill k6 --evidence f-009
+  cvtailor facts skill BrowserStack --remove
 ```
 
 ## cvtailor init
