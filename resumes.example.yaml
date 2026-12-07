@@ -2,7 +2,7 @@
 # doc_id is the part of the Google Doc URL between /d/ and /edit.
 
 - id: senior-sdet
-  label: Senior SDET                 # used in the copy name: "<label> - <Company> - YYYY-MM-DD"
+  label: Senior SDET                 # shown in questions and the run summary
   doc_id: "<google-doc-id>"
   target_role: Senior SDET, Python test frameworks and developer tooling
   # Edit priority of EXPERIENCE companies (Heading 2, as slugs). A list: these are priority 1 (main edits),

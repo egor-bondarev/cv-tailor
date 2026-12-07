@@ -366,10 +366,11 @@ def _role(vacancy: Vacancy) -> str:
     return re.sub(r"\s+", " ", vacancy.title).strip(" .") or "Application"
 
 
-def letter_doc_name(profile: Profile | None, vacancy: Vacancy, company: str, existing: set[str]) -> str:
-    """`Cover Letter - <Role> - <Name>`; without a name in the profile the company goes in its place."""
+def letter_doc_name(profile: Profile | None, vacancy: Vacancy, company: str, existing: set[str],
+                    kind: str = "Cover Letter") -> str:
+    """`<kind> - <Role> - <Name>` (`CV` for the resume copy); without a name in the profile the company goes in its place."""
     name = profile.contacts.name.strip() if profile else ""
-    base = f"Cover Letter - {_role(vacancy)} - {name or company}"
+    base = f"{kind} - {_role(vacancy)} - {name or company}"
     if base not in existing:
         return base
     n = 2
