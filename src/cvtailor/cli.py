@@ -1122,7 +1122,7 @@ def build_parser() -> argparse.ArgumentParser:
                "  cvtailor resumes add 1AbC... --label 'QA Lead' --focus 'QA lead for a product team'",
         formatter_class=_Help)
     res_add.add_argument("link", help="the document's Google Docs link, or its id")
-    res_add.add_argument("--label", help="short name, used in the copy name (default: from the Subtitle)")
+    res_add.add_argument("--label", help="short name, shown in questions and the run summary (default: from the Subtitle)")
     res_add.add_argument("--id", dest="resume_id", help="id in resumes.yaml (default: the label as a slug)")
     res_add.add_argument("--focus", help="the role this resume targets, for picking a resume per vacancy "
                                          "(default: the Subtitle)")

@@ -179,6 +179,7 @@ def test_doc_and_pdf_names():
     assert letter_doc_name(PROFILE, VAC, "Acme", set()) == "Cover Letter - Senior SDET - Jane Doe"
     assert letter_doc_name(PROFILE, VAC, "Acme", {"Cover Letter - Senior SDET - Jane Doe"}).endswith("(2)")
     assert letter_doc_name(None, VAC, "Acme", set()) == "Cover Letter - Senior SDET - Acme"
+    assert letter_doc_name(PROFILE, VAC, "Acme", set(), "CV") == "CV - Senior SDET - Jane Doe"  # the resume copy
     assert pdf_names(PROFILE, VAC, "copy", "letter") == {"resume": "CV - Senior SDET - Jane Doe.pdf",
                                                         "letter": "Cover Letter - Senior SDET - Jane Doe.pdf"}
     assert pdf_names(None, VAC, "SDET - Acme", None) == {"resume": "SDET - Acme.pdf"}

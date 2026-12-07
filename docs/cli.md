@@ -163,7 +163,7 @@ positional arguments:
 
 options:
   -h, --help      show this help message and exit
-  --label LABEL   short name, used in the copy name (default: from the Subtitle)
+  --label LABEL   short name, shown in questions and the run summary (default: from the Subtitle)
   --id RESUME_ID  id in resumes.yaml (default: the label as a slug)
   --focus FOCUS   the role this resume targets, for picking a resume per vacancy (default: the
                   Subtitle)

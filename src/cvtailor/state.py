@@ -28,7 +28,7 @@ from cvtailor.letter import (
 )
 from cvtailor.letter import limits as letter_limits
 from cvtailor.models import Op, ParseError
-from cvtailor.naming import doc_name, pick_folder, run_dir_name
+from cvtailor.naming import pick_folder, run_dir_name
 from cvtailor.profile import Profile
 from cvtailor.packs import analyze_pack, extract_pack, review_pack, route_pack, tailor_pack
 from cvtailor.parse import parse_resume
@@ -457,7 +457,7 @@ class Runner:
                 folders = client.list_folders(cfg.output_folder_id)
                 self.s.folder_id = pick_folder(self.s.company, folders) or client.create_folder(self.s.company, cfg.output_folder_id)
                 self.s.save()
-            name = doc_name(rc.label, self.s.company, date.fromisoformat(self.s.created), client.list_doc_names(self.s.folder_id))
+            name = letter_doc_name(self.d.profile, self.vacancy(), self.s.company, client.list_doc_names(self.s.folder_id), "CV")
             self.s.copy_id = client.copy_doc(rc.doc_id, name, self.s.folder_id)
             self.s.copy_name = name
             self.s.copy_url = f"https://docs.google.com/document/d/{self.s.copy_id}/edit"

@@ -171,6 +171,8 @@ def test_happy_path_single_resume(env):
     assert (run / "review.md").exists() and (run / "summary.txt").exists()
     assert env.client.calls.count("copy_doc") == 1 and env.client.calls.count("batch_update") == 1
     assert not any(isinstance(c, tuple) and c[0] == "rename" for c in env.client.calls)
+    title = json.loads((run / "vacancy.json").read_text())["title"]
+    assert RunState.load(run).copy_name == f"CV - {title} - Acme"  # no name in the profile: the company
     assert json.loads((run / "verify.json").read_text())["ok"]
     assert step(state, deps).action == "done"
     assert env.reviews and Path(env.reviews[0]["cwd"]) != REPO
