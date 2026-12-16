@@ -140,7 +140,7 @@ def test_setup_actions():
                                    _r("facts", "fail", "fix", "cvtailor facts check")])
     assert act == {"action": "run", "step": "config", "text": "config is fail. Copy it",
                    "command": "cp -n config.example.yaml config.yaml", "then": "cvtailor setup",
-                   "docs": "README.md#setup-config"}
+                   "docs": "docs/setup.md#setup-config"}
     # login opens a browser: the user signs in, so it is never a plain `run`
     login = steps.next_setup_action([_r("token", "fail", "cvtailor login", "cvtailor login")])
     assert login["action"] == "user_action" and login["command"] == "cvtailor login"
@@ -225,12 +225,12 @@ def test_backups_must_be_ignored_and_fix_adds_them(repo, capsys):
     assert _by_step(steps.run_checks(repo, offline=True, which=_which))["gitignore"].status == "ok"
 
 
-def test_every_step_has_a_readme_section():
-    readme = (cli.Path(cli.__file__).resolve().parents[2] / "README.md").read_text()
+def test_every_step_has_a_docs_section():
+    doc = (cli.Path(cli.__file__).resolve().parents[2] / "docs" / "setup.md").read_text()
     for step, _, _ in steps.STEPS:
-        assert f'<a id="setup-{step}"></a>' in readme, f"README has no section for setup step {step!r}"
+        assert f'<a id="setup-{step}"></a>' in doc, f"docs/setup.md has no section for setup step {step!r}"
     act = steps.next_setup_action([_r("token", "fail", "cvtailor login", "cvtailor login")])
-    assert act["docs"] == "README.md#setup-token"
+    assert act["docs"] == "docs/setup.md#setup-token"
 
 
 class _Docs:

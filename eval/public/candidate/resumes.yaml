@@ -1,0 +1,16 @@
+# The fictional candidate's base resumes. Each is rendered from resumes/<id>.txt (no Google Doc behind it).
+- id: senior-sdet
+  label: Senior SDET
+  doc_id: public-senior-sdet
+  target_role: Senior SDET, Python test frameworks and API testing
+  editable_companies: [fernhill-payments]
+- id: qa-platform
+  label: QA Platform Engineer
+  doc_id: public-qa-platform
+  target_role: QA platform / test infrastructure engineer
+  editable_companies: [fernhill-payments]
+- id: qa-lead
+  label: QA Lead
+  doc_id: public-qa-lead
+  target_role: QA lead, test strategy and release quality
+  editable_companies: [fernhill-payments]
