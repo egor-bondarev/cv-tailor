@@ -1,0 +1,1472 @@
+{
+  "schema_version": 1,
+  "roles": [
+    {
+      "id": "fernhill-senior-sdet",
+      "employer": "Fernhill Payments",
+      "employer_description": "Payment API platform for online merchants",
+      "title": "Senior SDET, Test Platform",
+      "start": "2024-01",
+      "end": null,
+      "project": null,
+      "is_current": true
+    },
+    {
+      "id": "fernhill-sdet",
+      "employer": "Fernhill Payments",
+      "employer_description": "Payment API platform for online merchants",
+      "title": "SDET",
+      "start": "2022-03",
+      "end": "2023-12",
+      "project": null,
+      "is_current": false
+    },
+    {
+      "id": "quillstack-qa-automation",
+      "employer": "Quillstack",
+      "employer_description": "Document collaboration SaaS for legal teams",
+      "title": "QA Automation Engineer",
+      "start": "2018-05",
+      "end": "2022-02",
+      "project": null,
+      "is_current": false
+    },
+    {
+      "id": "orbita-qa",
+      "employer": "Orbita Apps",
+      "employer_description": "Mobile app studio for retail brands",
+      "title": "QA Engineer",
+      "start": "2015-09",
+      "end": "2018-04",
+      "project": null,
+      "is_current": false
+    },
+    {
+      "id": "harborlight-support",
+      "employer": "Harborlight Hosting",
+      "employer_description": "Web hosting provider",
+      "title": "Technical Support Engineer",
+      "start": "2013-07",
+      "end": "2015-08",
+      "project": null,
+      "is_current": false
+    }
+  ],
+  "facts": [
+    {
+      "id": "f-001",
+      "role_id": "fernhill-senior-sdet",
+      "type": "responsibility",
+      "claim": "Owns the shared test platform of the payments API: test data service, mock payment providers and CI templates, used by 40 engineers.",
+      "metrics": [
+        {
+          "value": "40",
+          "meaning": "engineers who use the test platform"
+        }
+      ],
+      "skills": [
+        "Python",
+        "GitLab CI/CD"
+      ],
+      "tags": [
+        "test-platform",
+        "ownership"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-lead",
+          "quote": "Own the shared test platform of the payments API"
+        },
+        {
+          "resume_id": "qa-platform",
+          "quote": "Own the shared test platform of the payments API"
+        },
+        {
+          "resume_id": "senior-sdet",
+          "quote": "Own the shared test platform of the payments API"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-002",
+      "role_id": "fernhill-senior-sdet",
+      "type": "achievement",
+      "claim": "Cut the API regression suite run time from 48 to 14 minutes by sharding tests across GitLab CI parallel jobs.",
+      "metrics": [
+        {
+          "value": "48",
+          "meaning": "regression run time in minutes, before"
+        },
+        {
+          "value": "14",
+          "meaning": "regression run time in minutes, after"
+        }
+      ],
+      "skills": [
+        "pytest",
+        "GitLab CI/CD"
+      ],
+      "tags": [
+        "ci",
+        "performance",
+        "test-infrastructure"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-platform",
+          "quote": "Cut the API regression suite run time"
+        },
+        {
+          "resume_id": "senior-sdet",
+          "quote": "Cut the API regression suite run time"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-003",
+      "role_id": "fernhill-senior-sdet",
+      "type": "achievement",
+      "claim": "Reduced flaky test failures on the main branch from 9% of pipelines to under 2% over two quarters by quarantining unstable tests and fixing their root causes.",
+      "metrics": [
+        {
+          "value": "9%",
+          "meaning": "pipelines with flaky failures, before"
+        },
+        {
+          "value": "2%",
+          "meaning": "pipelines with flaky failures, after",
+          "period": "two quarters"
+        }
+      ],
+      "skills": [
+        "pytest",
+        "GitLab CI/CD"
+      ],
+      "tags": [
+        "flaky-tests",
+        "reliability",
+        "ci"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-lead",
+          "quote": "Reduced flaky test failures"
+        },
+        {
+          "resume_id": "qa-platform",
+          "quote": "Reduced flaky test failures"
+        },
+        {
+          "resume_id": "senior-sdet",
+          "quote": "Reduced flaky test failures"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-004",
+      "role_id": "fernhill-senior-sdet",
+      "type": "built",
+      "claim": "Built a pytest plugin that tags tests by owning team and posts failure summaries to each team's channel; adopted by 6 teams.",
+      "metrics": [
+        {
+          "value": "6",
+          "meaning": "teams that adopted the plugin"
+        }
+      ],
+      "skills": [
+        "pytest",
+        "Python"
+      ],
+      "tags": [
+        "reporting",
+        "test-infrastructure"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-platform",
+          "quote": "Built a pytest plugin that tags tests"
+        },
+        {
+          "resume_id": "senior-sdet",
+          "quote": "Built a pytest plugin that tags tests"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-005",
+      "role_id": "fernhill-senior-sdet",
+      "type": "built",
+      "claim": "Built contract tests with Pact between the payments API and 4 internal consumer services.",
+      "metrics": [
+        {
+          "value": "4",
+          "meaning": "consumer services under contract tests"
+        }
+      ],
+      "skills": [
+        "Pact",
+        "Python"
+      ],
+      "tags": [
+        "contract-testing",
+        "api-testing"
+      ],
+      "used_in": [
+        {
+          "resume_id": "senior-sdet",
+          "quote": "Built contract tests with Pact"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-006",
+      "role_id": "fernhill-senior-sdet",
+      "type": "built",
+      "claim": "Built a FastAPI mock service for 3 card payment providers, so end-to-end tests run without provider sandboxes.",
+      "metrics": [
+        {
+          "value": "3",
+          "meaning": "card payment providers mocked"
+        }
+      ],
+      "skills": [
+        "FastAPI",
+        "Python"
+      ],
+      "tags": [
+        "mocking",
+        "test-infrastructure",
+        "payments"
+      ],
+      "used_in": [
+        {
+          "resume_id": "senior-sdet",
+          "quote": "Built a FastAPI mock service"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-007",
+      "role_id": "fernhill-senior-sdet",
+      "type": "built",
+      "claim": "Built a test data service that creates merchants, accounts and payments through the public API, with Pydantic models.",
+      "metrics": [],
+      "skills": [
+        "Python",
+        "Pydantic",
+        "FastAPI"
+      ],
+      "tags": [
+        "test-data",
+        "test-infrastructure"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-platform",
+          "quote": "Built a test data service"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-008",
+      "role_id": "fernhill-senior-sdet",
+      "type": "achievement",
+      "claim": "Introduced k6 load tests for the checkout API and found a connection pool limit that capped throughput at 600 requests per second before a sales event.",
+      "metrics": [
+        {
+          "value": "600",
+          "meaning": "requests per second, throughput cap found"
+        }
+      ],
+      "skills": [
+        "k6"
+      ],
+      "tags": [
+        "performance-testing",
+        "load-testing"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-lead",
+          "quote": "Introduced k6 load tests"
+        },
+        {
+          "resume_id": "senior-sdet",
+          "quote": "Introduced k6 load tests"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-009",
+      "role_id": "fernhill-senior-sdet",
+      "type": "leadership",
+      "claim": "Mentors 3 SDETs and runs a monthly test design review with the product teams.",
+      "metrics": [
+        {
+          "value": "3",
+          "meaning": "SDETs mentored"
+        }
+      ],
+      "skills": [],
+      "tags": [
+        "mentoring",
+        "test-design"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-lead",
+          "quote": "Mentor 3 SDETs"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-010",
+      "role_id": "fernhill-senior-sdet",
+      "type": "built",
+      "claim": "Built an internal tool that drafts API test cases from OpenAPI specs with an LLM; engineers review every case before merge.",
+      "metrics": [],
+      "skills": [
+        "Python",
+        "OpenAPI",
+        "LLM APIs"
+      ],
+      "tags": [
+        "ai",
+        "test-design",
+        "developer-tooling"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-platform",
+          "quote": "drafts API test cases from OpenAPI"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-011",
+      "role_id": "fernhill-senior-sdet",
+      "type": "achievement",
+      "claim": "Moved merchant dashboard UI tests from Selenium to Playwright, cutting the suite from 35 to 12 minutes.",
+      "metrics": [
+        {
+          "value": "35",
+          "meaning": "UI suite run time in minutes, before"
+        },
+        {
+          "value": "12",
+          "meaning": "UI suite run time in minutes, after"
+        }
+      ],
+      "skills": [
+        "Playwright",
+        "Selenium"
+      ],
+      "tags": [
+        "ui-testing",
+        "migration",
+        "performance"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-platform",
+          "quote": "Moved merchant dashboard UI tests"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-012",
+      "role_id": "fernhill-senior-sdet",
+      "type": "responsibility",
+      "claim": "Defined the release testing checklist and signs off weekly releases of the payments API.",
+      "metrics": [],
+      "skills": [],
+      "tags": [
+        "release-testing",
+        "test-strategy"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-lead",
+          "quote": "Defined the release testing checklist"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-013",
+      "role_id": "fernhill-senior-sdet",
+      "type": "built",
+      "claim": "Wrote GitLab CI templates for test jobs (Docker images, caching, reports) reused by 15 repositories.",
+      "metrics": [
+        {
+          "value": "15",
+          "meaning": "repositories that reuse the templates"
+        }
+      ],
+      "skills": [
+        "GitLab CI/CD",
+        "Docker"
+      ],
+      "tags": [
+        "ci",
+        "test-infrastructure"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-platform",
+          "quote": "Wrote GitLab CI templates"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-014",
+      "role_id": "fernhill-senior-sdet",
+      "type": "scope",
+      "claim": "The payments API handles card, wallet and bank transfer payments for merchants in 12 countries.",
+      "metrics": [
+        {
+          "value": "12",
+          "meaning": "countries with merchants"
+        }
+      ],
+      "skills": [],
+      "tags": [
+        "payments",
+        "scope"
+      ],
+      "used_in": [],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-015",
+      "role_id": "fernhill-senior-sdet",
+      "type": "achievement",
+      "claim": "Added synthetic checks that call the public payments API in production every 5 minutes and alert the on-call engineer on failure.",
+      "metrics": [
+        {
+          "value": "5",
+          "meaning": "minutes between synthetic checks"
+        }
+      ],
+      "skills": [
+        "Python",
+        "GitLab CI/CD"
+      ],
+      "tags": [
+        "monitoring",
+        "production"
+      ],
+      "used_in": [],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-020",
+      "role_id": "fernhill-sdet",
+      "type": "built",
+      "claim": "Built the API test framework for the payments API with pytest, httpx and Pydantic, replacing Postman collections.",
+      "metrics": [],
+      "skills": [
+        "pytest",
+        "httpx",
+        "Pydantic",
+        "Python"
+      ],
+      "tags": [
+        "api-testing",
+        "test-framework"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-platform",
+          "quote": "Built the API test framework"
+        },
+        {
+          "resume_id": "senior-sdet",
+          "quote": "Built the API test framework"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-021",
+      "role_id": "fernhill-sdet",
+      "type": "achievement",
+      "claim": "Raised automated coverage of payment API endpoints from 40% to 85% within 18 months.",
+      "metrics": [
+        {
+          "value": "40%",
+          "meaning": "endpoints covered, before"
+        },
+        {
+          "value": "85%",
+          "meaning": "endpoints covered, after"
+        },
+        {
+          "value": "18",
+          "meaning": "months",
+          "period": "18 months"
+        }
+      ],
+      "skills": [
+        "pytest"
+      ],
+      "tags": [
+        "api-testing",
+        "coverage"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-platform",
+          "quote": "Raised automated coverage"
+        },
+        {
+          "resume_id": "senior-sdet",
+          "quote": "Raised automated coverage"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-022",
+      "role_id": "fernhill-sdet",
+      "type": "achievement",
+      "claim": "Found a double-charge race condition in refund processing before release with concurrent API tests written in asyncio.",
+      "metrics": [],
+      "skills": [
+        "asyncio",
+        "Python"
+      ],
+      "tags": [
+        "payments",
+        "concurrency",
+        "bug-finding"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-lead",
+          "quote": "Found a double-charge race condition"
+        },
+        {
+          "resume_id": "senior-sdet",
+          "quote": "Found a double-charge race condition"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-023",
+      "role_id": "fernhill-sdet",
+      "type": "built",
+      "claim": "Verified ledger entries after each payment with PostgreSQL checks inside API tests.",
+      "metrics": [],
+      "skills": [
+        "PostgreSQL",
+        "SQL"
+      ],
+      "tags": [
+        "database",
+        "payments",
+        "api-testing"
+      ],
+      "used_in": [
+        {
+          "resume_id": "senior-sdet",
+          "quote": "Verified ledger entries"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-024",
+      "role_id": "fernhill-sdet",
+      "type": "responsibility",
+      "claim": "Tested PCI DSS-related changes, card data tokenization and log masking, together with the security team.",
+      "metrics": [],
+      "skills": [],
+      "tags": [
+        "security",
+        "pci-dss",
+        "payments"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-lead",
+          "quote": "Tested PCI DSS-related changes"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-025",
+      "role_id": "fernhill-sdet",
+      "type": "responsibility",
+      "claim": "Ran exploratory testing sessions for new payment methods before launch, including SEPA Direct Debit and Apple Pay.",
+      "metrics": [],
+      "skills": [],
+      "tags": [
+        "exploratory-testing",
+        "payments"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-lead",
+          "quote": "Ran exploratory testing sessions"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-030",
+      "role_id": "quillstack-qa-automation",
+      "type": "built",
+      "claim": "Built the UI test framework for the web editor with Selenium WebDriver, Java, page objects and JUnit 5.",
+      "metrics": [
+        {
+          "value": "5",
+          "meaning": "JUnit version"
+        }
+      ],
+      "skills": [
+        "Selenium",
+        "Java",
+        "JUnit 5"
+      ],
+      "tags": [
+        "ui-testing",
+        "test-framework"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-platform",
+          "quote": "Built the UI test framework for the web editor"
+        },
+        {
+          "resume_id": "senior-sdet",
+          "quote": "Built the UI test framework for the web editor"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-031",
+      "role_id": "quillstack-qa-automation",
+      "type": "achievement",
+      "claim": "Cut the nightly regression from 6 hours to 90 minutes by running tests in parallel on Selenium Grid in Docker.",
+      "metrics": [
+        {
+          "value": "6",
+          "meaning": "nightly regression in hours, before"
+        },
+        {
+          "value": "90",
+          "meaning": "nightly regression in minutes, after"
+        }
+      ],
+      "skills": [
+        "Selenium",
+        "Docker"
+      ],
+      "tags": [
+        "performance",
+        "ui-testing",
+        "ci"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-platform",
+          "quote": "Cut the nightly regression"
+        },
+        {
+          "resume_id": "senior-sdet",
+          "quote": "Cut the nightly regression"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-032",
+      "role_id": "quillstack-qa-automation",
+      "type": "built",
+      "claim": "Wrote REST API tests with REST Assured for the document sharing and permissions service.",
+      "metrics": [],
+      "skills": [
+        "REST Assured",
+        "Java"
+      ],
+      "tags": [
+        "api-testing",
+        "permissions"
+      ],
+      "used_in": [
+        {
+          "resume_id": "senior-sdet",
+          "quote": "Wrote REST API tests with REST Assured"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-033",
+      "role_id": "quillstack-qa-automation",
+      "type": "achievement",
+      "claim": "Automated 70% of the manual regression checklist of 600 test cases over 2 years.",
+      "metrics": [
+        {
+          "value": "70%",
+          "meaning": "share of regression checklist automated"
+        },
+        {
+          "value": "600",
+          "meaning": "test cases in the checklist"
+        },
+        {
+          "value": "2",
+          "meaning": "years",
+          "period": "2 years"
+        }
+      ],
+      "skills": [
+        "Selenium",
+        "Java"
+      ],
+      "tags": [
+        "test-automation",
+        "regression"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-lead",
+          "quote": "Automated 70% of the manual regression"
+        },
+        {
+          "resume_id": "senior-sdet",
+          "quote": "Automated 70% of the manual regression"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-034",
+      "role_id": "quillstack-qa-automation",
+      "type": "responsibility",
+      "claim": "Tested real-time co-editing of documents: conflicts, offline edits and reconnects, with scripted multi-user sessions.",
+      "metrics": [],
+      "skills": [
+        "Java"
+      ],
+      "tags": [
+        "realtime",
+        "collaboration"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-lead",
+          "quote": "Tested real-time co-editing"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-035",
+      "role_id": "quillstack-qa-automation",
+      "type": "built",
+      "claim": "Introduced Jenkins pipelines that ran smoke tests on every pull request.",
+      "metrics": [],
+      "skills": [
+        "Jenkins"
+      ],
+      "tags": [
+        "ci",
+        "smoke-tests"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-platform",
+          "quote": "Introduced Jenkins pipelines"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-036",
+      "role_id": "quillstack-qa-automation",
+      "type": "leadership",
+      "claim": "Onboarded 2 new QA engineers and wrote the team's test design guide.",
+      "metrics": [
+        {
+          "value": "2",
+          "meaning": "QA engineers onboarded"
+        }
+      ],
+      "skills": [],
+      "tags": [
+        "mentoring",
+        "onboarding",
+        "test-design"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-lead",
+          "quote": "Onboarded 2 new QA engineers"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-037",
+      "role_id": "quillstack-qa-automation",
+      "type": "responsibility",
+      "claim": "Checked the web editor against WCAG 2.1 AA with axe and manual screen reader passes.",
+      "metrics": [
+        {
+          "value": "2.1",
+          "meaning": "WCAG version"
+        }
+      ],
+      "skills": [
+        "axe"
+      ],
+      "tags": [
+        "accessibility"
+      ],
+      "used_in": [],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-040",
+      "role_id": "orbita-qa",
+      "type": "responsibility",
+      "claim": "Tested iOS and Android shopping apps for retail brands, manually and with automated tests.",
+      "metrics": [],
+      "skills": [],
+      "tags": [
+        "mobile-testing"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-lead",
+          "quote": "Tested iOS and Android shopping apps"
+        },
+        {
+          "resume_id": "senior-sdet",
+          "quote": "Tested iOS and Android shopping apps"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-041",
+      "role_id": "orbita-qa",
+      "type": "built",
+      "claim": "Wrote Appium tests in Python for checkout and login flows of 5 apps.",
+      "metrics": [
+        {
+          "value": "5",
+          "meaning": "apps covered by Appium tests"
+        }
+      ],
+      "skills": [
+        "Appium",
+        "Python"
+      ],
+      "tags": [
+        "mobile-testing",
+        "test-automation"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-platform",
+          "quote": "Wrote Appium tests in Python"
+        },
+        {
+          "resume_id": "senior-sdet",
+          "quote": "Wrote Appium tests in Python"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-042",
+      "role_id": "orbita-qa",
+      "type": "responsibility",
+      "claim": "Wrote test plans and bug reports in Jira and TestRail.",
+      "metrics": [],
+      "skills": [
+        "Jira",
+        "TestRail"
+      ],
+      "tags": [
+        "test-planning"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-lead",
+          "quote": "Wrote test plans and bug reports"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-043",
+      "role_id": "orbita-qa",
+      "type": "built",
+      "claim": "Set up a BrowserStack device matrix for release testing of the mobile apps, which caught device-specific layout bugs before release.",
+      "metrics": [],
+      "skills": [
+        "BrowserStack"
+      ],
+      "tags": [
+        "mobile-testing",
+        "release-testing"
+      ],
+      "used_in": [],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-050",
+      "role_id": "harborlight-support",
+      "type": "responsibility",
+      "claim": "Answered support tickets about DNS, email and SSL; wrote Bash scripts for routine checks.",
+      "metrics": [],
+      "skills": [
+        "Bash",
+        "Linux"
+      ],
+      "tags": [
+        "support",
+        "scripting"
+      ],
+      "used_in": [
+        {
+          "resume_id": "qa-lead",
+          "quote": "Answered support tickets about DNS"
+        },
+        {
+          "resume_id": "qa-platform",
+          "quote": "Answered support tickets about DNS"
+        },
+        {
+          "resume_id": "senior-sdet",
+          "quote": "Answered support tickets about DNS"
+        }
+      ],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "id": "f-051",
+      "role_id": "fernhill-senior-sdet",
+      "type": "scope",
+      "claim": "11 years in software testing, since September 2015.",
+      "metrics": [
+        {
+          "value": "11",
+          "meaning": "years in software testing"
+        },
+        {
+          "value": "2015",
+          "meaning": "start of the testing career"
+        }
+      ],
+      "skills": [],
+      "tags": [
+        "experience"
+      ],
+      "used_in": [],
+      "sources": [
+        "master_cv"
+      ],
+      "confidence": "stated",
+      "verified": true,
+      "notes": ""
+    }
+  ],
+  "skills": [
+    {
+      "name": "Python",
+      "aliases": [],
+      "category": "Development",
+      "recency": "current",
+      "evidence": [
+        "f-001",
+        "f-004",
+        "f-005",
+        "f-006",
+        "f-007",
+        "f-010",
+        "f-015",
+        "f-020",
+        "f-022",
+        "f-041"
+      ]
+    },
+    {
+      "name": "asyncio",
+      "aliases": [],
+      "category": "Development",
+      "recency": "current",
+      "evidence": [
+        "f-022"
+      ]
+    },
+    {
+      "name": "Pydantic",
+      "aliases": [],
+      "category": "Development",
+      "recency": "current",
+      "evidence": [
+        "f-007",
+        "f-020"
+      ]
+    },
+    {
+      "name": "FastAPI",
+      "aliases": [],
+      "category": "Development",
+      "recency": "current",
+      "evidence": [
+        "f-006",
+        "f-007"
+      ]
+    },
+    {
+      "name": "httpx",
+      "aliases": [],
+      "category": "Development",
+      "recency": "current",
+      "evidence": [
+        "f-020"
+      ]
+    },
+    {
+      "name": "SQL",
+      "aliases": [],
+      "category": "Development",
+      "recency": "current",
+      "evidence": [
+        "f-023"
+      ]
+    },
+    {
+      "name": "Java",
+      "aliases": [],
+      "category": "Development",
+      "recency": "previous",
+      "evidence": [
+        "f-030",
+        "f-032",
+        "f-033",
+        "f-034"
+      ]
+    },
+    {
+      "name": "Bash",
+      "aliases": [],
+      "category": "Development",
+      "recency": "previous",
+      "evidence": [
+        "f-050"
+      ]
+    },
+    {
+      "name": "pytest",
+      "aliases": [],
+      "category": "Testing",
+      "recency": "current",
+      "evidence": [
+        "f-002",
+        "f-003",
+        "f-004",
+        "f-020",
+        "f-021"
+      ]
+    },
+    {
+      "name": "Playwright",
+      "aliases": [],
+      "category": "Testing",
+      "recency": "current",
+      "evidence": [
+        "f-011"
+      ]
+    },
+    {
+      "name": "Pact",
+      "aliases": [],
+      "category": "Testing",
+      "recency": "current",
+      "evidence": [
+        "f-005"
+      ]
+    },
+    {
+      "name": "k6",
+      "aliases": [],
+      "category": "Testing",
+      "recency": "current",
+      "evidence": [
+        "f-008"
+      ]
+    },
+    {
+      "name": "Selenium",
+      "aliases": [
+        "Selenium WebDriver",
+        "Selenium Grid"
+      ],
+      "category": "Testing",
+      "recency": "previous",
+      "evidence": [
+        "f-011",
+        "f-030",
+        "f-031",
+        "f-033"
+      ]
+    },
+    {
+      "name": "REST Assured",
+      "aliases": [],
+      "category": "Testing",
+      "recency": "previous",
+      "evidence": [
+        "f-032"
+      ]
+    },
+    {
+      "name": "JUnit 5",
+      "aliases": [
+        "JUnit"
+      ],
+      "category": "Testing",
+      "recency": "previous",
+      "evidence": [
+        "f-030"
+      ]
+    },
+    {
+      "name": "Appium",
+      "aliases": [],
+      "category": "Testing",
+      "recency": "previous",
+      "evidence": [
+        "f-041"
+      ]
+    },
+    {
+      "name": "axe",
+      "aliases": [],
+      "category": "Testing",
+      "recency": "previous",
+      "evidence": [
+        "f-037"
+      ]
+    },
+    {
+      "name": "TestRail",
+      "aliases": [],
+      "category": "Testing",
+      "recency": "previous",
+      "evidence": [
+        "f-042"
+      ],
+      "basic": true
+    },
+    {
+      "name": "GitLab CI/CD",
+      "aliases": [
+        "GitLab CI"
+      ],
+      "category": "Delivery and tooling",
+      "recency": "current",
+      "evidence": [
+        "f-001",
+        "f-002",
+        "f-003",
+        "f-013",
+        "f-015"
+      ]
+    },
+    {
+      "name": "Docker",
+      "aliases": [],
+      "category": "Delivery and tooling",
+      "recency": "current",
+      "evidence": [
+        "f-013",
+        "f-031"
+      ]
+    },
+    {
+      "name": "PostgreSQL",
+      "aliases": [
+        "Postgres"
+      ],
+      "category": "Delivery and tooling",
+      "recency": "current",
+      "evidence": [
+        "f-023"
+      ]
+    },
+    {
+      "name": "OpenAPI",
+      "aliases": [],
+      "category": "Delivery and tooling",
+      "recency": "current",
+      "evidence": [
+        "f-010"
+      ]
+    },
+    {
+      "name": "LLM APIs",
+      "aliases": [
+        "LLM"
+      ],
+      "category": "Delivery and tooling",
+      "recency": "current",
+      "evidence": [
+        "f-010"
+      ]
+    },
+    {
+      "name": "Jenkins",
+      "aliases": [],
+      "category": "Delivery and tooling",
+      "recency": "previous",
+      "evidence": [
+        "f-035"
+      ]
+    },
+    {
+      "name": "BrowserStack",
+      "aliases": [],
+      "category": "Delivery and tooling",
+      "recency": "previous",
+      "evidence": [
+        "f-043"
+      ]
+    },
+    {
+      "name": "Jira",
+      "aliases": [],
+      "category": "Delivery and tooling",
+      "recency": "previous",
+      "evidence": [
+        "f-042"
+      ],
+      "basic": true
+    },
+    {
+      "name": "Linux",
+      "aliases": [],
+      "category": "Delivery and tooling",
+      "recency": "previous",
+      "evidence": [
+        "f-050"
+      ],
+      "basic": true
+    },
+    {
+      "name": "Git",
+      "aliases": [],
+      "category": "Delivery and tooling",
+      "recency": "current",
+      "evidence": [],
+      "basic": true
+    }
+  ],
+  "education": [
+    {
+      "id": "edu-001",
+      "title": "BSc in Computer Science",
+      "issuer": "University of Porto",
+      "date": "2013-06"
+    },
+    {
+      "id": "edu-002",
+      "title": "ISTQB Certified Tester Foundation Level",
+      "issuer": "ISTQB",
+      "date": "2016-03"
+    }
+  ]
+}

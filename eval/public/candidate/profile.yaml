@@ -1,0 +1,18 @@
+# The fictional candidate of the public eval set: used for the cover letter.
+contacts:
+  name: "Mira Santos"
+  email: "mira.santos@example.com"
+  phone: ""
+  linkedin: "linkedin.com/in/mira-santos-example"
+
+motivation:
+  - id: platform-for-engineers
+    text: Build test infrastructure that other engineers use every day and trust.
+  - id: money-matters
+    text: Work on products where a bug costs real money, so testing has visible impact.
+  - id: grow-people
+    text: Help other QA engineers grow through reviews and mentoring.
+
+relocation:
+  base: Lisbon
+  text: open to relocation within the EU

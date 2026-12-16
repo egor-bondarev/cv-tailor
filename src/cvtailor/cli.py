@@ -58,7 +58,7 @@ def cmd_facts_check(repo: Path, offline: bool) -> int:
 
 
 def cmd_doctor(repo: Path, offline: bool, as_json: bool) -> int:
-    from cvtailor.setup_steps import STEPS, as_json as to_json, readme_link, run_checks
+    from cvtailor.setup_steps import STEPS, as_json as to_json, setup_doc_link, run_checks
     results = run_checks(repo, offline)
     if as_json:
         print(to_json(results))
@@ -67,7 +67,7 @@ def cmd_doctor(repo: Path, offline: bool, as_json: bool) -> int:
         for r in results:
             print(f"{r.status:<4}  {titles[r.step]:<20} {r.message}")
             if r.fix and r.status in ("warn", "fail"):
-                print(f"{'':<26} -> {r.fix} (see {readme_link(r.step)})")
+                print(f"{'':<26} -> {r.fix} (see {setup_doc_link(r.step)})")
     return 1 if any(r.status == "fail" for r in results) else 0
 
 

@@ -1,5 +1,5 @@
 """The command line documents itself: every command has a description and examples, every argument a help text,
-the examples parse, docs/cli.md is current, and the README names only commands that exist (v2 V9)."""
+the examples parse, docs/cli.md is current, and the docs name only commands that exist (v2 V9)."""
 
 import argparse
 import importlib.util
@@ -75,14 +75,16 @@ def _known_command(words):
     return True
 
 
-def test_readme_names_only_existing_commands():
-    text = (ROOT / "README.md").read_text()
+@pytest.mark.parametrize("doc", [
+    "README.md", "AGENTS.md", "docs/setup.md", "docs/usage.md", "docs/eval.md", "docs/architecture.md"])
+def test_docs_name_only_existing_commands(doc):
+    text = (ROOT / doc).read_text()
     mentions = re.findall(r"cvtailor((?: [a-z][a-z-]*)+)(?=[\s`'\"),.;:]|$)", text)
     assert mentions
     unknown = sorted({m.strip() for m in mentions if not _known_command(m.split())})
-    assert not unknown, f"README names commands that do not exist: {unknown}"
+    assert not unknown, f"{doc} names commands that do not exist: {unknown}"
 
 
-def test_readme_check_catches_a_typo():
+def test_docs_check_catches_a_typo():
     assert _known_command(["facts", "review"]) and _known_command(["setup"]) and _known_command(["run"])
     assert not _known_command(["facts", "verfy"]) and not _known_command(["deploy"])

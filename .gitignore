@@ -15,6 +15,10 @@ eval/private/
 eval/results/
 cache/
 tests/fixtures/private/
+# The fictional candidate of the public eval set is not private
+!eval/public/candidate/facts.json
+!eval/public/candidate/profile.yaml
+!eval/public/candidate/resumes.yaml
 
 # Python
 .venv/
