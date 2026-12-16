@@ -4,7 +4,7 @@ Every command describes itself: `cvtailor --help`, `cvtailor <command> --help`; 
 
 **With Claude Code (recommended).** Open Claude Code in the repository root and paste a vacancy: "tailor my resume to this vacancy at Acme: …". The project skill [`.claude/skills/cv-tailor/SKILL.md`](../.claude/skills/cv-tailor/SKILL.md) starts `cvtailor run`, which calls the model for every AI step itself (`claude -p`, a fresh small context per step); the chat only relays the resume question and shows the link to the copy. Review the suggestions (each has a comment with its reason and facts) in Google Docs, then say "done" and it runs the final check.
 
-**With Codex or Antigravity.** [`AGENTS.md`](../AGENTS.md), which both Codex and the Antigravity CLI (`agy`) read, points the agent to the same `SKILL.md` and adds what differs: network access for `cvtailor`, long command timeouts. Which tool runs the AI steps is a separate setting:
+**With Codex or Antigravity.** [`AGENTS.md`](../AGENTS.md), which both Codex and the Antigravity CLI (`agy`) read, describes the tool in short, points the agent to the same `SKILL.md` and adds what differs: network access for `cvtailor`, long command timeouts. Which tool runs the AI steps is a separate setting:
 
 | Setting in `config.yaml` | Values | Default |
 |---|---|---|

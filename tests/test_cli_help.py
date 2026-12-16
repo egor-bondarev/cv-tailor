@@ -75,7 +75,8 @@ def _known_command(words):
     return True
 
 
-@pytest.mark.parametrize("doc", ["README.md", "docs/setup.md", "docs/usage.md", "docs/eval.md", "docs/architecture.md"])
+@pytest.mark.parametrize("doc", [
+    "README.md", "AGENTS.md", "docs/setup.md", "docs/usage.md", "docs/eval.md", "docs/architecture.md"])
 def test_docs_name_only_existing_commands(doc):
     text = (ROOT / doc).read_text()
     mentions = re.findall(r"cvtailor((?: [a-z][a-z-]*)+)(?=[\s`'\"),.;:]|$)", text)
